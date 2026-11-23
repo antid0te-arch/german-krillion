@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 </head>
 <body>
-<title>Garnele</title>
+<title>Freie Fahrt</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap">
 <style>
-/* Layout: ein Spieltisch-Formular (Frage + Stempel) links, die Freunde-Rangliste als Aushang rechts; auf dem Handy untereinander. */
+/* Layout: oben die Autobahn-Szene (Canvas) mit Tacho und Streckenkarte, darunter Frage/Ergebnis; rechts der Aushang mit der Rangliste. */
 :root {
   --bg: #e9ece8;
   --paper: #f8f9f6;
@@ -21,18 +21,28 @@
   --gold: #e0a400;
   --gold-ink: #6b4d00;
   --ok: #1f7a46;
+  --sign: #1d4f9c;
+  --sky1: #8fc3ea; --sky2: #dcebf4; --sun: #ffe08a;
+  --hill: #7fae6a; --hill2: #a9c79a; --grass: #6c9c58;
+  --road: #4a4f55; --lane: #f4f4f0; --rail: #b8bec4;
   --display: "Barlow Semi Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
   --body: "Barlow", "Helvetica Neue", Arial, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #121416; --paper: #1b1e21; --ink: #eceeea; --muted: #9aa29c; --line: #343a3e;
-    --red: #ff5a4e; --gold: #f2bb2a; --gold-ink: #f2bb2a; --ok: #4fc483; color-scheme: dark;
+    --red: #ff5a4e; --gold: #f2bb2a; --gold-ink: #f2bb2a; --ok: #4fc483; --sign: #2b62b8;
+    --sky1: #0d1730; --sky2: #2a3557; --sun: #e9e4c8;
+    --hill: #26402c; --hill2: #31493a; --grass: #1f3524;
+    --road: #2b2f34; --lane: #d9d9d2; --rail: #6d747b; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #121416; --paper: #1b1e21; --ink: #eceeea; --muted: #9aa29c; --line: #343a3e;
-  --red: #ff5a4e; --gold: #f2bb2a; --gold-ink: #f2bb2a; --ok: #4fc483; color-scheme: dark;
+  --red: #ff5a4e; --gold: #f2bb2a; --gold-ink: #f2bb2a; --ok: #4fc483; --sign: #2b62b8;
+  --sky1: #0d1730; --sky2: #2a3557; --sun: #e9e4c8;
+  --hill: #26402c; --hill2: #31493a; --grass: #1f3524;
+  --road: #2b2f34; --lane: #d9d9d2; --rail: #6d747b; color-scheme: dark;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -41,26 +51,56 @@ body {
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
   padding-block: 20px 48px;
 }
-.flag { height: 6px; display: flex; max-width: 1080px; margin: 0 auto 18px; }
-.flag span { flex: 1; } .flag span:nth-child(1){background:var(--ink)} .flag span:nth-child(2){background:var(--red)} .flag span:nth-child(3){background:var(--gold)}
-header { max-width: 1080px; margin: 0 auto 20px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 24px; }
-h1 { font-family: var(--display); font-weight: 800; font-size: clamp(2.4rem, 7vw, 4rem); line-height: .9; margin: 0; letter-spacing: -.01em; text-transform: uppercase; }
-h1 em { font-style: normal; color: var(--red); }
+header { max-width: 1080px; margin: 0 auto 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; }
 .brand { display: flex; align-items: center; gap: 14px; }
-.logo { width: clamp(64px, 14vw, 96px); height: auto; flex: none; }
+.logo { width: clamp(60px, 13vw, 88px); height: auto; flex: none; }
+h1 { font-family: var(--display); font-weight: 800; font-size: clamp(2.3rem, 7vw, 3.8rem); line-height: .9; margin: 0; text-transform: uppercase; }
+h1 em { font-style: normal; color: var(--red); }
 .meta { font-family: var(--display); font-weight: 600; text-transform: uppercase; letter-spacing: .08em; font-size: .85rem; color: var(--muted); text-align: right; }
 .meta b { color: var(--ink); }
 .wrap { max-width: 1080px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: start; }
 @media (max-width: 820px) { .wrap { grid-template-columns: minmax(0, 1fr); } .meta { text-align: left; } }
 .card { background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 24px; min-width: 0; }
+main.card { padding: 0; overflow: hidden; }
+.views { padding: 22px 24px 24px; }
+@media (max-width: 480px) { .views { padding: 18px 16px 20px; } }
+
+/* Szene */
+.stage { position: relative; height: 230px; background: var(--sky2); }
+@media (max-width: 480px) { .stage { height: 190px; } }
+#scene { display: block; width: 100%; height: 100%; }
+.hud { position: absolute; inset: 10px 12px auto; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; pointer-events: none; }
+.tacho, .odo { background: rgba(10, 12, 14, .72); color: #f4f4f0; border-radius: 4px; padding: 6px 10px; font-family: var(--display); line-height: 1; }
+.tacho b { font-size: 1.9rem; font-weight: 800; font-variant-numeric: tabular-nums; display: inline-block; min-width: 2.2ch; text-align: right; }
+.tacho span, .odo span { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; opacity: .8; }
+.odo { text-align: right; }
+.odo b { font-size: 1.25rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.tacho.hot b { color: #ffcf3a; }
+.flashbox { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+.flashbox.go { animation: blitz .7s ease-out; }
+@keyframes blitz { 0% { opacity: .95; } 100% { opacity: 0; } }
+.route { position: relative; height: 46px; margin: 0 24px; border-bottom: 1px solid var(--line); }
+@media (max-width: 480px) { .route { margin: 0 16px; } }
+.route .track { position: absolute; left: 0; right: 0; top: 16px; height: 4px; background: var(--line); border-radius: 2px; }
+.route .done { position: absolute; left: 0; top: 16px; height: 4px; background: var(--red); border-radius: 2px; width: 0; transition: width 1.2s cubic-bezier(.3,.7,.2,1); }
+.route .stop { position: absolute; top: 12px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--paper); border: 2px solid var(--muted); }
+.route .stop.reached { border-color: var(--red); background: var(--red); }
+.route .city { position: absolute; top: 28px; transform: translateX(-50%); font-family: var(--display); font-weight: 600; font-size: .68rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); white-space: nowrap; }
+.route .city.first { transform: none; } .route .city.last { transform: translateX(-100%); }
+.route .car { position: absolute; top: 4px; left: 0; width: 26px; margin-left: -13px; transition: left 1.2s cubic-bezier(.3,.7,.2,1); }
+.route .city.minor { display: none; }
+@media (max-width: 560px) { .route .city.mid { display: none; } }
+@media (prefers-reduced-motion: reduce) { .route .done, .route .car { transition: none; } .flashbox.go { animation: none; } }
+
 .label { font-family: var(--display); font-weight: 600; text-transform: uppercase; letter-spacing: .1em; font-size: .78rem; color: var(--muted); }
 h2 { font-family: var(--display); font-weight: 800; font-size: 1.6rem; line-height: 1.1; margin: 4px 0 12px; text-wrap: balance; }
 p { margin: 0 0 12px; max-width: 62ch; }
-.tiers { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin: 16px 0 20px; padding: 0; list-style: none; }
-.tiers li { border: 1px solid var(--line); border-radius: 3px; padding: 6px 10px; display: flex; justify-content: space-between; gap: 8px; font-size: .9rem; }
+.tiers { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 16px 0 20px; padding: 0; list-style: none; }
+.tiers li { border: 1px solid var(--line); border-radius: 3px; padding: 6px 10px; font-size: .9rem; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 0 8px; }
 .tiers b { font-variant-numeric: tabular-nums; }
+.tiers small { grid-column: 1 / -1; color: var(--muted); font-variant-numeric: tabular-nums; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-button, .btn {
+button {
   font-family: var(--display); font-weight: 800; font-size: 1.05rem; letter-spacing: .04em; text-transform: uppercase;
   border: 2px solid var(--ink); background: var(--ink); color: var(--paper); padding: 10px 18px; border-radius: 3px; cursor: pointer;
 }
@@ -68,7 +108,6 @@ button.ghost { background: transparent; color: var(--ink); }
 button.small { font-size: .85rem; padding: 6px 12px; }
 button:hover { filter: brightness(1.15); }
 button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
-button:disabled { opacity: .45; cursor: default; }
 input[type=text] {
   font: inherit; font-size: 1.15rem; color: var(--ink); background: var(--bg); border: 2px solid var(--line); border-radius: 3px;
   padding: 10px 12px; width: 100%; min-width: 0;
@@ -78,37 +117,38 @@ input[type=text]:focus { border-color: var(--ink); }
 .dots { display: flex; gap: 5px; }
 .dots i { width: 22px; height: 6px; background: var(--line); border-radius: 1px; }
 .dots i.done { background: var(--ink); } .dots i.now { background: var(--red); }
-.question { font-family: var(--display); font-weight: 800; font-size: clamp(1.6rem, 4.4vw, 2.3rem); line-height: 1.08; margin: 14px 0 18px; text-wrap: balance; }
-.timer { height: 4px; background: var(--line); margin-bottom: 18px; overflow: hidden; }
-.timer div { height: 100%; background: var(--red); width: 100%; transform-origin: left; }
+.question { font-family: var(--display); font-weight: 800; font-size: clamp(1.5rem, 4.2vw, 2.2rem); line-height: 1.08; margin: 12px 0 16px; text-wrap: balance; }
+.timer { height: 4px; background: var(--line); margin-bottom: 16px; overflow: hidden; }
+.timer div { height: 100%; background: var(--red); width: 100%; }
 .answerform { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
 @media (max-width: 480px) { .answerform { grid-template-columns: minmax(0, 1fr); } }
-.verdict { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: center; margin: 8px 0 16px; }
+.verdict { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: center; margin: 4px 0 16px; }
 @media (max-width: 480px) { .verdict { grid-template-columns: minmax(0, 1fr); } }
 .stamp {
-  width: 150px; height: 150px; border: 4px double var(--c, var(--red)); color: var(--c, var(--red)); border-radius: 50%;
+  width: 140px; height: 140px; border: 4px double var(--c, var(--red)); color: var(--c, var(--red)); border-radius: 50%;
   display: grid; place-content: center; text-align: center; transform: rotate(-12deg); font-family: var(--display); font-weight: 800;
   text-transform: uppercase; line-height: 1; padding: 10px;
 }
-.stamp .pts { font-size: 2.8rem; font-variant-numeric: tabular-nums; }
-.stamp .tier { font-size: .9rem; letter-spacing: .06em; margin-top: 4px; }
+.stamp .pts { font-size: 2.2rem; font-variant-numeric: tabular-nums; }
+.stamp .tier { font-size: .85rem; letter-spacing: .06em; margin-top: 4px; }
 .stamp.pop { animation: stamp .35s cubic-bezier(.2,1.6,.4,1) both; }
 @keyframes stamp { from { transform: rotate(-12deg) scale(1.8); opacity: 0; } to { transform: rotate(-12deg) scale(1); opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .stamp.pop { animation: none; } .timer div { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .stamp.pop { animation: none; } }
+.wrong { --c: var(--muted); }
 .hint { color: var(--muted); font-size: .92rem; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 14px; padding: 0; list-style: none; }
 .chips li { border: 1px solid var(--line); padding: 2px 8px; border-radius: 2px; font-size: .88rem; }
 .chips li small { color: var(--muted); margin-left: 4px; font-variant-numeric: tabular-nums; }
-.total { font-family: var(--display); font-weight: 800; font-size: 4rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.total { font-family: var(--display); font-weight: 800; font-size: 3.6rem; line-height: 1; font-variant-numeric: tabular-nums; }
 .total small { font-size: 1.2rem; color: var(--muted); }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 td, th { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { font-family: var(--display); font-weight: 600; text-transform: uppercase; letter-spacing: .08em; font-size: .75rem; color: var(--muted); }
-td.n { text-align: right; white-space: nowrap; }
+td.n, th.n { text-align: right; white-space: nowrap; }
 .tablewrap { overflow-x: auto; margin: 12px 0 18px; }
 .friends { margin-top: 4px; color: var(--muted); font-size: .85rem; }
 aside h2 { font-size: 1.3rem; }
-.tabs { display: flex; gap: 0; margin: 6px 0 10px; border: 2px solid var(--ink); border-radius: 3px; width: fit-content; }
+.tabs { display: flex; margin: 6px 0 10px; border: 2px solid var(--ink); border-radius: 3px; width: fit-content; }
 .tabs button { border: 0; border-radius: 0; background: transparent; color: var(--ink); font-size: .85rem; padding: 6px 12px; }
 .tabs button[aria-pressed=true] { background: var(--ink); color: var(--paper); }
 .board { list-style: none; margin: 0; padding: 0; }
@@ -116,85 +156,110 @@ aside h2 { font-size: 1.3rem; }
 .board .rk { font-family: var(--display); font-weight: 800; color: var(--muted); }
 .board li:nth-child(1) .rk { color: var(--gold-ink); }
 .board .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.board .nm small { color: var(--muted); }
 .board .me { font-weight: 600; }
-.board .me .nm::after { content: " (du)"; color: var(--muted); font-weight: 400; }
-.board .sc { font-family: var(--display); font-weight: 800; font-variant-numeric: tabular-nums; }
+.board .me .who::after { content: " (du)"; color: var(--muted); font-weight: 400; }
+.board .sc { font-family: var(--display); font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .empty { color: var(--muted); font-size: .92rem; padding: 6px 0 2px; }
 .nick { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 14px; }
 .nick input { font-size: 1rem; padding: 7px 10px; }
 .toast { color: var(--ok); font-weight: 600; min-height: 1.5em; font-size: .92rem; }
-.wrong { --c: var(--muted); }
 .share { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .85rem; white-space: pre-wrap; background: var(--bg); border: 1px dashed var(--line); padding: 10px; border-radius: 3px; margin: 10px 0; }
 footer { max-width: 1080px; margin: 28px auto 0; color: var(--muted); font-size: .85rem; }
 </style>
 
-<div class="flag" aria-hidden="true"><span></span><span></span><span></span></div>
 <header>
-  <div class="brand"><svg class="logo" viewBox="0 0 100 100" role="img" aria-label="Pinke Garnele auf der Deutschlandflagge"><defs><clipPath id="lc"><rect width="100" height="100" rx="18"/></clipPath></defs><g clip-path="url(#lc)"><rect width="100" height="34" fill="#16181a"/><rect y="33" width="100" height="34" fill="#d0251c"/><rect y="66" width="100" height="34" fill="#f2b705"/></g><g stroke="#7a1236" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path d="M82 34C94 22 84 8 64 9" fill="none" stroke="#ff8fb1" stroke-width="1.8"/><path d="M83 36C99 30 98 12 88 6" fill="none" stroke="#ff8fb1" stroke-width="1.8"/><path d="M74 52q1 6 -3 10" fill="none" stroke="#ff8fb1" stroke-width="2"/><path d="M70 56q1 6 -3 10" fill="none" stroke="#ff8fb1" stroke-width="2"/><path d="M66 59q1 6 -3 10" fill="none" stroke="#ff8fb1" stroke-width="2"/><path d="M62 61q1 6 -3 10" fill="none" stroke="#ff8fb1" stroke-width="2"/><path d="M53.1 39.9L49.4 46.1" fill="none" stroke="#ff8fb1" stroke-width="2"/><path d="M42.9 39.9L44 47.1" fill="none" stroke="#ff8fb1" stroke-width="2"/><path d="M35 46.5L40.5 51.3" fill="none" stroke="#ff8fb1" stroke-width="2"/><path d="M33.2 56.6L40.5 56.7" fill="none" stroke="#ff8fb1" stroke-width="2"/><path d="M70.8 28.7A34 34 0 0 0 53.9 20.5L49.7 44.2A10 10 0 0 1 54.7 46.6Z" fill="#ff8fb1"/><path d="M67.7 28.8A32 32 0 0 0 55.7 23L55 25.9A29 29 0 0 1 65.9 31.1Z" fill="#ffd1de" stroke="none"/><path d="M52.6 21.3A33 33 0 0 0 34.6 23.9L43.5 44A11 11 0 0 1 49.5 43.1Z" fill="#ff8fb1"/><path d="M50.2 23.1A31 31 0 0 0 37.4 24.9L38.4 27.7A28 28 0 0 1 50 26.1Z" fill="#ffd1de" stroke="none"/><path d="M34 25.2A32 32 0 0 0 20.9 37L37.8 47.6A12 12 0 0 1 42.7 43.2Z" fill="#ff8fb1"/><path d="M33 28A30 30 0 0 0 23.7 36.4L26.2 38.1A27 27 0 0 1 34.5 30.6Z" fill="#ffd1de" stroke="none"/><path d="M21.2 38.5A31 31 0 0 0 17 54L35 54A13 13 0 0 1 36.7 47.5Z" fill="#ff8fb1"/><path d="M21.9 41.3A29 29 0 0 0 19.1 52L22.1 52.2A26 26 0 0 1 24.6 42.6Z" fill="#ffd1de" stroke="none"/><path d="M18 55A30 30 0 0 0 22 69L35.9 61A14 14 0 0 1 34 54.5Z" fill="#ff8fb1"/><path d="M20.2 56.9A28 28 0 0 0 22.8 66.3L25.5 65A25 25 0 0 1 23.1 56.6Z" fill="#ffd1de" stroke="none"/><path d="M23.4 69.4A29 29 0 0 0 32.6 78.6L40.1 66.7A15 15 0 0 1 35.3 61.9Z" fill="#ff8fb1"/><path d="M26.2 69.9A27 27 0 0 0 32.1 75.8L33.9 73.4A24 24 0 0 1 28.6 68.1Z" fill="#ffd1de" stroke="none"/><path d="M66 33C74 26 84 28 87 36L98 33L88 42C88 52 80 58 70 58C64 57 61 52 61 46C62 40 63 36 66 33Z" fill="#ff8fb1"/><path d="M70 33C76 30 81 31 83 35" fill="none" stroke="#ffd1de" stroke-width="2.2"/><path d="M37 70.1L53 63.099999999999994L49 71.1L56 76.1L48 78.1L50 86.1L37 77.1Z" fill="#ff8fb1"/></g><circle cx="80" cy="38" r="2.4" fill="#16181a"/><circle cx="80.7" cy="37.3" r=".8" fill="#fff"/><rect x=".5" y=".5" width="99" height="99" rx="18" fill="none" stroke="var(--line)"/></svg><h1>Gar<em>nele</em></h1></div>
-  <div class="meta"><span id="dateLabel"></span><br>Tagesrunde <b id="roundNo"></b> · 7 Fragen</div>
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 100 100" role="img" aria-label="Weißes Auto auf der Deutschlandflagge">
+      <defs><clipPath id="lc"><rect width="100" height="100" rx="18"/></clipPath></defs>
+      <g clip-path="url(#lc)"><rect width="100" height="34" fill="#16181a"/><rect y="33" width="100" height="34" fill="#d0251c"/><rect y="66" width="100" height="34" fill="#f2b705"/></g>
+      <g stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M6 46h16M2 55h18M8 64h12"/></g>
+      <g transform="translate(20 72) scale(.66)" stroke="#16181a" stroke-width="3" stroke-linejoin="round">
+        <path d="M0 -12L0 -26Q2 -30 10 -31L30 -32L44 -46Q48 -49 56 -49L80 -49Q86 -49 90 -44L100 -32L112 -30Q118 -29 118 -22L118 -12Z" fill="#fff"/>
+        <path d="M47 -44L56 -46L79 -46L88 -33L37 -33Z" fill="#16181a"/>
+        <circle cx="24" cy="-10" r="11" fill="#16181a"/><circle cx="94" cy="-10" r="11" fill="#16181a"/>
+        <circle cx="24" cy="-10" r="5" fill="#f2b705" stroke="none"/><circle cx="94" cy="-10" r="5" fill="#f2b705" stroke="none"/>
+      </g>
+      <rect x=".5" y=".5" width="99" height="99" rx="18" fill="none" stroke="var(--line)"/>
+    </svg>
+    <h1>Freie <em>Fahrt</em></h1>
+  </div>
+  <div class="meta"><span id="dateLabel"></span><br>Tagesfahrt <b id="roundNo"></b> · Hamburg → München</div>
 </header>
 
 <div class="wrap">
   <main class="card" id="main">
-    <!-- Startansicht -->
-    <section id="vStart">
-      <span class="label">So geht's</span>
-      <h2>Die naheliegende Antwort bringt fast nichts.</h2>
-      <p>Jeden Tag gibt es 7 Fragen rund um Deutschland. Du hast pro Frage eine Antwort und 30 Sekunden. Richtig ist gut, aber selten ist besser: Wer bei „Nenne einen deutschen Fluss“ <i>Rhein</i> sagt, bekommt 10 Punkte. Wer <i>Wutach</i> sagt, bekommt 100.</p>
-      <ul class="tiers" id="tierList"></ul>
-      <div class="row" id="startRow"></div>
-      <p class="hint" id="startHint" style="margin-top:14px"></p>
-    </section>
+    <div class="stage">
+      <canvas id="scene" aria-label="Autobahn-Animation: dein Auto fährt Richtung München" role="img"></canvas>
+      <div class="hud" aria-hidden="true">
+        <div class="tacho" id="tacho"><b id="speedNum">0</b> <span>km/h</span></div>
+        <div class="odo"><b id="odoKm">0 km</b><br><span id="odoNext">nächste Stadt: Hannover</span></div>
+      </div>
+      <div class="flashbox" id="flashbox"></div>
+    </div>
+    <div class="route" id="route" aria-hidden="true">
+      <div class="track"></div><div class="done" id="routeDone"></div>
+    </div>
 
-    <!-- Frage -->
-    <section id="vGame" hidden>
-      <div class="qhead">
-        <span class="label" id="qCat"></span>
-        <div class="dots" id="dots" aria-hidden="true"></div>
-      </div>
-      <div class="question" id="qText"></div>
-      <div id="askBox">
-        <div class="timer" aria-hidden="true"><div id="timerBar"></div></div>
-        <form class="answerform" id="answerForm" autocomplete="off">
-          <input type="text" id="answerInput" placeholder="Deine Antwort …" aria-label="Deine Antwort" maxlength="60">
-          <button type="submit">Abgeben</button>
-        </form>
-        <div class="row" style="margin-top:10px"><button type="button" class="ghost small" id="passBtn">Passen</button><span class="hint" id="timeLeft"></span></div>
-      </div>
-      <div id="verdictBox" hidden>
-        <div class="verdict">
-          <div class="stamp" id="stamp"><div class="pts" id="stPts"></div><div class="tier" id="stTier"></div></div>
-          <div>
-            <h2 id="vHead"></h2>
-            <p class="hint" id="vSub"></p>
-          </div>
+    <div class="views">
+      <section id="vStart">
+        <span class="label">So geht's</span>
+        <h2>Seltene Antworten geben Vollgas.</h2>
+        <p>Jeden Tag fährst du mit 7 Antworten über die Autobahn von Hamburg Richtung München. Pro Frage hast du eine Antwort und 30 Sekunden. Je seltener deine richtige Antwort, desto mehr Gas gibst du: Wer bei „Nenne einen deutschen Fluss“ <i>Rhein</i> sagt, zuckelt mit 90 km/h 11 km weiter. Wer <i>Wutach</i> sagt, fliegt mit 300 km/h 110 km weit und wird geblitzt. Falsche Antwort? Baustelle.</p>
+        <ul class="tiers" id="tierList"></ul>
+        <div class="row" id="startRow"></div>
+        <p class="hint" id="startHint" style="margin-top:14px"></p>
+      </section>
+
+      <section id="vGame" hidden>
+        <div class="qhead">
+          <span class="label" id="qCat"></span>
+          <div class="dots" id="dots" aria-hidden="true"></div>
         </div>
-        <span class="label">Noch seltener wären gewesen</span>
-        <ul class="chips" id="rareChips"></ul>
-        <button type="button" id="nextBtn">Weiter</button>
-      </div>
-    </section>
+        <div class="question" id="qText"></div>
+        <div id="askBox">
+          <div class="timer" aria-hidden="true"><div id="timerBar"></div></div>
+          <form class="answerform" id="answerForm" autocomplete="off">
+            <input type="text" id="answerInput" placeholder="Deine Antwort …" aria-label="Deine Antwort" maxlength="60">
+            <button type="submit">Gas geben</button>
+          </form>
+          <div class="row" style="margin-top:10px"><button type="button" class="ghost small" id="passBtn">Passen</button><span class="hint" id="timeLeft"></span></div>
+        </div>
+        <div id="verdictBox" hidden>
+          <div class="verdict">
+            <div class="stamp" id="stamp"><div class="pts" id="stPts"></div><div class="tier" id="stTier"></div></div>
+            <div>
+              <h2 id="vHead"></h2>
+              <p class="hint" id="vSub"></p>
+            </div>
+          </div>
+          <span class="label">Noch mehr Gas hätten gegeben</span>
+          <ul class="chips" id="rareChips"></ul>
+          <button type="button" id="nextBtn">Weiter</button>
+        </div>
+      </section>
 
-    <!-- Ergebnis -->
-    <section id="vResult" hidden>
-      <span class="label" id="resLabel">Dein Ergebnis</span>
-      <div class="total" id="resTotal"></div>
-      <div class="tablewrap"><table>
-        <thead><tr><th>Frage</th><th>Deine Antwort</th><th class="n">Punkte</th></tr></thead>
-        <tbody id="resRows"></tbody>
-      </table></div>
-      <div class="share" id="shareText"></div>
-      <div class="row">
-        <button type="button" id="copyBtn">Ergebnis kopieren</button>
-        <button type="button" class="ghost" id="trainBtn">Trainingsrunde</button>
-      </div>
-      <div class="toast" id="copyToast" role="status"></div>
-    </section>
+      <section id="vResult" hidden>
+        <span class="label" id="resLabel">Deine Fahrt</span>
+        <div class="total" id="resTotal"></div>
+        <p class="hint" id="resWhere"></p>
+        <div class="tablewrap"><table>
+          <thead><tr><th>Frage</th><th>Deine Antwort</th><th class="n">km</th></tr></thead>
+          <tbody id="resRows"></tbody>
+        </table></div>
+        <div class="share" id="shareText"></div>
+        <div class="row">
+          <button type="button" id="copyBtn">Ergebnis kopieren</button>
+          <button type="button" class="ghost" id="trainBtn">Probefahrt</button>
+        </div>
+        <div class="toast" id="copyToast" role="status"></div>
+      </section>
+    </div>
   </main>
 
   <aside class="card">
     <span class="label">Aushang</span>
-    <h2>Rangliste der Freunde</h2>
+    <h2>Wer kam am weitesten?</h2>
     <div class="tabs" role="group" aria-label="Zeitraum">
       <button type="button" id="tabToday" aria-pressed="true">Heute</button>
       <button type="button" id="tabAll" aria-pressed="false">Gesamt</button>
@@ -208,7 +273,7 @@ footer { max-width: 1080px; margin: 28px auto 0; color: var(--muted); font-size:
     <div class="toast" id="nickToast" role="status"></div>
   </aside>
 </div>
-<footer>Die Seltenheitswerte sind geschätzt: Wie viel Prozent der Spieler würden diese Antwort wohl geben? Gezählt werden nur Antworten aus unserer Liste.</footer>
+<footer>Die Seltenheitswerte sind geschätzt: Wie viel Prozent der Spieler würden diese Antwort wohl geben? Gezählt werden nur Antworten aus unserer Liste. Bitte nicht im echten Straßenverkehr nachmachen.</footer>
 
 <script>
 (function () {
@@ -291,12 +356,17 @@ const RAW = [
 ];
 
 const TIERS = [
-  {min:15, pts:10, name:"Klassiker"}, {min:8, pts:20, name:"Gängig"}, {min:4, pts:30, name:"Solide"},
-  {min:2, pts:45, name:"Ungewöhnlich"}, {min:1, pts:60, name:"Selten"}, {min:.3, pts:75, name:"Sehr selten"},
-  {min:.1, pts:90, name:"Rarität"}, {min:0, pts:100, name:"Goldgarnele"}
+  {min:15, pts:10, kmh:90,  name:"Klassiker"}, {min:8, pts:20, kmh:120, name:"Gängig"}, {min:4, pts:30, kmh:150, name:"Solide"},
+  {min:2, pts:45, kmh:180, name:"Ungewöhnlich"}, {min:1, pts:60, kmh:210, name:"Selten"}, {min:.3, pts:75, kmh:240, name:"Sehr selten"},
+  {min:.1, pts:90, kmh:270, name:"Rarität"}, {min:0, pts:100, kmh:300, name:"Freie Fahrt!"}
 ];
 const tierOf = p => TIERS.find(t => p >= t.min);
+const KM = pts => Math.round(pts * 1.1);
 const SECONDS = 30;
+const CITIES = [["Hamburg",0],["Hannover",150],["Göttingen",265],["Kassel",310],["Fulda",415],["Würzburg",515],["Nürnberg",620],["Ingolstadt",705],["München",770]];
+const ROUTE_MAX = 770;
+const lastCity = km => CITIES.filter(c => c[1] <= km).pop();
+const nextCity = km => CITIES.find(c => c[1] > km);
 
 /* ---------- Normalisierung & Abgleich ---------- */
 function norm(s) {
@@ -339,8 +409,7 @@ function match(q, input) {
 
 /* ---------- Datum & Tagesauswahl ---------- */
 function berlinDate(d = new Date()) {
-  const parts = new Intl.DateTimeFormat("en-CA", {timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit"}).format(d);
-  return parts; // YYYY-MM-DD
+  return new Intl.DateTimeFormat("en-CA", {timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit"}).format(d);
 }
 const TODAY = berlinDate();
 const EPOCH = Date.UTC(2026, 10, 23);
@@ -357,19 +426,184 @@ function pick7(rand) {
 }
 const DAILY = pick7(seeded("echt-selten-" + TODAY));
 
-/* ---------- Lokaler Speicher (nur Komfort) ---------- */
 const LS_KEY = "echt-selten-v1";
 function lsGet() { try { return JSON.parse(localStorage.getItem(LS_KEY)) || {}; } catch (e) { return {}; } }
 function lsSet(v) { try { localStorage.setItem(LS_KEY, JSON.stringify(v)); } catch (e) {} }
 
-/* ---------- Zustand ---------- */
-let S = {
-  mode: "daily",       // "daily" | "train"
-  view: "start",       // "start" | "game" | "result"
-  qids: DAILY, idx: 0, results: [], answered: false
-};
-let timer = null, deadline = 0;
 const $ = id => document.getElementById(id);
+
+/* ---------- Autobahn-Szene ---------- */
+const Scene = (function () {
+  const cv = $("scene"), ctx = cv.getContext("2d");
+  const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let W = 300, H = 200, speed = 0, target = 60, scroll = 0, last = 0, blade = 0, frameNo = 0;
+  let signs = [], cones = [], C = {};
+  const speedEl = $("speedNum"), tachoEl = $("tacho");
+  function readColors() {
+    const cs = getComputedStyle(document.documentElement);
+    ["--sky1","--sky2","--sun","--hill","--hill2","--grass","--road","--lane","--rail","--sign","--ink"].forEach(k => C[k] = cs.getPropertyValue(k).trim());
+  }
+  function resize() {
+    const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = Math.max(200, r.width); H = Math.max(120, r.height);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  const mod = (a, n) => ((a % n) + n) % n;
+
+  function drawCar(x, y, s, wheelA) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+    ctx.lineJoin = "round"; ctx.lineWidth = 2.5; ctx.strokeStyle = "#16181a";
+    ctx.beginPath();
+    ctx.moveTo(0,-12); ctx.lineTo(0,-26); ctx.quadraticCurveTo(2,-30,10,-31); ctx.lineTo(30,-32); ctx.lineTo(44,-46);
+    ctx.quadraticCurveTo(48,-49,56,-49); ctx.lineTo(80,-49); ctx.quadraticCurveTo(86,-49,90,-44); ctx.lineTo(100,-32);
+    ctx.lineTo(112,-30); ctx.quadraticCurveTo(118,-29,118,-22); ctx.lineTo(118,-12); ctx.closePath();
+    ctx.fillStyle = "#f6f6f2"; ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#16181a"; ctx.fillRect(0, -21, 118, 4);
+    ctx.fillStyle = "#d0251c"; ctx.fillRect(0, -17, 118, 3);
+    ctx.fillStyle = "#f2b705"; ctx.fillRect(0, -14, 118, 2);
+    ctx.beginPath(); ctx.moveTo(47,-44); ctx.lineTo(56,-46); ctx.lineTo(79,-46); ctx.lineTo(88,-33); ctx.lineTo(37,-33); ctx.closePath();
+    ctx.fillStyle = "#1d2a36"; ctx.fill();
+    ctx.fillStyle = "#f6f6f2"; ctx.fillRect(62, -47, 3, 14);
+    ctx.fillStyle = "#ffe79a"; ctx.fillRect(113, -27, 5, 4);
+    ctx.fillStyle = "#d0251c"; ctx.fillRect(0, -27, 3, 4);
+    [24, 94].forEach(cx => {
+      ctx.beginPath(); ctx.arc(cx, -10, 11, 0, 7); ctx.fillStyle = "#16181a"; ctx.fill();
+      ctx.beginPath(); ctx.arc(cx, -10, 6, 0, 7); ctx.fillStyle = "#c9ced3"; ctx.fill();
+      ctx.strokeStyle = "#6d747b"; ctx.lineWidth = 1.6;
+      for (let k = 0; k < 3; k++) { const a = wheelA + k * 2.094; ctx.beginPath(); ctx.moveTo(cx, -10); ctx.lineTo(cx + Math.cos(a) * 6, -10 + Math.sin(a) * 6); ctx.stroke(); }
+    });
+    ctx.restore();
+  }
+  function drawTurbine(x, base, h, a) {
+    ctx.strokeStyle = "rgba(240,242,244,.9)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x, base); ctx.lineTo(x, base - h); ctx.stroke();
+    ctx.lineWidth = 1.6;
+    for (let k = 0; k < 3; k++) { const b = a + k * 2.094; ctx.beginPath(); ctx.moveTo(x, base - h); ctx.lineTo(x + Math.cos(b) * h * .55, base - h + Math.sin(b) * h * .55); ctx.stroke(); }
+  }
+  function draw(dt) {
+    const horizon = H * .5, roadTop = H * .64, laneY = roadTop + (H - roadTop) * .5;
+    const g = ctx.createLinearGradient(0, 0, 0, horizon);
+    g.addColorStop(0, C["--sky1"]); g.addColorStop(1, C["--sky2"]);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, horizon + 2);
+    ctx.fillStyle = C["--sun"]; ctx.beginPath(); ctx.arc(W * .58, H * .17, 16, 0, 7); ctx.fill();
+    // ferne Hügel
+    ctx.fillStyle = C["--hill2"]; ctx.beginPath(); ctx.moveTo(0, horizon + 2);
+    for (let x = 0; x <= W + 8; x += 8) { const u = x + scroll * .06; ctx.lineTo(x, horizon - 16 - 10 * Math.sin(u / 80) - 6 * Math.sin(u / 27)); }
+    ctx.lineTo(W, horizon + 2); ctx.fill();
+    // Windräder
+    const span = 220;
+    for (let i = -1; i < W / span + 2; i++) {
+      const off = mod(scroll * .18, span), x = i * span - off + 60;
+      const idx = Math.floor((scroll * .18) / span) + i;
+      drawTurbine(x, horizon - 6, 34 + (mod(idx * 37, 3)) * 6, blade + idx);
+    }
+    // nahe Hügel
+    ctx.fillStyle = C["--hill"]; ctx.beginPath(); ctx.moveTo(0, roadTop);
+    for (let x = 0; x <= W + 8; x += 8) { const u = x + scroll * .35; ctx.lineTo(x, horizon + 6 - 7 * Math.sin(u / 60) - 4 * Math.sin(u / 19)); }
+    ctx.lineTo(W, roadTop); ctx.fill();
+    ctx.fillStyle = C["--grass"]; ctx.fillRect(0, horizon + 10, W, roadTop - horizon - 10);
+    // Schilder (stehen auf dem Grünstreifen)
+    signs.forEach(s => {
+      const sw = Math.max(96, s.w), sx = s.x, sy = roadTop - 58;
+      ctx.fillStyle = C["--rail"]; ctx.fillRect(sx + 10, sy + 30, 3, 30); ctx.fillRect(sx + sw - 13, sy + 30, 3, 30);
+      ctx.fillStyle = s.kind === "bau" ? "#f2b705" : C["--sign"]; ctx.fillRect(sx, sy, sw, 34);
+      ctx.strokeStyle = s.kind === "bau" ? "#16181a" : "#fff"; ctx.lineWidth = 1.5; ctx.strokeRect(sx + 2.5, sy + 2.5, sw - 5, 29);
+      ctx.fillStyle = s.kind === "bau" ? "#16181a" : "#fff";
+      ctx.font = "800 13px " + "'Barlow Semi Condensed', 'Arial Narrow', sans-serif"; ctx.textBaseline = "middle";
+      ctx.fillText(s.t1, sx + 8, sy + 12); ctx.font = "600 11px 'Barlow', Arial, sans-serif"; ctx.fillText(s.t2, sx + 8, sy + 25);
+      if (!s.w) s.w = Math.max(ctx.measureText(s.t2).width, (ctx.font = "800 13px 'Barlow Semi Condensed', sans-serif", ctx.measureText(s.t1).width)) + 18;
+    });
+    // Leitplanke
+    ctx.fillStyle = C["--rail"];
+    ctx.fillRect(0, roadTop - 9, W, 4);
+    for (let x = -mod(scroll, 46); x < W; x += 46) ctx.fillRect(x, roadTop - 9, 3, 9);
+    // Fahrbahn
+    ctx.fillStyle = C["--road"]; ctx.fillRect(0, roadTop, W, H - roadTop);
+    ctx.fillStyle = C["--lane"];
+    ctx.fillRect(0, roadTop + 3, W, 2); ctx.fillRect(0, H - 5, W, 2);
+    for (let x = -mod(scroll, 70); x < W; x += 70) ctx.fillRect(x, laneY - 1.5, 36, 3);
+    // Speed-Linien
+    if (speed > 170) {
+      ctx.strokeStyle = "rgba(255,255,255," + Math.min(.5, (speed - 170) / 260) + ")"; ctx.lineWidth = 1.5;
+      for (let i = 0; i < 9; i++) { const y = 20 + mod(i * 53 + frameNo * 0, H - 40), x = mod(W - (scroll * 2.4 + i * 137), W + 120) - 60; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 50 + speed / 6, y); ctx.stroke(); }
+    }
+    // Auto
+    const s = Math.min(1, Math.max(.7, W / 640)), carX = Math.max(30, W * .2), carY = laneY - 4;
+    const shake = speed > 235 && !reduce ? (Math.random() - .5) * 1.6 : 0;
+    if (speed > 235) {
+      const len = 10 + Math.random() * 14 + (speed - 235) / 5;
+      ctx.fillStyle = "#ff9b1a"; ctx.beginPath(); ctx.moveTo(carX, carY - 22 * s + shake); ctx.lineTo(carX - len, carY - 19 * s); ctx.lineTo(carX, carY - 16 * s + shake); ctx.fill();
+      ctx.fillStyle = "#ffe066"; ctx.beginPath(); ctx.moveTo(carX, carY - 21 * s + shake); ctx.lineTo(carX - len * .55, carY - 19 * s); ctx.lineTo(carX, carY - 17 * s + shake); ctx.fill();
+    }
+    drawCar(carX, carY + shake, s, scroll / 11);
+    // Pylonen
+    cones.forEach(c => {
+      const y = laneY + 2 - c.lane * 8;
+      ctx.fillStyle = "#ff6a00"; ctx.beginPath(); ctx.moveTo(c.x, y); ctx.lineTo(c.x + 7, y - 20); ctx.lineTo(c.x + 14, y); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.fillRect(c.x + 3.5, y - 11, 7, 3);
+      ctx.fillStyle = "#16181a"; ctx.fillRect(c.x - 2, y - 1, 18, 3);
+    });
+  }
+  function frame(t) {
+    const dt = Math.min(.05, last ? (t - last) / 1000 : 0); last = t; frameNo++;
+    if (frameNo % 90 === 1) readColors();
+    const k = target < speed ? 2.6 : 1.4;
+    speed += (target - speed) * Math.min(1, dt * k);
+    if (Math.abs(target - speed) < 1) speed = target;
+    const px = speed * 1.6 * dt;
+    scroll += reduce ? px * .4 : px; blade += dt * (1.2 + speed / 200);
+    signs.forEach(s => s.x -= reduce ? px * .4 : px); signs = signs.filter(s => s.x > -260);
+    cones.forEach(c => c.x -= reduce ? px * .4 : px); cones = cones.filter(c => c.x > -40);
+    draw(dt);
+    speedEl.textContent = Math.round(speed);
+    tachoEl.classList.toggle("hot", speed > 235);
+    requestAnimationFrame(frame);
+  }
+  return {
+    start() { readColors(); resize(); window.addEventListener("resize", resize); requestAnimationFrame(frame); },
+    cruise(v) { target = v == null ? 100 : v; },
+    boost(kmh) { target = kmh; },
+    jam() {
+      target = 0;
+      const cx = Math.max(30, W * .2) + 150 * Math.min(1, Math.max(.7, W / 640)) + 20;
+      cones = [0, 1, 2, 3].map(i => ({x: cx + i * 34, lane: i % 2}));
+      signs.push({x: cx - 30, t1: "BAUSTELLE", t2: "Antwort ungültig", kind: "bau"});
+    },
+    sign(t1, t2) { const l = signs[signs.length - 1]; signs.push({x: Math.max(W + 20, l ? l.x + Math.max(96, l.w || 130) + 40 : 0), t1, t2}); },
+    flash() { const f = $("flashbox"); f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); }
+  };
+})();
+
+/* ---------- Strecke & Odometer ---------- */
+function buildRoute() {
+  const r = $("route");
+  CITIES.forEach((c, i) => {
+    const pct = c[1] / ROUTE_MAX * 100;
+    const dot = document.createElement("div"); dot.className = "stop"; dot.style.left = pct + "%"; dot.dataset.km = c[1]; r.appendChild(dot);
+    const lb = document.createElement("div"); lb.className = "city " + (i === 0 ? "first" : i === CITIES.length - 1 ? "last" : (c[0] === "Göttingen" || c[0] === "Ingolstadt") ? "mid minor" : "mid"); lb.style.left = pct + "%"; lb.textContent = c[0]; r.appendChild(lb);
+  });
+  const car = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  car.setAttribute("viewBox", "0 -50 120 52"); car.setAttribute("class", "car"); car.id = "routeCar";
+  car.innerHTML = '<path d="M0 -12L0 -26Q2 -30 10 -31L30 -32L44 -46Q48 -49 56 -49L80 -49Q86 -49 90 -44L100 -32L112 -30Q118 -29 118 -22L118 -12Z" fill="#f6f6f2" stroke="#16181a" stroke-width="5"/><circle cx="24" cy="-10" r="11" fill="#16181a"/><circle cx="94" cy="-10" r="11" fill="#16181a"/>';
+  r.appendChild(car);
+}
+let shownKm = 0;
+function setKm(km) {
+  shownKm = km;
+  const pct = Math.min(100, km / ROUTE_MAX * 100);
+  $("routeDone").style.width = pct + "%";
+  $("routeCar").style.left = pct + "%";
+  document.querySelectorAll("#route .stop").forEach(d => d.classList.toggle("reached", +d.dataset.km <= km));
+  $("odoKm").textContent = km + " km";
+  const n = nextCity(km);
+  $("odoNext").textContent = n ? "noch " + (n[1] - km) + " km bis " + n[0] : "Ziel erreicht: München";
+}
+
+/* ---------- Zustand ---------- */
+let S = { mode: "daily", view: "start", qids: DAILY, idx: 0, results: [], answered: false };
+let timer = null, deadline = 0;
+const kmOf = rs => rs.reduce((s, r) => s + KM(r.pts), 0);
 
 /* ---------- Gemeinsame Rangliste (db) ---------- */
 let db = null, user = null, myId = null, myDoc = null, players = [], boardTab = "today", writing = Promise.resolve(), canWrite = true;
@@ -381,7 +615,6 @@ function todayLocalResult() {
   const mine = myDoc && myDoc.tage && myDoc.tage[TODAY];
   return mine ? mine.antworten.map(a => ({qid: a.q, input: a.a, name: a.n || null, pts: a.p, p: a.pp ?? null})) : null;
 }
-
 function saveResult(results) {
   lsSet({day: TODAY, results});
   if (!db || !myId || !canWrite) return;
@@ -389,19 +622,17 @@ function saveResult(results) {
   const doc = Object.assign({}, myDoc || {});
   doc.tage = Object.assign({}, doc.tage || {});
   doc.tage[TODAY] = { punkte: total, antworten: results.map(r => ({q: r.qid, a: String(r.input).slice(0, 60), n: r.name, p: r.pts, pp: r.p})) };
-  myDoc = doc;
-  writeMyDoc(doc);
+  myDoc = doc; writeMyDoc(doc);
 }
 function writeMyDoc(doc) {
   writing = writing.then(() => db.doc("spieler/" + myId).set(doc)).catch(e => {
     if (e && e.code === "invalid_argument") { canWrite = false; renderBoard(); }
   });
 }
-
 async function initShared() {
-  if (!window.claude || typeof window.claude.use !== "function") { boardOffline("Die Freunde-Rangliste gibt es, wenn du das Spiel über den geteilten Link öffnest."); return; }
+  if (!window.claude || typeof window.claude.use !== "function") { boardOffline("Die Rangliste gibt es, wenn du das Spiel über den geteilten Claude-Link öffnest."); return; }
   try { [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]); } catch (e) { db = null; }
-  if (!db) { boardOffline("Melde dich an, um in der Freunde-Rangliste mitzuspielen. Spielen kannst du trotzdem."); return; }
+  if (!db) { boardOffline("Melde dich an, um in der Rangliste mitzufahren. Spielen kannst du trotzdem."); return; }
   try { myId = user ? await user.id() : null; } catch (e) { myId = null; }
   try { if (user && typeof user.can === "function") { const c = await user.can("data.write"); if (c === false) canWrite = false; } } catch (e) {}
   if (myId && canWrite) $("nickForm").hidden = false;
@@ -413,10 +644,9 @@ async function initShared() {
     const me = players.find(p => p.id === myId);
     if (me && !(myDoc && snap.metadata.hasPendingWrites)) myDoc = me;
     if (me && me.name && document.activeElement !== $("nickInput")) $("nickInput").value = me.name;
-    resolveNames();
-    renderBoard();
+    resolveNames(); renderBoard();
     if (S.view === "start") renderStart();
-    if (S.view === "result") renderFriendsAnswers();
+    if (S.view === "result") renderRows();
   }, () => { clearTimeout(t); $("boardEmpty").textContent = "Die Rangliste ist gerade nicht erreichbar."; });
 }
 async function resolveNames() {
@@ -426,86 +656,78 @@ async function resolveNames() {
   try {
     const ps = await user.profiles(need);
     need.forEach(id => { profileNames[id] = (ps[id] && ps[id].name) || ""; });
-    renderBoard();
-    if (S.view === "result") renderFriendsAnswers();
+    renderBoard(); if (S.view === "result") renderRows();
   } catch (e) {}
 }
 const nameOf = p => (p.name && String(p.name).trim()) || profileNames[p.id] || "Unbekannt";
-
-function boardOffline(msg) { $("boardEmpty").textContent = msg; $("board").innerHTML = ""; }
-
+function boardOffline(msg) { $("boardEmpty").textContent = msg; $("board").textContent = ""; }
 function renderBoard() {
-  const list = $("board");
-  list.textContent = "";
+  const list = $("board"); list.textContent = "";
   const rows = players.map(p => {
     const tage = p.tage || {};
-    const score = boardTab === "today" ? (tage[TODAY] ? tage[TODAY].punkte : null)
-      : Object.values(tage).reduce((s, t) => s + (t.punkte || 0), 0);
-    const days = Object.keys(tage).length;
-    return {p, score, days};
-  }).filter(r => r.score !== null && (boardTab === "today" || r.days > 0))
-    .sort((a, b) => b.score - a.score);
+    const pts = boardTab === "today" ? (tage[TODAY] ? tage[TODAY].punkte : null) : Object.values(tage).reduce((s, t) => s + (t.punkte || 0), 0);
+    return {p, km: pts == null ? null : KM(pts), days: Object.keys(tage).length};
+  }).filter(r => r.km !== null && (boardTab === "today" || r.days > 0)).sort((a, b) => b.km - a.km);
   rows.forEach((r, i) => {
-    const li = document.createElement("li");
-    if (r.p.id === myId) li.className = "me";
+    const li = document.createElement("li"); if (r.p.id === myId) li.className = "me";
     const rk = document.createElement("span"); rk.className = "rk"; rk.textContent = (i + 1) + ".";
-    const nm = document.createElement("span"); nm.className = "nm"; nm.textContent = nameOf(r.p);
-    if (boardTab === "all") { const s = document.createElement("small"); s.className = "hint"; s.textContent = " · " + r.days + (r.days === 1 ? " Tag" : " Tage"); nm.appendChild(s); }
-    const sc = document.createElement("span"); sc.className = "sc"; sc.textContent = r.score;
+    const nm = document.createElement("span"); nm.className = "nm";
+    const who = document.createElement("span"); who.className = "who"; who.textContent = nameOf(r.p); nm.appendChild(who);
+    const sm = document.createElement("small");
+    sm.textContent = boardTab === "today" ? " · bis " + lastCity(r.km)[0] : " · " + r.days + (r.days === 1 ? " Fahrt" : " Fahrten");
+    nm.appendChild(sm);
+    const sc = document.createElement("span"); sc.className = "sc"; sc.textContent = r.km + " km";
     li.append(rk, nm, sc); list.appendChild(li);
   });
   const empty = $("boardEmpty");
-  if (!rows.length) {
-    empty.hidden = false;
-    empty.textContent = boardTab === "today" ? "Heute hat noch niemand gespielt. Sei die erste Person auf dem Aushang!" : "Noch keine Ergebnisse.";
-  } else empty.hidden = true;
-  if (!canWrite && db) { empty.hidden = false; empty.textContent = (rows.length ? "" : empty.textContent + " ") + "Du kannst zuschauen, aber nicht eintragen. Bitte die Person, die dir den Link geschickt hat, um Mitspiel-Rechte."; }
+  if (!rows.length) { empty.hidden = false; empty.textContent = boardTab === "today" ? "Heute ist noch niemand losgefahren. Fahr vor!" : "Noch keine Fahrten."; }
+  else empty.hidden = true;
+  if (!canWrite && db) { empty.hidden = false; empty.textContent = "Du kannst zuschauen, aber nicht eintragen. Bitte die Person, die dir den Link geschickt hat, um Mitspiel-Rechte."; }
 }
 
 /* ---------- Ansichten ---------- */
 function show(view) {
   S.view = view;
-  $("vStart").hidden = view !== "start";
-  $("vGame").hidden = view !== "game";
-  $("vResult").hidden = view !== "result";
+  $("vStart").hidden = view !== "start"; $("vGame").hidden = view !== "game"; $("vResult").hidden = view !== "result";
 }
-
 function renderStart() {
   const row = $("startRow"); row.textContent = "";
   const done = todayLocalResult();
+  Scene.cruise(60);
   if (done) {
-    const total = done.reduce((s, r) => s + r.pts, 0);
-    $("startHint").textContent = "Die heutige Runde hast du schon gespielt: " + total + " von 700 Punkten. Morgen gibt's 7 neue Fragen.";
-    const b1 = document.createElement("button"); b1.textContent = "Mein Ergebnis";
+    const km = kmOf(done);
+    setKm(km);
+    $("startHint").textContent = "Heute bist du schon gefahren: " + km + " km, bis " + lastCity(km)[0] + ". Morgen geht's mit 7 neuen Fragen wieder los.";
+    const b1 = document.createElement("button"); b1.textContent = "Meine Fahrt";
     b1.onclick = () => { S.mode = "daily"; S.qids = DAILY; S.results = done; showResult(); };
-    const b2 = document.createElement("button"); b2.className = "ghost"; b2.textContent = "Trainingsrunde"; b2.onclick = startTraining;
+    const b2 = document.createElement("button"); b2.className = "ghost"; b2.textContent = "Probefahrt"; b2.onclick = startTraining;
     row.append(b1, b2);
   } else {
-    $("startHint").textContent = "Die Tagesrunde zählt für die Rangliste und geht nur einmal am Tag. Danach kannst du so oft trainieren, wie du willst.";
-    const b = document.createElement("button"); b.textContent = "Tagesrunde starten"; b.onclick = startDaily;
+    setKm(0);
+    $("startHint").textContent = "Die Tagesfahrt zählt für die Rangliste und geht nur einmal am Tag. Probefahrten gehen immer.";
+    const b = document.createElement("button"); b.textContent = "Losfahren"; b.onclick = startDaily;
     row.append(b);
   }
 }
-
-function startDaily() { S = {mode: "daily", view: "game", qids: DAILY, idx: 0, results: [], answered: false}; show("game"); renderQuestion(); }
-function startTraining() {
-  S = {mode: "train", view: "game", qids: pick7(Math.random), idx: 0, results: [], answered: false};
-  show("game"); renderQuestion();
-}
+function startDaily() { S = {mode: "daily", view: "game", qids: DAILY, idx: 0, results: [], answered: false}; setKm(0); show("game"); renderQuestion(); }
+function startTraining() { S = {mode: "train", view: "game", qids: pick7(Math.random), idx: 0, results: [], answered: false}; setKm(0); show("game"); renderQuestion(); }
 
 function renderQuestion() {
   const q = QBYID[S.qids[S.idx]];
-  $("qCat").textContent = (S.mode === "train" ? "Training · " : "") + q.cat + " · Frage " + (S.idx + 1) + " von 7";
+  $("qCat").textContent = (S.mode === "train" ? "Probefahrt · " : "") + q.cat + " · Frage " + (S.idx + 1) + " von 7";
   $("qText").textContent = q.text;
   const dots = $("dots"); dots.textContent = "";
   for (let i = 0; i < 7; i++) { const d = document.createElement("i"); if (i < S.idx) d.className = "done"; else if (i === S.idx) d.className = "now"; dots.appendChild(d); }
-  if (S.answered) { renderVerdict(S.results[S.idx]); return; }
+  setKm(kmOf(S.results.slice(0, S.answered ? S.idx + 1 : S.idx)));
+  if (S.answered) { renderVerdict(S.results[S.idx], false); return; }
+  Scene.cruise(100);
+  const n = nextCity(shownKm);
+  Scene.sign("A7 · Frage " + (S.idx + 1), n ? n[0] + " " + (n[1] - shownKm) + " km" : "München");
   $("askBox").hidden = false; $("verdictBox").hidden = true;
-  const inp = $("answerInput"); inp.value = ""; inp.disabled = false;
-  setTimeout(() => inp.focus(), 30);
+  const inp = $("answerInput"); inp.value = "";
+  setTimeout(() => inp.focus({preventScroll: true}), 30);
   startTimer();
 }
-
 function startTimer() {
   stopTimer();
   deadline = Date.now() + SECONDS * 1000;
@@ -519,7 +741,6 @@ function startTimer() {
   tick(); timer = setInterval(tick, 200);
 }
 function stopTimer() { if (timer) clearInterval(timer); timer = null; }
-
 function submit(input, timedOut) {
   if (S.answered || S.view !== "game") return;
   stopTimer();
@@ -527,76 +748,78 @@ function submit(input, timedOut) {
   const a = match(q, input);
   const r = { qid: q.id, input: String(input || "").trim(), name: a ? a.name : null, p: a ? a.p : null, pts: a ? tierOf(a.p).pts : 0, timedOut: !!timedOut };
   S.results[S.idx] = r; S.answered = true;
-  renderVerdict(r);
+  const top = document.querySelector(".stage").getBoundingClientRect().top;
+  if (top < 0 || top > window.innerHeight * .5) document.querySelector(".stage").scrollIntoView({block: "start", behavior: "smooth"});
+  renderVerdict(r, true);
 }
+function fmtP(p) { return p >= 1 ? Math.round(p) + " %" : String(p).replace(".", ",") + " %"; }
 
-function fmtP(p) {
-  if (p >= 1) return Math.round(p) + " %";
-  return String(p).replace(".", ",").replace(/^0/, "0") + " %";
-}
-
-function renderVerdict(r) {
+function renderVerdict(r, animate) {
   const q = QBYID[r.qid];
   $("askBox").hidden = true; $("verdictBox").hidden = false;
+  const before = kmOf(S.results.slice(0, S.idx)), after = before + KM(r.pts);
   const st = $("stamp");
   st.classList.remove("pop"); void st.offsetWidth; st.classList.add("pop");
   if (r.name) {
     const t = tierOf(r.p);
     st.classList.remove("wrong");
     st.style.setProperty("--c", t.pts >= 75 ? "var(--gold-ink)" : t.pts >= 45 ? "var(--red)" : "var(--ink)");
-    $("stPts").textContent = "+" + r.pts; $("stTier").textContent = t.name;
-    $("vHead").textContent = r.name + (norm(r.name) !== norm(r.input) ? " (erkannt aus „" + r.input + "“)" : "");
-    $("vSub").textContent = "Geschätzt nennen das etwa " + fmtP(r.p) + " der Spieler.";
+    $("stPts").textContent = "+" + KM(r.pts) + " km"; $("stTier").textContent = t.kmh + " km/h";
+    $("vHead").textContent = (t.pts >= 90 ? "Geblitzt! " : "") + r.name + (norm(r.name) !== norm(r.input) ? " (erkannt aus „" + r.input + "“)" : "");
+    $("vSub").textContent = t.name + (/[!.]$/.test(t.name) ? " " : ". ") + "Geschätzt nennen das etwa " + fmtP(r.p) + " der Spieler.";
+    if (animate) { Scene.boost(t.kmh); if (t.pts >= 90) setTimeout(Scene.flash, 650); }
   } else {
     st.style.removeProperty("--c"); st.classList.add("wrong");
-    $("stPts").textContent = "0"; $("stTier").textContent = r.input ? "Abgelehnt" : (r.timedOut ? "Zeit um" : "Gepasst");
-    $("vHead").textContent = r.input ? "„" + r.input + "“ steht nicht auf unserer Liste." : (r.timedOut ? "Die Zeit ist abgelaufen." : "Gepasst.");
+    $("stPts").textContent = "0 km"; $("stTier").textContent = r.input ? "Baustelle" : (r.timedOut ? "Zeit um" : "Rastplatz");
+    $("vHead").textContent = r.input ? "Baustelle! „" + r.input + "“ steht nicht auf unserer Liste." : (r.timedOut ? "Zeit abgelaufen, Motor aus." : "Kurz auf den Rastplatz.");
     const top = q.answers.slice().sort((x, y) => y.p - x.p)[0];
     $("vSub").textContent = "Die häufigste Antwort wäre „" + top.name + "“ gewesen.";
+    if (animate) { if (r.input) Scene.jam(); else Scene.cruise(0); }
   }
+  setTimeout(() => setKm(after), animate ? 350 : 0);
   const chips = $("rareChips"); chips.textContent = "";
   const rarer = q.answers.filter(a => r.p == null || a.p < r.p).sort(() => Math.random() - .5).slice(0, 6).sort((x, y) => x.p - y.p);
-  if (!rarer.length) { const li = document.createElement("li"); li.textContent = "Nichts. Seltener geht's nicht."; chips.appendChild(li); }
-  rarer.forEach(a => { const li = document.createElement("li"); li.textContent = a.name; const s = document.createElement("small"); s.textContent = "+" + tierOf(a.p).pts; li.appendChild(s); chips.appendChild(li); });
-  $("nextBtn").textContent = S.idx === 6 ? "Zum Ergebnis" : "Nächste Frage";
-  setTimeout(() => $("nextBtn").focus(), 30);
+  if (!rarer.length) { const li = document.createElement("li"); li.textContent = "Nichts. Schneller geht's nicht."; chips.appendChild(li); }
+  rarer.forEach(a => { const li = document.createElement("li"); li.textContent = a.name; const s = document.createElement("small"); s.textContent = tierOf(a.p).kmh + " km/h"; li.appendChild(s); chips.appendChild(li); });
+  $("nextBtn").textContent = S.idx === 6 ? "Ankommen" : "Nächste Frage";
+  setTimeout(() => $("nextBtn").focus({preventScroll: true}), 30);
 }
-
 function next() {
   if (S.idx < 6) { S.idx++; S.answered = false; renderQuestion(); return; }
   if (S.mode === "daily") saveResult(S.results);
   showResult();
 }
-
 function showResult() {
   show("result");
-  const rs = S.results;
-  const total = rs.reduce((s, r) => s + r.pts, 0);
-  $("resLabel").textContent = S.mode === "train" ? "Trainingsrunde (zählt nicht)" : "Dein Ergebnis · Tagesrunde " + roundNo;
-  $("resTotal").textContent = ""; $("resTotal").append(String(total));
-  const sm = document.createElement("small"); sm.textContent = " / 700 Punkte"; $("resTotal").appendChild(sm);
-  renderFriendsAnswers();
-  const marks = rs.map(r => r.pts === 0 ? "⬜" : r.pts >= 75 ? "🟨" : r.pts >= 45 ? "🟥" : "⬛").join("");
-  $("shareText").textContent = (S.mode === "train" ? "🦐 Garnele · Training" : "🦐 Garnele · Runde " + roundNo) + "\n" + marks + "  " + total + "/700";
+  const km = kmOf(S.results), c = lastCity(km);
+  setKm(km);
+  Scene.cruise(km >= ROUTE_MAX ? 0 : 40);
+  Scene.sign(km >= ROUTE_MAX ? "MÜNCHEN" : c[0].toUpperCase(), km >= ROUTE_MAX ? "Ziel erreicht!" : "Endstation für heute");
+  $("resLabel").textContent = S.mode === "train" ? "Probefahrt (zählt nicht)" : "Deine Fahrt · Tag " + roundNo;
+  $("resTotal").textContent = ""; $("resTotal").append(String(km));
+  const sm = document.createElement("small"); sm.textContent = " von 770 km"; $("resTotal").appendChild(sm);
+  $("resWhere").textContent = km >= ROUTE_MAX ? "Du bist bis München durchgefahren. Respekt." : "Du bist bis " + c[0] + " gekommen." + (nextCity(km) ? " Bis " + nextCity(km)[0] + " hätten noch " + (nextCity(km)[1] - km) + " km gefehlt." : "");
+  renderRows();
+  const marks = S.results.map(r => r.pts === 0 ? "🚧" : r.pts >= 90 ? "📸" : r.pts >= 60 ? "🟨" : r.pts >= 30 ? "🟥" : "⬛").join("");
+  $("shareText").textContent = (S.mode === "train" ? "🚗 Freie Fahrt · Probefahrt" : "🚗 Freie Fahrt · Tag " + roundNo) + "\n" + marks + "\n" + km + " km · bis " + (km >= ROUTE_MAX ? "München" : c[0]);
   $("copyToast").textContent = "";
 }
-
-function renderFriendsAnswers() {
+function renderRows() {
   if (S.view !== "result") return;
   const tb = $("resRows"); tb.textContent = "";
   S.results.forEach((r, i) => {
     const q = QBYID[r.qid];
     const tr = document.createElement("tr");
     const td1 = document.createElement("td"); td1.textContent = q.text;
-    const td2 = document.createElement("td"); td2.textContent = r.name || (r.input ? "„" + r.input + "“ ✗" : "–");
+    const td2 = document.createElement("td"); td2.textContent = r.name || (r.input ? "„" + r.input + "“ 🚧" : "–");
     if (S.mode === "daily") {
       const others = players.filter(p => p.id !== myId && p.tage && p.tage[TODAY]).map(p => {
         const a = (p.tage[TODAY].antworten || [])[i];
-        return a && a.q === r.qid ? nameOf(p) + ": " + (a.n || "✗") + " (" + a.p + ")" : null;
+        return a && a.q === r.qid ? nameOf(p) + ": " + (a.n || "🚧") + " (" + KM(a.p) + " km)" : null;
       }).filter(Boolean);
       if (others.length) { const d = document.createElement("div"); d.className = "friends"; d.textContent = others.join(" · "); td2.appendChild(d); }
     }
-    const td3 = document.createElement("td"); td3.className = "n"; td3.textContent = r.pts;
+    const td3 = document.createElement("td"); td3.className = "n"; td3.textContent = KM(r.pts);
     tr.append(td1, td2, td3); tb.appendChild(tr);
   });
 }
@@ -625,16 +848,22 @@ $("nickForm").addEventListener("submit", e => {
 });
 
 /* ---------- Start ---------- */
-const dateFmt = new Intl.DateTimeFormat("de-DE", {weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Berlin"});
-$("dateLabel").textContent = dateFmt.format(new Date());
+$("dateLabel").textContent = new Intl.DateTimeFormat("de-DE", {weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Berlin"}).format(new Date());
 $("roundNo").textContent = roundNo;
-const tl = $("tierList");
-TIERS.forEach(t => { const li = document.createElement("li"); const s = document.createElement("span"); s.textContent = t.name; const b = document.createElement("b"); b.textContent = t.pts; li.append(s, b); tl.appendChild(li); });
+TIERS.forEach(t => {
+  const li = document.createElement("li");
+  const s = document.createElement("span"); s.textContent = t.name;
+  const b = document.createElement("b"); b.textContent = "+" + KM(t.pts) + " km";
+  const sm = document.createElement("small"); sm.textContent = t.kmh + " km/h";
+  li.append(s, b, sm); $("tierList").appendChild(li);
+});
+buildRoute();
+Scene.start();
+Scene.sign("A7 · HAMBURG", "München 770 km");
 
 function boot(saved) {
   if (saved && saved.S && saved.day === TODAY) {
-    S = saved.S;
-    show(S.view);
+    S = saved.S; show(S.view);
     if (S.view === "game") renderQuestion(); else if (S.view === "result") showResult(); else renderStart();
   } else { show("start"); renderStart(); }
   initShared();
