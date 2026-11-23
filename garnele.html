@@ -1,0 +1,639 @@
+<title>Garnele</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* Layout: ein Spieltisch-Formular (Frage + Stempel) links, die Freunde-Rangliste als Aushang rechts; auf dem Handy untereinander. */
+:root {
+  --bg: #e9ece8;
+  --paper: #f8f9f6;
+  --ink: #16181a;
+  --muted: #5d6460;
+  --line: #c9cec8;
+  --red: #c8231b;
+  --gold: #e0a400;
+  --gold-ink: #6b4d00;
+  --ok: #1f7a46;
+  --display: "Barlow Semi Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --body: "Barlow", "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121416; --paper: #1b1e21; --ink: #eceeea; --muted: #9aa29c; --line: #343a3e;
+    --red: #ff5a4e; --gold: #f2bb2a; --gold-ink: #f2bb2a; --ok: #4fc483; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121416; --paper: #1b1e21; --ink: #eceeea; --muted: #9aa29c; --line: #343a3e;
+  --red: #ff5a4e; --gold: #f2bb2a; --gold-ink: #f2bb2a; --ok: #4fc483; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 48px;
+}
+.flag { height: 6px; display: flex; max-width: 1080px; margin: 0 auto 18px; }
+.flag span { flex: 1; } .flag span:nth-child(1){background:var(--ink)} .flag span:nth-child(2){background:var(--red)} .flag span:nth-child(3){background:var(--gold)}
+header { max-width: 1080px; margin: 0 auto 20px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 24px; }
+h1 { font-family: var(--display); font-weight: 800; font-size: clamp(2.4rem, 7vw, 4rem); line-height: .9; margin: 0; letter-spacing: -.01em; text-transform: uppercase; }
+h1 em { font-style: normal; color: var(--red); }
+.brand { display: flex; align-items: center; gap: 14px; }
+.logo { width: clamp(64px, 14vw, 96px); height: auto; flex: none; }
+.meta { font-family: var(--display); font-weight: 600; text-transform: uppercase; letter-spacing: .08em; font-size: .85rem; color: var(--muted); text-align: right; }
+.meta b { color: var(--ink); }
+.wrap { max-width: 1080px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: start; }
+@media (max-width: 820px) { .wrap { grid-template-columns: minmax(0, 1fr); } .meta { text-align: left; } }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 24px; min-width: 0; }
+.label { font-family: var(--display); font-weight: 600; text-transform: uppercase; letter-spacing: .1em; font-size: .78rem; color: var(--muted); }
+h2 { font-family: var(--display); font-weight: 800; font-size: 1.6rem; line-height: 1.1; margin: 4px 0 12px; text-wrap: balance; }
+p { margin: 0 0 12px; max-width: 62ch; }
+.tiers { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin: 16px 0 20px; padding: 0; list-style: none; }
+.tiers li { border: 1px solid var(--line); border-radius: 3px; padding: 6px 10px; display: flex; justify-content: space-between; gap: 8px; font-size: .9rem; }
+.tiers b { font-variant-numeric: tabular-nums; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+button, .btn {
+  font-family: var(--display); font-weight: 800; font-size: 1.05rem; letter-spacing: .04em; text-transform: uppercase;
+  border: 2px solid var(--ink); background: var(--ink); color: var(--paper); padding: 10px 18px; border-radius: 3px; cursor: pointer;
+}
+button.ghost { background: transparent; color: var(--ink); }
+button.small { font-size: .85rem; padding: 6px 12px; }
+button:hover { filter: brightness(1.15); }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+button:disabled { opacity: .45; cursor: default; }
+input[type=text] {
+  font: inherit; font-size: 1.15rem; color: var(--ink); background: var(--bg); border: 2px solid var(--line); border-radius: 3px;
+  padding: 10px 12px; width: 100%; min-width: 0;
+}
+input[type=text]:focus { border-color: var(--ink); }
+.qhead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.dots { display: flex; gap: 5px; }
+.dots i { width: 22px; height: 6px; background: var(--line); border-radius: 1px; }
+.dots i.done { background: var(--ink); } .dots i.now { background: var(--red); }
+.question { font-family: var(--display); font-weight: 800; font-size: clamp(1.6rem, 4.4vw, 2.3rem); line-height: 1.08; margin: 14px 0 18px; text-wrap: balance; }
+.timer { height: 4px; background: var(--line); margin-bottom: 18px; overflow: hidden; }
+.timer div { height: 100%; background: var(--red); width: 100%; transform-origin: left; }
+.answerform { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+@media (max-width: 480px) { .answerform { grid-template-columns: minmax(0, 1fr); } }
+.verdict { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: center; margin: 8px 0 16px; }
+@media (max-width: 480px) { .verdict { grid-template-columns: minmax(0, 1fr); } }
+.stamp {
+  width: 150px; height: 150px; border: 4px double var(--c, var(--red)); color: var(--c, var(--red)); border-radius: 50%;
+  display: grid; place-content: center; text-align: center; transform: rotate(-12deg); font-family: var(--display); font-weight: 800;
+  text-transform: uppercase; line-height: 1; padding: 10px;
+}
+.stamp .pts { font-size: 2.8rem; font-variant-numeric: tabular-nums; }
+.stamp .tier { font-size: .9rem; letter-spacing: .06em; margin-top: 4px; }
+.stamp.pop { animation: stamp .35s cubic-bezier(.2,1.6,.4,1) both; }
+@keyframes stamp { from { transform: rotate(-12deg) scale(1.8); opacity: 0; } to { transform: rotate(-12deg) scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .stamp.pop { animation: none; } .timer div { transition: none !important; } }
+.hint { color: var(--muted); font-size: .92rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 14px; padding: 0; list-style: none; }
+.chips li { border: 1px solid var(--line); padding: 2px 8px; border-radius: 2px; font-size: .88rem; }
+.chips li small { color: var(--muted); margin-left: 4px; font-variant-numeric: tabular-nums; }
+.total { font-family: var(--display); font-weight: 800; font-size: 4rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.total small { font-size: 1.2rem; color: var(--muted); }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+td, th { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--display); font-weight: 600; text-transform: uppercase; letter-spacing: .08em; font-size: .75rem; color: var(--muted); }
+td.n { text-align: right; white-space: nowrap; }
+.tablewrap { overflow-x: auto; margin: 12px 0 18px; }
+.friends { margin-top: 4px; color: var(--muted); font-size: .85rem; }
+aside h2 { font-size: 1.3rem; }
+.tabs { display: flex; gap: 0; margin: 6px 0 10px; border: 2px solid var(--ink); border-radius: 3px; width: fit-content; }
+.tabs button { border: 0; border-radius: 0; background: transparent; color: var(--ink); font-size: .85rem; padding: 6px 12px; }
+.tabs button[aria-pressed=true] { background: var(--ink); color: var(--paper); }
+.board { list-style: none; margin: 0; padding: 0; }
+.board li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+.board .rk { font-family: var(--display); font-weight: 800; color: var(--muted); }
+.board li:nth-child(1) .rk { color: var(--gold-ink); }
+.board .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.board .me { font-weight: 600; }
+.board .me .nm::after { content: " (du)"; color: var(--muted); font-weight: 400; }
+.board .sc { font-family: var(--display); font-weight: 800; font-variant-numeric: tabular-nums; }
+.empty { color: var(--muted); font-size: .92rem; padding: 6px 0 2px; }
+.nick { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 14px; }
+.nick input { font-size: 1rem; padding: 7px 10px; }
+.toast { color: var(--ok); font-weight: 600; min-height: 1.5em; font-size: .92rem; }
+.wrong { --c: var(--muted); }
+.share { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .85rem; white-space: pre-wrap; background: var(--bg); border: 1px dashed var(--line); padding: 10px; border-radius: 3px; margin: 10px 0; }
+footer { max-width: 1080px; margin: 28px auto 0; color: var(--muted); font-size: .85rem; }
+</style>
+
+<div class="flag" aria-hidden="true"><span></span><span></span><span></span></div>
+<header>
+  <div class="brand"><svg class="logo" viewBox="0 0 100 100" role="img" aria-label="Pinke Garnele auf der Deutschlandflagge"><defs><clipPath id="lc"><rect width="100" height="100" rx="18"/></clipPath></defs><g clip-path="url(#lc)"><rect width="100" height="34" fill="#16181a"/><rect y="33" width="100" height="34" fill="#d0251c"/><rect y="66" width="100" height="34" fill="#f2b705"/></g><g stroke="#7a1236" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"><path d="M82 34C94 22 84 8 64 9" fill="none" stroke="#ff8fb1" stroke-width="1.8"/><path d="M83 36C99 30 98 12 88 6" fill="none" stroke="#ff8fb1" stroke-width="1.8"/><path d="M74 52q1 6 -3 10" fill="none" stroke="#ff8fb1" stroke-width="2"/><path d="M70 56q1 6 -3 10" fill="none" stroke="#ff8fb1" stroke-width="2"/><path d="M66 59q1 6 -3 10" fill="none" stroke="#ff8fb1" stroke-width="2"/><path d="M62 61q1 6 -3 10" fill="none" stroke="#ff8fb1" stroke-width="2"/><path d="M53.1 39.9L49.4 46.1" fill="none" stroke="#ff8fb1" stroke-width="2"/><path d="M42.9 39.9L44 47.1" fill="none" stroke="#ff8fb1" stroke-width="2"/><path d="M35 46.5L40.5 51.3" fill="none" stroke="#ff8fb1" stroke-width="2"/><path d="M33.2 56.6L40.5 56.7" fill="none" stroke="#ff8fb1" stroke-width="2"/><path d="M70.8 28.7A34 34 0 0 0 53.9 20.5L49.7 44.2A10 10 0 0 1 54.7 46.6Z" fill="#ff8fb1"/><path d="M67.7 28.8A32 32 0 0 0 55.7 23L55 25.9A29 29 0 0 1 65.9 31.1Z" fill="#ffd1de" stroke="none"/><path d="M52.6 21.3A33 33 0 0 0 34.6 23.9L43.5 44A11 11 0 0 1 49.5 43.1Z" fill="#ff8fb1"/><path d="M50.2 23.1A31 31 0 0 0 37.4 24.9L38.4 27.7A28 28 0 0 1 50 26.1Z" fill="#ffd1de" stroke="none"/><path d="M34 25.2A32 32 0 0 0 20.9 37L37.8 47.6A12 12 0 0 1 42.7 43.2Z" fill="#ff8fb1"/><path d="M33 28A30 30 0 0 0 23.7 36.4L26.2 38.1A27 27 0 0 1 34.5 30.6Z" fill="#ffd1de" stroke="none"/><path d="M21.2 38.5A31 31 0 0 0 17 54L35 54A13 13 0 0 1 36.7 47.5Z" fill="#ff8fb1"/><path d="M21.9 41.3A29 29 0 0 0 19.1 52L22.1 52.2A26 26 0 0 1 24.6 42.6Z" fill="#ffd1de" stroke="none"/><path d="M18 55A30 30 0 0 0 22 69L35.9 61A14 14 0 0 1 34 54.5Z" fill="#ff8fb1"/><path d="M20.2 56.9A28 28 0 0 0 22.8 66.3L25.5 65A25 25 0 0 1 23.1 56.6Z" fill="#ffd1de" stroke="none"/><path d="M23.4 69.4A29 29 0 0 0 32.6 78.6L40.1 66.7A15 15 0 0 1 35.3 61.9Z" fill="#ff8fb1"/><path d="M26.2 69.9A27 27 0 0 0 32.1 75.8L33.9 73.4A24 24 0 0 1 28.6 68.1Z" fill="#ffd1de" stroke="none"/><path d="M66 33C74 26 84 28 87 36L98 33L88 42C88 52 80 58 70 58C64 57 61 52 61 46C62 40 63 36 66 33Z" fill="#ff8fb1"/><path d="M70 33C76 30 81 31 83 35" fill="none" stroke="#ffd1de" stroke-width="2.2"/><path d="M37 70.1L53 63.099999999999994L49 71.1L56 76.1L48 78.1L50 86.1L37 77.1Z" fill="#ff8fb1"/></g><circle cx="80" cy="38" r="2.4" fill="#16181a"/><circle cx="80.7" cy="37.3" r=".8" fill="#fff"/><rect x=".5" y=".5" width="99" height="99" rx="18" fill="none" stroke="var(--line)"/></svg><h1>Gar<em>nele</em></h1></div>
+  <div class="meta"><span id="dateLabel"></span><br>Tagesrunde <b id="roundNo"></b> · 7 Fragen</div>
+</header>
+
+<div class="wrap">
+  <main class="card" id="main">
+    <!-- Startansicht -->
+    <section id="vStart">
+      <span class="label">So geht's</span>
+      <h2>Die naheliegende Antwort bringt fast nichts.</h2>
+      <p>Jeden Tag gibt es 7 Fragen rund um Deutschland. Du hast pro Frage eine Antwort und 30 Sekunden. Richtig ist gut, aber selten ist besser: Wer bei „Nenne einen deutschen Fluss“ <i>Rhein</i> sagt, bekommt 10 Punkte. Wer <i>Wutach</i> sagt, bekommt 100.</p>
+      <ul class="tiers" id="tierList"></ul>
+      <div class="row" id="startRow"></div>
+      <p class="hint" id="startHint" style="margin-top:14px"></p>
+    </section>
+
+    <!-- Frage -->
+    <section id="vGame" hidden>
+      <div class="qhead">
+        <span class="label" id="qCat"></span>
+        <div class="dots" id="dots" aria-hidden="true"></div>
+      </div>
+      <div class="question" id="qText"></div>
+      <div id="askBox">
+        <div class="timer" aria-hidden="true"><div id="timerBar"></div></div>
+        <form class="answerform" id="answerForm" autocomplete="off">
+          <input type="text" id="answerInput" placeholder="Deine Antwort …" aria-label="Deine Antwort" maxlength="60">
+          <button type="submit">Abgeben</button>
+        </form>
+        <div class="row" style="margin-top:10px"><button type="button" class="ghost small" id="passBtn">Passen</button><span class="hint" id="timeLeft"></span></div>
+      </div>
+      <div id="verdictBox" hidden>
+        <div class="verdict">
+          <div class="stamp" id="stamp"><div class="pts" id="stPts"></div><div class="tier" id="stTier"></div></div>
+          <div>
+            <h2 id="vHead"></h2>
+            <p class="hint" id="vSub"></p>
+          </div>
+        </div>
+        <span class="label">Noch seltener wären gewesen</span>
+        <ul class="chips" id="rareChips"></ul>
+        <button type="button" id="nextBtn">Weiter</button>
+      </div>
+    </section>
+
+    <!-- Ergebnis -->
+    <section id="vResult" hidden>
+      <span class="label" id="resLabel">Dein Ergebnis</span>
+      <div class="total" id="resTotal"></div>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Frage</th><th>Deine Antwort</th><th class="n">Punkte</th></tr></thead>
+        <tbody id="resRows"></tbody>
+      </table></div>
+      <div class="share" id="shareText"></div>
+      <div class="row">
+        <button type="button" id="copyBtn">Ergebnis kopieren</button>
+        <button type="button" class="ghost" id="trainBtn">Trainingsrunde</button>
+      </div>
+      <div class="toast" id="copyToast" role="status"></div>
+    </section>
+  </main>
+
+  <aside class="card">
+    <span class="label">Aushang</span>
+    <h2>Rangliste der Freunde</h2>
+    <div class="tabs" role="group" aria-label="Zeitraum">
+      <button type="button" id="tabToday" aria-pressed="true">Heute</button>
+      <button type="button" id="tabAll" aria-pressed="false">Gesamt</button>
+    </div>
+    <ul class="board" id="board"></ul>
+    <div class="empty" id="boardEmpty">Rangliste wird geladen …</div>
+    <form class="nick" id="nickForm" hidden>
+      <input type="text" id="nickInput" maxlength="24" placeholder="Dein Spitzname" aria-label="Dein Spitzname">
+      <button type="submit" class="small">Speichern</button>
+    </form>
+    <div class="toast" id="nickToast" role="status"></div>
+  </aside>
+</div>
+<footer>Die Seltenheitswerte sind geschätzt: Wie viel Prozent der Spieler würden diese Antwort wohl geben? Gezählt werden nur Antworten aus unserer Liste.</footer>
+
+<script>
+(function () {
+"use strict";
+
+/* ---------- Fragenkatalog: "Antwort|Alias:geschätzte % der Spieler" ---------- */
+const RAW = [
+["staedte","Nenne eine deutsche Großstadt (über 100.000 Einwohner).","Städte",
+"Berlin:18,Hamburg:12,München|Muenchen:12,Köln|Koeln|Cologne:10,Frankfurt|Frankfurt am Main:8,Stuttgart:6,Düsseldorf:5,Dortmund:4,Leipzig:4,Dresden:4,Essen:2,Bremen:2,Hannover:2,Nürnberg:2,Duisburg:1,Bochum:1,Wuppertal:1,Bielefeld:1,Bonn:1,Münster:1,Mannheim:.8,Karlsruhe:.8,Augsburg:.7,Aachen:.6,Freiburg|Freiburg im Breisgau:.6,Heidelberg:.5,Kiel:.5,Mainz:.5,Wiesbaden:.4,Mönchengladbach|Gladbach:.4,Gelsenkirchen:.4,Braunschweig:.4,Chemnitz:.4,Lübeck:.4,Rostock:.4,Halle|Halle (Saale)|Halle an der Saale:.3,Magdeburg:.3,Erfurt:.3,Kassel:.3,Potsdam:.3,Darmstadt:.3,Regensburg:.3,Würzburg:.3,Krefeld:.2,Oberhausen:.2,Saarbrücken:.2,Ludwigshafen:.2,Oldenburg:.2,Osnabrück:.2,Leverkusen:.2,Ingolstadt:.2,Ulm:.2,Wolfsburg:.2,Göttingen:.2,Hagen:.1,Hamm:.1,Mülheim|Mülheim an der Ruhr:.1,Solingen:.1,Neuss:.1,Paderborn:.1,Offenbach|Offenbach am Main:.1,Fürth:.1,Heilbronn:.1,Pforzheim:.1,Erlangen:.1,Bremerhaven:.1,Koblenz:.1,Trier:.1,Jena:.1,Kaiserslautern:.1,Herne:.05,Bottrop:.05,Reutlingen:.05,Bergisch Gladbach:.05,Remscheid:.05,Recklinghausen:.05,Moers:.05,Salzgitter:.05,Siegen:.05,Gütersloh:.05,Hildesheim:.05,Hanau:.05,Cottbus:.05,Schwerin:.05,Tübingen:.05,Flensburg:.05,Konstanz:.05,Witten:.03,Esslingen|Esslingen am Neckar:.03,Ludwigsburg:.03,Gera:.03,Zwickau:.03,Gießen|Giessen:.03,Worms:.03,Bamberg:.03,Marburg:.03,Lüneburg:.03,Bayreuth:.03,Iserlohn:.02,Düren:.02,Ratingen:.02,Lünen:.02,Villingen-Schwenningen:.02,Marl:.02,Velbert:.02,Minden:.02,Dessau|Dessau-Roßlau:.02,Neumünster:.02,Norderstedt:.02,Delmenhorst:.02,Viersen:.02,Rheine:.02,Wilhelmshaven:.02,Gladbeck:.02,Troisdorf:.02,Dorsten:.02,Detmold:.02,Arnsberg:.02,Castrop-Rauxel:.02,Landshut:.02,Brandenburg an der Havel:.02,Bocholt:.02,Aschaffenburg:.02,Celle:.02,Kempten:.02,Fulda:.02,Lippstadt:.02,Aalen:.02,Dinslaken:.02,Herford:.02,Rüsselsheim:.02,Kerpen:.02,Sindelfingen:.02"],
+["landeshst","Nenne eine deutsche Landeshauptstadt.","Politik & Länder",
+"Berlin:25,München:20,Hamburg:12,Stuttgart:8,Düsseldorf:6,Dresden:6,Hannover:5,Bremen:3,Kiel:3,Mainz:3,Wiesbaden:2,Potsdam:2,Erfurt:2,Magdeburg:1.5,Schwerin:1,Saarbrücken:1"],
+["laender","Nenne ein deutsches Bundesland.","Politik & Länder",
+"Bayern:30,Nordrhein-Westfalen|NRW:12,Baden-Württemberg|BaWü|BW:10,Berlin:8,Hamburg:6,Sachsen:6,Hessen:5,Niedersachsen:5,Brandenburg:3,Thüringen:3,Schleswig-Holstein:3,Rheinland-Pfalz:3,Bremen:2,Mecklenburg-Vorpommern|Meck-Pomm|MV:2,Sachsen-Anhalt:1.5,Saarland:1.5"],
+["kanzler","Nenne eine Bundeskanzlerin oder einen Bundeskanzler.","Politik & Länder",
+"Angela Merkel|Merkel:30,Olaf Scholz|Scholz:15,Helmut Kohl|Kohl:12,Gerhard Schröder|Schröder:10,Friedrich Merz|Merz:8,Konrad Adenauer|Adenauer:8,Willy Brandt|Brandt:7,Helmut Schmidt|Schmidt:7,Ludwig Erhard|Erhard:1.5,Kurt Georg Kiesinger|Kiesinger:.8"],
+["autos","Nenne eine deutsche Automarke (auch ehemalige).","Autobahn",
+"Volkswagen|VW:25,BMW:22,Mercedes|Mercedes-Benz|Benz:20,Audi:15,Porsche:8,Opel:6,Smart:1,Trabant|Trabi:1,Borgward:.5,Maybach:.5,Wartburg:.5,Alpina:.4,Brabus:.4,NSU:.3,DKW:.3,Horch:.2,Wiesmann:.2,Sono Motors|Sono:.2,e.GO|eGo:.2,Goggomobil|Glas:.2,StreetScooter:.2,Artega:.1,Gumpert|Apollo:.1,Melkus:.1,Ruf:.1,Lloyd:.1,Hanomag:.1,Barkas:.1,Isdera:.05"],
+["flüsse","Nenne einen Fluss in Deutschland.","Landschaft",
+"Rhein:30,Elbe:18,Donau:15,Main:8,Mosel:5,Weser:5,Neckar:4,Spree:3,Isar:2,Oder:2,Ems:1,Saale:1,Havel:1,Ruhr:1,Lahn:.8,Inn:.6,Saar:.6,Fulda:.5,Werra:.5,Lech:.5,Wupper:.4,Mulde:.3,Lippe:.3,Sieg:.3,Nahe:.3,Altmühl:.3,Leine:.3,Ahr:.3,Neiße|Neisse:.3,Ilm:.2,Regen:.2,Naab:.2,Eider:.2,Trave:.2,Peene:.2,Aller:.2,Jagst:.2,Kocher:.2,Tauber:.2,Iller:.2,Schwarze Elster|Weiße Elster|Elster:.2,Unstrut:.2,Erft:.2,Emscher:.2,Pegnitz:.2,Wertach:.1,Würm:.1,Ammer:.1,Pleiße:.1,Hunte:.1,Oste:.1,Warnow:.1,Kinzig:.1,Murg:.1,Enz:.1,Dreisam:.1,Rems:.1,Fils:.1,Regnitz:.1,Wiese:.05,Brenz:.05,Wutach:.05,Vils:.05,Ilz:.05"],
+["inseln","Nenne eine deutsche Insel.","Landschaft",
+"Sylt:30,Rügen:20,Usedom:10,Helgoland:6,Föhr:5,Fehmarn:5,Norderney:5,Borkum:3,Amrum:3,Juist:2,Langeoog:2,Spiekeroog:1.5,Wangerooge:1.5,Hiddensee:1.5,Baltrum:1,Pellworm:1,Mainau:1,Reichenau:.8,Poel:.5,Lindau:.5,Herreninsel|Herrenchiemsee:.4,Fraueninsel|Frauenchiemsee:.4,Neuwerk:.3,Nordstrand:.3,Hooge|Hallig Hooge:.3,Museumsinsel:.3,Pfaueninsel:.2,Ummanz:.1,Vilm:.1,Langeneß:.1,Scharhörn:.05,Memmert:.05,Trischen:.05,Greifswalder Oie|Oie:.05,Riems:.05,Mellum:.05,Minsener Oog:.05"],
+["berge","Nenne einen Berg in Deutschland.","Landschaft",
+"Zugspitze:35,Brocken:15,Watzmann:10,Feldberg:6,Wendelstein:2,Fichtelberg:2,Großer Arber|Arber:2,Wasserkuppe:1.5,Kahler Asten:1,Belchen:1,Alpspitze:1,Nebelhorn:1,Drachenfels:.8,Herzogstand:.5,Wurmberg:.5,Schauinsland:.5,Kreuzberg:.5,Großer Inselsberg|Inselsberg:.4,Hornisgrinde:.4,Ochsenkopf:.4,Hohe Acht:.3,Hochvogel:.3,Kandel:.3,Petersberg:.3,Schneeberg:.3,Großer Rachel|Rachel:.3,Wank:.3,Teufelsberg:.3,Grünten:.3,Fellhorn:.3,Wallberg:.3,Jenner:.3,Kehlstein:.3,Untersberg:.3,Hochkalter:.2,Merkur:.2,Lusen:.2,Benediktenwand:.2,Jochberg:.2,Hoher Meißner|Meißner:.2,Hohentwiel:.2,Hohenzollern:.2,Rotwand:.2,Kampenwand:.2,Predigtstuhl:.2,Hoher Göll:.2,Brauneck:.2,Lemberg:.1,Hesselberg:.1,Auersberg:.1,Lausche:.1,Dreisessel:.1,Milseburg:.1,Kickelhahn:.1,Schneekopf:.1,Mädelegabel:.1,Hochfelln:.1,Hochgern:.1,Blomberg:.1,Schneefernerkopf:.05,Hochblassen:.05,Breitenberg:.05"],
+["sehens","Nenne eine Sehenswürdigkeit in Deutschland.","Reisen",
+"Brandenburger Tor:20,Kölner Dom:15,Schloss Neuschwanstein|Neuschwanstein:15,Reichstag|Reichstagsgebäude|Bundestag:4,Elbphilharmonie|Elphi:4,Fernsehturm|Berliner Fernsehturm:3,Frauenkirche|Dresdner Frauenkirche:3,Zugspitze:2,Berliner Mauer|Mauer|East Side Gallery:2,Checkpoint Charlie:1.5,Holstentor:1,Hofbräuhaus:1,Marienplatz:1,Sanssouci|Schloss Sanssouci:1,Heidelberger Schloss:1,Speicherstadt:1,Loreley:1,Miniatur Wunderland:.8,Zwinger:.8,Wartburg:.8,Rothenburg ob der Tauber|Rothenburg:.8,Ulmer Münster:.6,Porta Nigra:.5,Aachener Dom:.5,Hermannsdenkmal:.5,Völkerschlachtdenkmal:.5,Museumsinsel:.5,Burg Hohenzollern:.5,Semperoper:.5,Allianz Arena:.5,Siegessäule:.5,Alexanderplatz:.5,Reeperbahn:.5,Wuppertaler Schwebebahn|Schwebebahn:.5,Königssee:.5,Burg Eltz:.4,Gedächtniskirche:.4,Bastei:.4,Königsstuhl|Kreidefelsen:.4,Michel|St. Michaelis:.4,Zeche Zollverein|Zollverein:.4,Externsteine:.3,Schloss Linderhof|Linderhof:.3,Potsdamer Platz:.3,Römer:.3,Englischer Garten:.3,Olympiapark:.3,Landungsbrücken:.3,Schloss Charlottenburg:.3,Pergamonmuseum:.3,Schweriner Schloss|Schloss Schwerin:.3,Bremer Stadtmusikanten:.3,Kyffhäuser:.2,Niederwalddenkmal:.2,Herrenchiemsee:.2,Kaiserburg:.2,Paulskirche:.2,Speyerer Dom|Dom zu Speyer:.2,Steinerne Brücke:.2,Walhalla:.2,Neues Rathaus:.2,Roland:.2,Partnachklamm:.2,Bauhaus:.2,Rakotzbrücke:.1,Geierlay:.1,Goethehaus:.1,Kloster Maulbronn:.1,Moritzburg:.1,Albrechtsburg:.1,Befreiungshalle:.1,Quedlinburg:.1,Gasometer:.1,Tetraeder:.05"],
+["wurst","Nenne eine Wurstsorte aus Deutschland.","Essen",
+"Bratwurst:20,Currywurst:12,Weißwurst|Weisswurst:12,Bockwurst:8,Leberwurst:6,Wiener|Wiener Würstchen:6,Frankfurter|Frankfurter Würstchen:5,Thüringer|Thüringer Rostbratwurst:5,Nürnberger|Nürnberger Rostbratwurst:4,Blutwurst:3,Mettwurst:3,Teewurst:2,Landjäger:1.5,Knackwurst|Knacker:1.5,Fleischwurst:1.5,Salami:1.5,Leberkäse:1,Jagdwurst:1,Lyoner:1,Bierwurst:.8,Gelbwurst:.8,Krakauer:.8,Regensburger:.4,Pinkel:.4,Zervelatwurst|Cervelatwurst:.4,Rote Wurst:.4,Grützwurst:.3,Ahle Wurst|Stracke:.3,Debreziner|Debrecziner:.3,Pfefferbeißer:.3,Kohlwurst:.3,Presskopf:.2,Kochwurst:.2,Bregenwurst:.2"],
+["gerichte","Nenne ein typisch deutsches Gericht.","Essen",
+"Schnitzel:15,Currywurst:10,Sauerbraten:6,Spätzle|Käsespätzle:6,Bratwurst:5,Schweinshaxe|Haxe|Eisbein:5,Sauerkraut:5,Kartoffelsalat:4,Maultaschen:4,Rouladen|Rinderrouladen:4,Knödel|Klöße:4,Brezel|Brezn:3,Leberkäse:2,Königsberger Klopse:2,Kartoffelpuffer|Reibekuchen|Reiberdatschi:2,Döner:2,Labskaus:1,Flammkuchen:1,Eintopf:1,Erbsensuppe:1,Kaiserschmarrn:1,Bratkartoffeln:1,Schwarzwälder Kirschtorte:1,Grünkohl|Grünkohl mit Pinkel:1.5,Frikadellen|Buletten|Fleischpflanzerl:1.5,Schupfnudeln:.6,Dampfnudeln:.6,Linseneintopf|Linsen mit Spätzle:.6,Fischbrötchen:.6,Himmel un Ääd|Himmel und Erde:.5,Saumagen|Pfälzer Saumagen:.5,Grüne Soße|Frankfurter Grüne Soße:.5,Kassler:.5,Mett|Mettbrötchen:.5,Leipziger Allerlei:.4,Handkäs|Handkäse mit Musik:.4,Zwiebelkuchen:.4,Obatzda:.4,Senfeier:.3,Arme Ritter:.3,Strammer Max:.3,Matjes:.3,Schäufele:.3,Krautwickel|Kohlrouladen:.3,Pichelsteiner:.1,Hoppelpoppel:.1"],
+["bier","Nenne eine deutsche Biermarke.","Trinken",
+"Beck's|Becks:12,Krombacher:12,Paulaner:10,Bitburger:8,Warsteiner:7,Radeberger:5,Erdinger:5,Augustiner:5,Veltins:4,Jever:3,Hasseröder:3,Oettinger:3,Franziskaner:2,Löwenbräu:2,Hofbräu|HB:2,Flensburger|Flens:2,Spaten:1.5,Holsten:1.5,Astra:1.5,Rothaus|Tannenzäpfle:1.5,Köstritzer:1,Weihenstephaner|Weihenstephan:1,Gaffel:.8,Störtebeker:.7,Sternburg|Sterni:.7,Früh:.6,Diebels:.6,Schöfferhofer:.6,Licher:.6,Berliner Kindl:.6,Reissdorf:.5,Wernesgrüner:.5,Clausthaler:.5,Tegernseer:.5,Ur-Krostitzer|Krostitzer:.4,Schultheiss:.4,Tucher:.4,Andechser:.4,Hacker-Pschorr:.4,Kulmbacher:.3,Ayinger:.3,Schneider Weisse:.3,Einbecker:.3,Herforder:.3,Karlsberg:.3,Mönchshof:.3,Kapuziner:.3,Maisel's|Maisel:.3,Fürstenberg:.3,Lübzer:.3,Sion:.2,Waldhaus:.2,Alpirsbacher:.2,Feldschlößchen|Feldschlösschen:.2,Rostocker:.2,Zötler:.1,Distelhäuser:.1,Hachenburger:.1,Einsiedler:.1"],
+["suess","Nenne eine deutsche Süßigkeit oder Süßwarenmarke.","Essen",
+"Haribo:20,Ritter Sport:15,Milka:10,Kinder|Kinderschokolade:4,Knoppers:3,Merci:3,Hanuta:2,Toffifee:2,Werther's|Werthers Echte|Werthers:2,Katjes:2,Trolli:2,Leibniz|Leibniz Keks|Butterkeks:2,Maoam:2,Nimm 2|Nimm2:1,Prinzenrolle:1,Bahlsen:1,Schogetten:1,Duplo:1,Mamba:1,Dr. Oetker:1,Yogurette:.8,Pick Up:.8,Mr. Tom:.5,Hitschies:.5,Schokokuss|Dickmann's:.5,Riesen:.5,Ahoj-Brause|Ahoj Brause:.5,Corny:.5,Balisto:.5,Lambertz:.3,Choco Crossies:.3,Storck:.3,Sarotti:.3,Stollwerck:.3,Zwieback|Brandt:.3,Halloren:.2,Knusperflocken:.2,Nappo:.2,Eiskonfekt:.2,Wawi:.1,Trumpf:.1,Moser Roth:.1,Hachez:.1,Zetti:.1,Viba:.1,Rumkugel|Rum-Kugel:.1,Kalfany:.05"],
+["weihn","Nenne ein Weihnachtsgebäck oder eine Weihnachtsleckerei.","Feiertage",
+"Lebkuchen:15,Stollen|Christstollen:15,Plätzchen|Kekse:8,Spekulatius:8,Zimtsterne:8,Vanillekipferl:6,Dominosteine:5,Pfeffernüsse:3,Printen|Aachener Printen:2,Marzipan|Marzipankartoffeln:2,Gebrannte Mandeln:2,Makronen|Kokosmakronen:1,Spitzbuben:1,Butterplätzchen:1,Baumkuchen:1,Bratapfel:1,Elisenlebkuchen:.5,Springerle:.5,Magenbrot:.5,Lebkuchenherz:.5,Spritzgebäck:.5,Linzer Plätzchen|Linzer:.4,Engelsaugen:.4,Bethmännchen:.3,Heidesand:.3,Nussecken:.3,Schwarz-Weiß-Gebäck:.3,Früchtebrot|Hutzelbrot|Kletzenbrot:.3,Husarenkrapfen:.2,Pulsnitzer Pfefferkuchen:.1,Mutzen:.1"],
+["wiesn","Nenne etwas, das man auf dem Oktoberfest findet.","Feiertage",
+"Bier:15,Maß|Mass|Maßkrug:8,Brezn|Brezel:8,Hendl|Brathendl:8,Dirndl:6,Lederhose|Lederhosen:6,Bierzelt|Festzelt:5,Riesenrad:4,Lebkuchenherz:4,Achterbahn:2,Weißwurst:2,Schweinshaxe|Haxe:2,Gebrannte Mandeln:2,Blasmusik|Blaskapelle:2,Kettenkarussell:1,Geisterbahn:1,Autoscooter:1,Steckerlfisch:.6,Teufelsrad:.5,Schunkeln:.5,Bierkrug:.5,Obatzda:.5,Radi|Rettich:.5,Bierleiche:.5,Tracht:.5,Ozapft is|O'zapft is:.5,Zuckerwatte:.5,Schottenhamel:.3,Hofbräuzelt:.3,Kotzhügel:.3,Anstich:.3,Olympia-Looping:.3,Bavaria:.3,Kellnerin:.3,Wiesnhit:.2,Krapfen:.2,Toboggan:.2,Polizei:.2,Sanitäter:.2,Trachtenumzug:.2,Bierdeckel:.2,Trachtenhut:.2,Ochsenbraterei:.1,Hippodrom:.1,Krinoline:.1,Haferlschuhe:.1,Gamsbart:.1,Kasperl:.05"],
+["vereine","Nenne einen Verein, der schon in der Fußball-Bundesliga gespielt hat.","Fußball",
+"Bayern München|FC Bayern|Bayern:30,Borussia Dortmund|BVB|Dortmund:18,Schalke|Schalke 04|S04:8,Hamburger SV|HSV:4,Werder Bremen|Werder:4,Borussia Mönchengladbach|Gladbach|Mönchengladbach:4,Bayer Leverkusen|Leverkusen:4,1. FC Köln|Köln|FC Köln:3,Eintracht Frankfurt|Frankfurt:3,VfB Stuttgart|VfB|Stuttgart:3,RB Leipzig|Leipzig:3,Union Berlin|Union:2,Hertha|Hertha BSC:2,Wolfsburg|VfL Wolfsburg:1.5,SC Freiburg|Freiburg:1.5,St. Pauli|Pauli:1.5,Hoffenheim|TSG Hoffenheim:1,Mainz|Mainz 05:1,Augsburg|FC Augsburg:1,VfL Bochum|Bochum:.8,Kaiserslautern|FCK|Lautern:.8,1. FC Nürnberg|Nürnberg|Club:.7,Hannover 96|Hannover:.6,Heidenheim:.5,Darmstadt|Darmstadt 98:.4,Arminia Bielefeld|Bielefeld|Arminia:.4,Fortuna Düsseldorf|Düsseldorf|Fortuna:.4,1860 München|1860|TSV 1860|Sechzig:.4,MSV Duisburg|Duisburg|MSV:.3,Karlsruher SC|KSC|Karlsruhe:.3,Eintracht Braunschweig|Braunschweig:.3,Hansa Rostock|Rostock|Hansa:.3,Holstein Kiel|Kiel:.3,Energie Cottbus|Cottbus:.2,SC Paderborn|Paderborn:.2,Greuther Fürth|Fürth:.2,Alemannia Aachen|Aachen:.2,Dynamo Dresden|Dresden|Dynamo:.2,Bayer Uerdingen|Uerdingen|KFC Uerdingen:.1,Unterhaching:.1,SSV Ulm|Ulm:.1,FC Ingolstadt|Ingolstadt:.1,1. FC Saarbrücken|Saarbrücken:.1,Wattenscheid 09|Wattenscheid:.1,Kickers Offenbach|Offenbach:.1,Elversberg|SV Elversberg:.1,Waldhof Mannheim|Waldhof:.1,Rot-Weiss Essen|RWE:.1,Tasmania Berlin|Tasmania:.05,Rot-Weiß Oberhausen|Oberhausen:.05,FC Homburg|Homburg:.05,Blau-Weiß 90 Berlin|Blau-Weiß 90:.05,Stuttgarter Kickers:.05,Borussia Neunkirchen|Neunkirchen:.05,Wuppertaler SV|Wuppertal:.05,Preußen Münster|Münster:.05"],
+["kompon","Nenne einen deutschen Komponisten oder eine deutsche Komponistin.","Kultur",
+"Ludwig van Beethoven|Beethoven:30,Johann Sebastian Bach|Bach:20,Richard Wagner|Wagner:8,Johannes Brahms|Brahms:6,Georg Friedrich Händel|Händel:5,Robert Schumann|Schumann:3,Felix Mendelssohn|Mendelssohn|Mendelssohn Bartholdy:2,Richard Strauss:2,Hans Zimmer|Zimmer:2,Georg Philipp Telemann|Telemann:1.5,Carl Orff|Orff:1,Johann Pachelbel|Pachelbel:1,Clara Schumann:.5,Paul Hindemith|Hindemith:.5,Carl Maria von Weber|Weber:.5,Kurt Weill|Weill:.4,Engelbert Humperdinck|Humperdinck:.4,Karlheinz Stockhausen|Stockhausen:.4,Dieterich Buxtehude|Buxtehude:.3,Max Bruch|Bruch:.3,Christoph Willibald Gluck|Gluck:.3,Jacques Offenbach|Offenbach:.3,Max Reger|Reger:.2,Hans Werner Henze|Henze:.2,Hanns Eisler|Eisler:.2,Heinrich Schütz|Schütz:.2,Giacomo Meyerbeer|Meyerbeer:.2,Michael Praetorius|Praetorius:.1,Fanny Hensel|Fanny Mendelssohn:.1,Albert Lortzing|Lortzing:.1,Otto Nicolai|Nicolai:.1,Hans Pfitzner|Pfitzner:.1,Wolfgang Rihm|Rihm:.05,Bernd Alois Zimmermann:.05"],
+["bands","Nenne eine deutsche Band.","Musik",
+"Rammstein:20,Die Ärzte|Ärzte:8,Die Toten Hosen|Toten Hosen:8,Tokio Hotel:5,Scorpions:5,Kraftwerk:3,Die Fantastischen Vier|Fanta 4|Fantastischen Vier:3,Modern Talking:3,Seeed:2,Silbermond:2,Scooter:2,Revolverheld:1.5,Kraftklub:1.5,Die Prinzen|Prinzen:1.5,Juli:1,Wir sind Helden:1,Rosenstolz:1,AnnenMayKantereit:1,Böhse Onkelz|Onkelz:1,Boney M.|Boney M:1,Nena:1,Pur:1,Sportfreunde Stiller:1,Deichkind:1,Fettes Brot:1,BAP:.8,187 Strassenbande|187:.8,Electric Callboy|Eskimo Callboy:.8,Höhner:.6,Beatsteaks:.5,Frei.Wild|Frei Wild:.5,Alphaville:.5,Jennifer Rostock:.5,Madsen:.5,K.I.Z|KIZ:.5,Powerwolf:.5,Söhne Mannheims:.5,Unheilig:.5,Santiano:.5,Guano Apes:.5,No Angels:.5,Absolute Beginner|Beginner:.5,Brings:.4,Tocotronic:.4,Helloween:.4,In Extremo:.4,Münchener Freiheit:.4,Milky Chance:.4,Feine Sahne Fischfilet:.4,Element of Crime:.3,Einstürzende Neubauten:.3,Fury in the Slaughterhouse:.3,Cat Ballou:.3,Bläck Fööss:.3,Kreator:.3,Accept:.3,Blind Guardian:.3,Spider Murphy Gang:.3,Wise Guys:.3,Cascada:.3,Snap!|Snap:.3,Dschinghis Khan:.3,Freundeskreis:.3,Die Flippers|Flippers:.3,Die Atzen|Atzen:.3,Trailerpark:.3,Antilopen Gang:.3,Kasalla:.2,Sodom:.2,Subway to Sally:.2,Saltatio Mortis:.2,Schandmaul:.2,Echt:.2,Oomph!|Oomph:.2,Can:.2,Tangerine Dream:.2,H-Blockx:.2,Mia.|Mia:.2,Provinz:.2,Giant Rooks:.2,Von Wegen Lisbeth:.2,Kettcar:.2,Tic Tac Toe:.2,Amigos:.2,Torfrock:.2,Blumfeld:.1,Haindling:.1,Glashaus:.1,Megaherz:.1,Faun:.1,Culture Beat:.1,Mr. President:.1,Neu!:.1,Selig:.1,Die Sterne:.1,Massive Töne:.1,Fünf Sterne Deluxe:.1,OK KID:.1,Zugezogen Maskulin:.1,Monrose:.1,Bro'Sis:.1,US5:.1,Luxuslärm:.1,Klee:.1,Truck Stop:.1,Faust:.05,Turbostaat:.05,Muff Potter:.05,Banaroo:.05,Groove Coverage:.05"],
+["grimm","Nenne eine Figur aus den Märchen der Brüder Grimm.","Kultur",
+"Rotkäppchen:15,Schneewittchen:12,Aschenputtel:8,Rapunzel:8,Hänsel:6,Dornröschen:6,Rumpelstilzchen:6,Gretel:4,Frau Holle:4,Wolf|Der böse Wolf|Böser Wolf:4,Hexe:3,Froschkönig:3,Bremer Stadtmusikanten|Stadtmusikanten:2,Sieben Zwerge|Zwerge|Zwerg:2,Sterntaler:1,Gestiefelter Kater|Der gestiefelte Kater:1,Tapferes Schneiderlein|Das tapfere Schneiderlein:1,Böse Königin|Königin|Stiefmutter:.8,Tischlein deck dich:.5,Goldmarie:.5,Pechmarie:.5,König Drosselbart:.5,Hans im Glück:.5,Esel:.5,Prinz:.5,Großmutter|Oma:.5,Sieben Geißlein|Geißlein:.5,Schneeweißchen:.3,Rosenrot:.3,Jäger:.3,Hund:.2,Katze:.2,Hahn:.2,Brüderchen:.2,Schwesterchen:.2,Daumesdick:.2,Gänsemagd:.2,Jorinde:.1,Joringel:.1,Allerleirauh:.1,Ilsebill:.1,Sieben Raben:.1"],
+["spiele","Nenne ein Brett- oder Kartenspiel aus Deutschland.","Spieleabend",
+"Mensch ärgere dich nicht:25,Die Siedler von Catan|Siedler von Catan|Catan|Siedler:15,Carcassonne:8,Skat:4,Kniffel:4,Scotland Yard:3,Das verrückte Labyrinth|Labyrinth:3,Mühle:3,Stadt Land Fluss:3,Memory:3,Halma:2,Doppelkopf|Doko:2,Mau-Mau|Mau Mau:2,Schafkopf:1.5,Agricola:1,Puerto Rico:1,Schwarzer Peter:1,Quartett|Autoquartett:1,Qwixx:.8,Malefiz:.8,Elfer raus:.5,Ubongo:.5,Fang den Hut:.5,Ligretto:.5,Bohnanza:.5,6 nimmt!|6 nimmt|Hornochsen:.5,Azul:.5,Die Crew:.4,Heckmeck:.3,Tichu:.3,Hase und Igel:.3,Sagaland:.3,Kakerlakenpoker:.3,Café International:.2,El Grande:.2,Einfach Genial:.2,Funkenschlag:.2,Terra Mystica:.2,Istanbul:.2,Villa Paletti:.1,Tikal:.1"],
+["erfind","Nenne eine deutsche Erfindung.","Technik",
+"Buchdruck|Druckerpresse:15,Auto|Automobil:15,MP3:5,Gummibärchen:5,Dieselmotor|Diesel:4,Röntgen|Röntgenstrahlen|Röntgengerät:4,Fahrrad|Laufrad|Draisine:3,Aspirin:3,Kaffeefilter:3,Dübel:3,Computer|Z3:3,Ottomotor|Benzinmotor|Viertaktmotor:2,Zeppelin|Luftschiff:2,Thermoskanne:1,Teebeutel:1,Jeans:1,Motorrad:1,Adventskranz:1,Kindergarten:1,Currywurst:1,Döner:1,Playmobil:1,Kühlschrank:.8,Fernseher:.8,Klebestift|Pritt:.6,Airbag:.5,Zahnpasta:.5,Chipkarte:.5,Hubschrauber:.5,Strahltriebwerk|Düsentriebwerk:.5,Rakete:.5,Glühbirne:.5,Bunsenbrenner:.5,Weihnachtsbaum:.5,Fanta:.5,Kernspaltung:.5,Relativitätstheorie:.5,Strandkorb:.5,Telefon:.5,Zündkerze:.5,Wankelmotor:.5,Transrapid|Magnetschwebebahn:.5,Kleinbildkamera|Leica:.4,Tesafilm:.3,Mundharmonika:.3,Nivea:.3,Elektronenmikroskop:.3,Faxgerät:.3,Tonband|Magnetband:.3,Funkuhr:.3,Taschenuhr:.3,Globus:.3,Entkoffeinierter Kaffee|Kaffee Hag:.3,Elektromotor:.3,Straßenbahn:.3,ABS:.3,Scanner:.2,Quarzuhr:.2,Akkordeon:.2,Bausparvertrag:.1"],
+["woerter","Nenne ein deutsches Wort, das auch im Englischen benutzt wird.","Sprache",
+"Kindergarten:20,Angst:10,Schadenfreude:10,Zeitgeist:8,Wanderlust:8,Doppelgänger|Doppelganger:6,Gesundheit:4,Kitsch:3,Poltergeist:3,Rucksack:3,Autobahn:3,Blitzkrieg:2,Wunderkind:2,Sauerkraut:2,Weltschmerz:1.5,Über|Uber:1.5,Ersatz:1,Hinterland:1,Leitmotiv:1,Gestalt:1,Kaputt:1,Verboten:1,Gemütlichkeit:1,Strudel:.8,Wunderbar:.8,Delikatessen|Deli:.5,Hamster:.5,Bratwurst:.5,Glockenspiel:.5,Dachshund:.5,Spiel:.5,Oktoberfest:.5,Realpolitik:.5,Schnaps|Schnapps:.5,Übermensch:.5,Lederhosen:.5,Müsli|Muesli:.5,Rottweiler:.4,Fingerspitzengefühl:.4,Abseil:.3,Kohlrabi:.3,Pumpernickel:.3,Kaffeeklatsch:.3,Diesel:.3,Edelweiß|Edelweiss:.3,Dirndl:.3,Fahrvergnügen:.3,Lebensraum:.2,Bildungsroman:.2,Ostpolitik:.1"],
+["namen","Nenne einen der 100 häufigsten deutschen Nachnamen.","Leute",
+"Müller:25,Schmidt:15,Meyer|Meier|Mayer|Maier:8,Schneider:6,Fischer:6,Weber:4,Wagner:4,Becker:4,Schulz:3,Hoffmann:3,Bauer:2,Schäfer:1.5,Koch:1.5,Richter:1,Klein:1,Wolf:1,Schröder:1,Neumann:1,Schwarz:.8,Zimmermann:.8,Braun:.8,Krüger:.5,Hofmann:.5,Hartmann:.5,Schmitt:.5,Schmitz:.5,Krause:.5,Lehmann:.5,Huber:.5,Lange:.4,Werner:.4,Schulze:.4,König:.4,Kaiser:.4,Schmid:.3,Maurer:.3,Köhler:.3,Herrmann:.3,Walter:.3,Fuchs:.3,Peters:.3,Scholz:.3,Weiß|Weiss:.3,Vogel:.3,Schumacher:.3,Lang:.2,Möller:.2,Jung:.2,Hahn:.2,Schubert:.2,Friedrich:.2,Keller:.2,Günther:.2,Frank:.2,Berger:.2,Roth:.2,Beck:.2,Baumann:.2,Schuster:.2,Winter:.2,Stein:.2,Jäger:.2,Otto:.2,Sommer:.2,Winkler:.1,Lorenz:.1,Franke:.1,Albrecht:.1,Simon:.1,Ludwig:.1,Böhm:.1,Kraus:.1,Martin:.1,Krämer:.1,Vogt:.1,Groß:.1,Seidel:.1,Heinrich:.1,Brandt:.1,Haas:.1,Schreiber:.1,Graf:.1,Dietrich:.1,Ziegler:.1,Kuhn:.1,Kühn:.1,Pohl:.1,Engel:.1,Horn:.1,Busch:.1,Bergmann:.1,Sauer:.1,Pfeiffer:.1,Ritter:.1,Thomas:.05,Voigt:.05,Arnold:.05,Wolff:.05,Brinkmann:.05"],
+["amt","Nenne etwas, das zur deutschen Bürokratie gehört.","Amtsstube",
+"Formular:10,Antrag:10,Stempel:8,Behörde|Amt:6,Steuererklärung:6,Finanzamt:5,Bürgeramt:4,Personalausweis|Perso|Ausweis:4,Beamter|Beamte|Beamtin:4,Bescheid:3,Wartenummer:2,Aktenzeichen:2,Widerspruch:2,Paragraph|Paragraf:2,Fax|Faxgerät:2,Anmeldung|Wohnsitzanmeldung:2,Rundfunkbeitrag|GEZ:2,Termin:2,Sachbearbeiter:2,Ordner|Aktenordner:1,Unterschrift:1,Gebühr|Verwaltungsgebühr:1,Frist:1,Akte:1,Beglaubigung:.8,Durchschlag:.5,Meldebescheinigung:.5,Führungszeugnis:.5,Passfoto|Passbild:.5,Einschreiben:.5,Kopie:.5,Mahnung:.5,Bußgeldbescheid|Bußgeld:.5,ELSTER:.5,Zulassungsstelle|Kfz-Zulassung:.5,Jobcenter:.5,Arbeitsamt|Arbeitsagentur:.5,Vollmacht:.3,Dienstweg:.3,Amtsschimmel:.3,Zuständigkeit:.3,Grundsteuer:.3,Bauantrag:.3,Standesamt:.3,Ausländerbehörde:.3,Kindergeld:.3,Elterngeld:.3,Bürgergeld:.3,Krankenkasse:.3,Öffnungszeiten:.3,Wartezimmer:.3,Verordnung:.3,Gesetz:.3,Rentenversicherung:.2,Mittagspause:.2,Lohnsteuer:.2,Steuernummer:.2,Steuer-ID|Steueridentifikationsnummer:.2,Verwaltungsvorschrift:.1,Stempelkissen:.1,Ablehnungsbescheid:.1,Anhörung:.1,Bearbeitungszeit:.1,Amtsdeutsch:.1,Rechtsbehelfsbelehrung:.05,Durchführungsverordnung:.05"],
+["kennz","Nenne ein deutsches Autokennzeichen-Kürzel (z. B. HH).","Autobahn",
+"B:15,M:12,HH:12,K:8,F:5,S:5,D:4,HB:2,L:2,DD:2,H:2,N:1.5,E:1,DO:1,BO:.8,KI:.8,HD:.8,MZ:.6,WI:.5,A:.5,KA:.5,MA:.5,BN:.5,HRO:.5,AC:.4,MS:.4,FR:.4,GE:.4,LU:.3,OB:.3,DU:.3,BI:.3,MG:.3,KR:.3,HL:.3,HAL:.3,MD:.3,EF:.3,KS:.3,P:.3,SB:.3,OL:.2,OS:.2,LEV:.2,DA:.2,R:.2,WÜ:.2,UL:.2,WOB:.2,GÖ:.2,BS:.2,C:.2,J:.2,HN:.2,PF:.2,ER:.2,TÜ:.2,KL:.2,FL:.2,SN:.2,KN:.1,LG:.1,BA:.1,BT:.1,AB:.1,LA:.1,TR:.1,KO:.1,ROW:.1,NF:.1,GAP:.1,TÖL:.1,SHG:.05,EMS:.05,WAF:.05,MYK:.05,NVP:.05,VG:.05,PCH:.05,SLF:.05,EIC:.05,WUG:.05,DLG:.05,BGL:.05"],
+["nachbarn","Nenne ein Nachbarland von Deutschland.","Politik & Länder",
+"Frankreich:20,Österreich:20,Schweiz:15,Polen:12,Niederlande|Holland:10,Dänemark:7,Belgien:6,Tschechien|Tschechische Republik:6,Luxemburg:4"],
+["parteien","Nenne eine Partei, die im Bundestag sitzt oder saß.","Politik & Länder",
+"CDU:20,SPD:18,Grüne|Die Grünen|Bündnis 90/Die Grünen:12,AfD:10,FDP:10,Linke|Die Linke:8,CSU:8,BSW|Bündnis Sahra Wagenknecht:3,PDS:1,SSW:.3,KPD:.3,Zentrum:.2,Deutsche Partei|DP:.1,Bayernpartei:.1,GB/BHE|BHE:.05,WAV:.05,DRP:.05"],
+["brot","Nenne eine deutsche Brot- oder Brötchensorte.","Essen",
+"Brezel|Brezn|Laugenbrezel:12,Vollkornbrot:8,Schwarzbrot:8,Roggenbrot:6,Brötchen:5,Pumpernickel:5,Laugenbrötchen|Laugenweck:4,Mischbrot:4,Bauernbrot:4,Kaiserbrötchen|Kaisersemmel|Kaiser:3,Dinkelbrot:3,Weißbrot:3,Schrippe:2,Semmel:2,Sauerteigbrot:2,Toast|Toastbrot:2,Franzbrötchen:2,Weckle|Weck|Wecken:1.5,Sonnenblumenbrot:1.5,Kürbiskernbrot:1,Mohnbrötchen:1,Sesambrötchen:1,Laugenstange:1,Graubrot:1,Rosinenbrot|Stuten:1,Krustenbrot:.8,Zwiebelbrot:.8,Rundstück:.5,Seelen|Dinkelseele|Schwäbische Seele:.5,Kartoffelbrot:.5,Malzbrot:.5,Holzofenbrot:.5,Röggelchen:.4,Eiweißbrot:.4,Vinschgauer|Vinschgerl:.3,Schusterjunge:.3,Kommissbrot:.3,Splitterbrötchen:.2,Doppelweck:.2,Leinsamenbrot:.2,Paderborner Landbrot:.1,Bierbrot:.1"],
+["kaese","Nenne einen Käse aus Deutschland.","Essen",
+"Butterkäse:12,Harzer|Harzer Käse|Harzer Roller:10,Tilsiter:8,Limburger:6,Bergkäse|Allgäuer Bergkäse:6,Quark:6,Obatzda:5,Handkäse|Handkäs:5,Emmentaler|Allgäuer Emmentaler:5,Romadur:2,Cambozola:2,Bavaria Blu:1.5,Frischkäse:1.5,Weißlacker:1,Mainzer Käse:1,Kochkäse:.8,Altenburger Ziegenkäse|Altenburger:.5,Nieheimer:.3,Steppenkäse:.3,Hüttenkäse:.3,Spundekäs:.3,Kümmelkäse:.2"],
+["tv","Nenne eine deutsche Fernsehsendung oder Serie.","Fernsehen",
+"Tatort:20,Wetten dass|Wetten dass..?:10,Tagesschau:10,Die Sendung mit der Maus|Sendung mit der Maus:8,Gute Zeiten schlechte Zeiten|GZSZ:6,Wer wird Millionär:6,Deutschland sucht den Superstar|DSDS:5,Lindenstraße:4,Germany's Next Topmodel|GNTM:4,TV total:3,Bauer sucht Frau:3,Sandmännchen|Unser Sandmännchen:3,Dark:2,Traumschiff|Das Traumschiff:2,Löwenzahn:2,Schlag den Raab:2,Das Supertalent:2,Aktenzeichen XY:2,Galileo:2,Dschungelcamp|Ich bin ein Star:2,Alarm für Cobra 11|Cobra 11:2,Babylon Berlin:1.5,heute-show|heute show:1.5,Joko und Klaas|Joko & Klaas|Joko Klaas:1.5,Die Höhle der Löwen|Höhle der Löwen:1.5,Sportschau:1.5,ZDF Magazin Royale|Neo Magazin Royale:1,Polizeiruf 110|Polizeiruf:1,Derrick:1,SOKO:1,Verstehen Sie Spaß:1,Stromberg:1,Berlin Tag und Nacht|Berlin Tag & Nacht:1,Der Bergdoktor:1,Das perfekte Dinner:1,Let's Dance:1,Big Brother:1,Markus Lanz|Lanz:1,Pumuckl|Meister Eder und sein Pumuckl:1,Fernsehgarten|ZDF-Fernsehgarten:.8,Wer weiß denn sowas:.8,Sturm der Liebe:.8,1 2 oder 3|Eins zwei oder drei:.8,Pastewka:.5,Köln 50667:.5,Circus Halligalli:.5,Schloss Einstein:.5,Der Alte:.5,Die Anstalt:.5,In aller Freundschaft:.5,Der Tatortreiniger|Tatortreiniger:.5,How to Sell Drugs Online:.5,Club der roten Bänder:.5,Türkisch für Anfänger:.5,Hart aber fair:.5,Anne Will:.5,Aktuelles Sportstudio|Sportstudio:.5,Biene Maja:.5,Logo:.5,Marienhof:.4,Ein Herz und eine Seele:.3,Musikantenstadl:.3,Tigerenten Club:.3,Rote Rosen:.3,Um Himmels Willen:.3,Notruf Hafenkante:.3,4 Blocks:.3,Maischberger:.3,Klein gegen Groß:.3,Benjamin Blümchen:.3,Die Sendung mit dem Elefanten:.3,Monitor:.2,Panorama:.2,Kontraste:.1,Biohackers:.1"],
+["sport","Nenne eine deutsche Sportlerin oder einen deutschen Sportler.","Sport",
+"Thomas Müller|Müller:10,Manuel Neuer|Neuer:8,Michael Schumacher|Schumacher|Schumi:8,Dirk Nowitzki|Nowitzki:6,Boris Becker|Becker:6,Steffi Graf|Graf:5,Franz Beckenbauer|Beckenbauer:5,Sebastian Vettel|Vettel:5,Toni Kroos|Kroos:5,Jamal Musiala|Musiala:4,Philipp Lahm|Lahm:3,Bastian Schweinsteiger|Schweinsteiger:3,Oliver Kahn|Kahn:3,Florian Wirtz|Wirtz:3,Miroslav Klose|Klose:2,Lothar Matthäus|Matthäus:2,Gerd Müller:2,Joshua Kimmich|Kimmich:2,Mesut Özil|Özil:2,Alexander Zverev|Zverev:2,Kai Havertz|Havertz:1.5,Jürgen Klinsmann|Klinsmann:1.5,Lukas Podolski|Podolski:1.5,Marco Reus|Reus:1.5,Mario Götze|Götze:1.5,Ilkay Gündogan|Gündogan:1,Leroy Sané|Sané:1,Nico Rosberg|Rosberg:1,Mick Schumacher:1,Angelique Kerber|Kerber:1,Katarina Witt|Witt:1,Max Schmeling|Schmeling:.8,Henry Maske|Maske:.8,Michael Ballack|Ballack:.8,Mats Hummels|Hummels:.8,Marc-André ter Stegen|ter Stegen:.8,Uwe Seeler|Seeler:.6,Rudi Völler|Völler:.6,Jan Ullrich|Ullrich:.6,Dennis Schröder:.6,Franz Wagner:.6,Alexandra Popp|Popp:.6,Magdalena Neuner|Neuner:.5,Felix Neureuther|Neureuther:.5,Sven Hannawald|Hannawald:.5,Ralf Schumacher:.5,Fritz Walter:.5,Sepp Maier:.5,Per Mertesacker|Mertesacker:.5,Jérôme Boateng|Boateng:.5,Niclas Füllkrug|Füllkrug:.5,Timo Boll:.5,Malaika Mihambo|Mihambo:.5,Leon Draisaitl|Draisaitl:.5,Birgit Prinz:.4,Franziska van Almsick|van Almsick:.4,Laura Dahlmeier|Dahlmeier:.4,Andreas Brehme|Brehme:.4,Paul Breitner|Breitner:.4,Michael Stich|Stich:.4,Tommy Haas:.4,Robert Harting|Harting:.4,Jan Frodeno|Frodeno:.3,Moritz Wagner:.3,Axel Schulz:.3,Martin Schmitt:.3,Jens Weißflog|Weißflog:.3,Maria Höfl-Riesch|Höfl-Riesch:.3,Britta Steffen:.3,Heike Drechsler|Drechsler:.3,Erik Zabel|Zabel:.3,Lena Oberdorf|Oberdorf:.3,Giulia Gwinn|Gwinn:.3,Sabine Lisicki|Lisicki:.3,Andrea Petković|Petkovic:.3,Detlef Schrempf|Schrempf:.2,Daniel Theis:.2,Tony Martin:.2,André Greipel|Greipel:.2,Marcel Kittel|Kittel:.2,Johannes Vetter:.2,Gina Lückenkemper|Lückenkemper:.2,Dimitrij Ovtcharov|Ovtcharov:.2,Patrick Lange:.1,Eric Frenzel|Frenzel:.1,Michael Groß:.1,Armin Hary|Hary:.1,Ulrike Meyfarth|Meyfarth:.1,Dieter Baumann:.1"],
+["brauch","Nenne einen deutschen Feiertag oder Brauch.","Feiertage",
+"Weihnachten:15,Ostern:10,Silvester:8,Karneval|Fasching|Fastnacht:8,Tag der Deutschen Einheit:6,Oktoberfest:4,Sankt Martin|St. Martin|Martinstag|Laternenumzug:4,Nikolaus|Nikolaustag:4,Pfingsten:3,Heiligabend:3,Maibaum|Maibaumaufstellen:2,Tag der Arbeit|1. Mai|Maifeiertag:2,Vatertag|Herrentag|Christi Himmelfahrt:2,Weihnachtsmarkt:2,Adventskalender:1.5,Advent|Adventskranz:1.5,Rosenmontag:1.5,Karfreitag:1,Ostermontag:1,Ostereier|Ostereiersuche:1,Fronleichnam:1,Allerheiligen:1,Reformationstag:1,Muttertag:1,Schultüte|Zuckertüte|Einschulung:1,Polterabend:.8,Weiberfastnacht:.8,Aschermittwoch:.8,Walpurgisnacht:.8,Tanz in den Mai:.8,Erntedank|Erntedankfest:.8,Kirmes|Kerb|Kirchweih:.8,Schützenfest:.8,Osterfeuer:.6,Bleigießen:.6,Junggesellenabschied|JGA:.5,Richtfest:.5,Buß- und Bettag:.5,Heilige Drei Könige|Dreikönigstag:.5,Sternsinger:.5,Totensonntag:.4,Volkstrauertag:.3,Almabtrieb:.3,Sonnwendfeuer|Johannisfeuer:.3,Valentinstag:.3,Mariä Himmelfahrt:.3,Weltkindertag:.3,Frauentag:.2,Perchtenlauf:.2,Funkenfeuer|Funkensonntag:.1,Leonhardiritt:.1,Augsburger Friedensfest|Friedensfest:.05"],
+["firmen","Nenne ein deutsches Unternehmen, das keine Automarke ist.","Wirtschaft",
+"Siemens:10,Adidas:10,SAP:6,Bosch:6,Deutsche Bahn|DB:6,Lufthansa:5,Telekom|Deutsche Telekom:5,Aldi:4,Lidl:4,Puma:3,BASF:3,Bayer:3,Allianz:3,Deutsche Bank:3,Haribo:3,DHL|Deutsche Post:3,Rossmann:2,dm:2,Edeka:2,Rewe:2,Zalando:2,Henkel:1.5,Beiersdorf:1.5,Miele:1.5,Media Markt|MediaMarkt:1.5,Commerzbank:1,Otto:1,Continental:1,Infineon:1,Rheinmetall:1,E.ON|Eon:1,RWE:1,Thyssenkrupp|Thyssen:1,Hugo Boss|Boss:1,TUI:1,Tchibo:1,Dr. Oetker|Oetker:1,Ritter Sport:1,Playmobil:1,Ravensburger:1,Merck:.8,Fresenius:.8,Saturn:.8,Metro:.8,Douglas:.8,Kaufland:.8,Flixbus|Flix:.8,Birkenstock:.8,Jägermeister:.8,Melitta:.6,Faber-Castell:.6,Stabilo:.6,Steiff:.6,Kärcher:.6,Stihl:.6,Würth:.6,Liebherr:.6,Zeiss|Carl Zeiss:.6,Leica:.5,Montblanc:.5,Pelikan:.5,Staedtler:.5,Sennheiser:.5,Braun:.5,Grundig:.5,Bertelsmann:.5,Axel Springer:.5,ProSieben|ProSiebenSat.1:.5,Hornbach:.5,Obi:.5,Delivery Hero:.4,N26:.4,HelloFresh:.4,Trivago:.4,Vonovia:.4,Hapag-Lloyd:.4,Tesa:.4,Loewe:.3,Beyerdynamic:.3,Teekanne:.3,Trumpf:.2,Celonis:.2,Schwarz Gruppe:.2"],
+["dichter","Nenne eine deutschsprachige Schriftstellerin oder einen deutschsprachigen Schriftsteller.","Kultur",
+"Johann Wolfgang von Goethe|Goethe:30,Friedrich Schiller|Schiller:15,Thomas Mann:5,Franz Kafka|Kafka:4,Heinrich Heine|Heine:4,Bertolt Brecht|Brecht:4,Hermann Hesse|Hesse:4,Günter Grass|Grass:3,Gotthold Ephraim Lessing|Lessing:3,Erich Kästner|Kästner:2,Heinrich Böll|Böll:2,Theodor Fontane|Fontane:2,Georg Büchner|Büchner:2,Brüder Grimm|Grimm:2,Rainer Maria Rilke|Rilke:1.5,Karl May:1.5,Michael Ende|Ende:1.5,Erich Maria Remarque|Remarque:1,Friedrich Hölderlin|Hölderlin:1,Wilhelm Busch|Busch:1,Heinrich von Kleist|Kleist:.8,Stefan Zweig|Zweig:.8,Cornelia Funke|Funke:.8,Patrick Süskind|Süskind:.8,Sebastian Fitzek|Fitzek:.8,Novalis:.5,Joseph von Eichendorff|Eichendorff:.5,E.T.A. Hoffmann:.5,Otfried Preußler|Preußler:.5,Daniel Kehlmann|Kehlmann:.5,Theodor Storm|Storm:.5,Gerhart Hauptmann|Hauptmann:.5,Kurt Tucholsky|Tucholsky:.5,Friedrich Nietzsche|Nietzsche:.5,Marc-Uwe Kling|Kling:.5,Christa Wolf:.4,Annette von Droste-Hülshoff|Droste-Hülshoff:.4,Siegfried Lenz|Lenz:.4,Wolfgang Herrndorf|Herrndorf:.4,Juli Zeh|Zeh:.3,Herta Müller:.3,Anna Seghers|Seghers:.3,Walter Moers|Moers:.3,Frank Schätzing|Schätzing:.3,Heinrich Mann:.3,Joachim Ringelnatz|Ringelnatz:.3,Christian Morgenstern|Morgenstern:.3,Hans Fallada|Fallada:.3,Alfred Döblin|Döblin:.3,Friedrich Dürrenmatt|Dürrenmatt:.3,Max Frisch|Frisch:.3,Wolfgang Borchert|Borchert:.3,Ferdinand von Schirach|Schirach:.3,Martin Luther|Luther:.3,Klopstock:.2,Christoph Martin Wieland|Wieland:.2,Friedrich Hebbel|Hebbel:.2,Klaus Mann:.2,Ingeborg Bachmann|Bachmann:.2,Paul Celan|Celan:.2,Kerstin Gier|Gier:.2,Wilhelm Hauff|Hauff:.2,Hoffmann von Fallersleben:.2,Eduard Mörike|Mörike:.2,Thomas Brussig|Brussig:.1,Uwe Johnson:.1,Thomas Bernhard:.1,Elfriede Jelinek|Jelinek:.1,Peter Handke|Handke:.1,Saša Stanišić|Stanisic:.1,Hans Magnus Enzensberger|Enzensberger:.1,Else Lasker-Schüler:.1,Mascha Kaléko|Kaleko:.1,Clemens Brentano|Brentano:.1,Joachim Meyerhoff|Meyerhoff:.05,Rose Ausländer:.05,Achim von Arnim:.05"],
+["wald","Nenne ein Tier, das in deutschen Wäldern lebt.","Natur",
+"Reh:20,Wildschwein:12,Fuchs|Rotfuchs:10,Hirsch|Rothirsch:10,Eichhörnchen:8,Hase:3,Dachs:3,Wolf:3,Specht:3,Eule:2,Igel:2,Luchs:1.5,Marder|Baummarder:1.5,Uhu:1,Waschbär:1,Maus:1,Ameise|Waldameise:1,Wildkatze:.8,Fledermaus:.8,Hirschkäfer:.8,Kuckuck:.5,Siebenschläfer:.5,Käfer:.5,Zecke:.5,Frosch:.5,Feuersalamander|Salamander:.5,Mäusebussard|Bussard:.5,Amsel:.5,Meise|Kohlmeise|Blaumeise:.5,Borkenkäfer:.3,Kröte:.3,Blindschleiche:.3,Kreuzotter:.3,Damhirsch|Damwild:.3,Biber:.3,Wiesel|Mauswiesel:.3,Habicht:.3,Rotkehlchen:.3,Eichelhäher:.3,Auerhahn|Auerhuhn:.3,Waldkauz:.3,Rabe|Kolkrabe:.3,Krähe:.3,Schnecke:.3,Spinne:.3,Biene:.3,Maulwurf:.3,Ringelnatter:.2,Mufflon:.2,Bär:.2,Iltis:.2,Hermelin:.2,Wespe:.2,Mücke:.2,Regenwurm:.2,Haselmaus:.2,Buntspecht:.2,Elch:.1,Wisent:.1,Kleiber:.1,Zaunkönig:.1,Schwarzstorch:.1,Waldohreule:.1,Waldmaus:.1,Spitzmaus:.1,Schwarzspecht:.1,Haselhuhn:.05,Sperlingskauz:.05,Goldhähnchen:.05,Gartenschläfer:.05"],
+["jugend","Nenne ein Wort aus der deutschen Jugendsprache.","Sprache",
+"Digga|Diggah|Digger:12,Cringe:10,Bro|Brudi|Bruder:8,Sus:5,Lost:5,Ehrenmann|Ehrenfrau:5,Krass:4,Wallah|Vallah:4,Safe:3,Sheesh:3,Slay:3,Goofy:3,Aura:3,Chillen:3,Wild:2,Rizz:2,NPC:2,Lowkey:2,Smash:1.5,Flexen:1.5,Lit:1.5,Yolo:1.5,Alman:1.5,Babo:1,Lan:1,Bratan:1,Highkey:1,Sigma:1,Talahon:1,Gönn dir:1,Bodenlos:1,Nice:1,Side eye:.5,Wyld:.5,Gommemode:.5,Same:.5,Mashallah:.5,Wayne:.5,Läuft bei dir:.5,Ehrenlos:.5,Opfer:.3,Fly sein|Fly:.3,Akh:.3,Mies:.3,Gediegen:.2,Hops nehmen:.1,Geringverdiener:.2"]
+];
+
+const TIERS = [
+  {min:15, pts:10, name:"Klassiker"}, {min:8, pts:20, name:"Gängig"}, {min:4, pts:30, name:"Solide"},
+  {min:2, pts:45, name:"Ungewöhnlich"}, {min:1, pts:60, name:"Selten"}, {min:.3, pts:75, name:"Sehr selten"},
+  {min:.1, pts:90, name:"Rarität"}, {min:0, pts:100, name:"Goldgarnele"}
+];
+const tierOf = p => TIERS.find(t => p >= t.min);
+const SECONDS = 30;
+
+/* ---------- Normalisierung & Abgleich ---------- */
+function norm(s) {
+  return String(s).toLowerCase()
+    .replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss")
+    .replace(/^(der|die|das|den|dem|ein|eine)\s+/,"")
+    .replace(/[^a-z0-9]/g,"");
+}
+function lev(a, b) {
+  if (Math.abs(a.length - b.length) > 2) return 9;
+  const d = Array.from({length: a.length + 1}, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+const QUESTIONS = RAW.map(([id, text, cat, list]) => ({
+  id, text, cat,
+  answers: list.split(",").map(entry => {
+    const i = entry.lastIndexOf(":");
+    const names = entry.slice(0, i).split("|");
+    return { name: names[0], keys: names.map(norm), p: parseFloat(entry.slice(i + 1)) };
+  })
+}));
+const QBYID = Object.fromEntries(QUESTIONS.map(q => [q.id, q]));
+function match(q, input) {
+  const n = norm(input);
+  if (!n) return null;
+  for (const a of q.answers) if (a.keys.includes(n)) return a;
+  if (n.length < 5) return null;
+  let best = null, bestD = 9, tie = false;
+  for (const a of q.answers) for (const k of a.keys) {
+    if (k.length < 5) continue;
+    const d = lev(n, k), allowed = k.length >= 9 ? 2 : 1;
+    if (d <= allowed && d < bestD) { best = a; bestD = d; tie = false; }
+    else if (d === bestD && best && best !== a) tie = true;
+  }
+  return tie ? null : best;
+}
+
+/* ---------- Datum & Tagesauswahl ---------- */
+function berlinDate(d = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-CA", {timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit"}).format(d);
+  return parts; // YYYY-MM-DD
+}
+const TODAY = berlinDate();
+const EPOCH = Date.UTC(2026, 10, 23);
+const roundNo = Math.floor((Date.parse(TODAY + "T00:00:00Z") - EPOCH) / 864e5) + 1;
+function seeded(str) {
+  let h = 1779033703 ^ str.length;
+  for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; }
+  return function () { h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; };
+}
+function pick7(rand) {
+  const ids = QUESTIONS.map(q => q.id);
+  for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [ids[i], ids[j]] = [ids[j], ids[i]]; }
+  return ids.slice(0, 7);
+}
+const DAILY = pick7(seeded("echt-selten-" + TODAY));
+
+/* ---------- Lokaler Speicher (nur Komfort) ---------- */
+const LS_KEY = "echt-selten-v1";
+function lsGet() { try { return JSON.parse(localStorage.getItem(LS_KEY)) || {}; } catch (e) { return {}; } }
+function lsSet(v) { try { localStorage.setItem(LS_KEY, JSON.stringify(v)); } catch (e) {} }
+
+/* ---------- Zustand ---------- */
+let S = {
+  mode: "daily",       // "daily" | "train"
+  view: "start",       // "start" | "game" | "result"
+  qids: DAILY, idx: 0, results: [], answered: false
+};
+let timer = null, deadline = 0;
+const $ = id => document.getElementById(id);
+
+/* ---------- Gemeinsame Rangliste (db) ---------- */
+let db = null, user = null, myId = null, myDoc = null, players = [], boardTab = "today", writing = Promise.resolve(), canWrite = true;
+const profileNames = {};
+
+function todayLocalResult() {
+  const ls = lsGet();
+  if (ls.day === TODAY && ls.results) return ls.results;
+  const mine = myDoc && myDoc.tage && myDoc.tage[TODAY];
+  return mine ? mine.antworten.map(a => ({qid: a.q, input: a.a, name: a.n || null, pts: a.p, p: a.pp ?? null})) : null;
+}
+
+function saveResult(results) {
+  lsSet({day: TODAY, results});
+  if (!db || !myId || !canWrite) return;
+  const total = results.reduce((s, r) => s + r.pts, 0);
+  const doc = Object.assign({}, myDoc || {});
+  doc.tage = Object.assign({}, doc.tage || {});
+  doc.tage[TODAY] = { punkte: total, antworten: results.map(r => ({q: r.qid, a: String(r.input).slice(0, 60), n: r.name, p: r.pts, pp: r.p})) };
+  myDoc = doc;
+  writeMyDoc(doc);
+}
+function writeMyDoc(doc) {
+  writing = writing.then(() => db.doc("spieler/" + myId).set(doc)).catch(e => {
+    if (e && e.code === "invalid_argument") { canWrite = false; renderBoard(); }
+  });
+}
+
+async function initShared() {
+  if (!window.claude || typeof window.claude.use !== "function") { boardOffline("Die Freunde-Rangliste gibt es, wenn du das Spiel über den geteilten Link öffnest."); return; }
+  try { [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]); } catch (e) { db = null; }
+  if (!db) { boardOffline("Melde dich an, um in der Freunde-Rangliste mitzuspielen. Spielen kannst du trotzdem."); return; }
+  try { myId = user ? await user.id() : null; } catch (e) { myId = null; }
+  try { if (user && typeof user.can === "function") { const c = await user.can("data.write"); if (c === false) canWrite = false; } } catch (e) {}
+  if (myId && canWrite) $("nickForm").hidden = false;
+  let loaded = false;
+  const t = setTimeout(() => { if (!loaded) $("boardEmpty").textContent = "Die Rangliste ist gerade nicht erreichbar."; }, 10000);
+  db.collection("spieler").onSnapshot(snap => {
+    if (!snap.metadata.fromCache) { loaded = true; clearTimeout(t); }
+    players = snap.docs.filter(d => d.exists).map(d => Object.assign({id: d.id}, d.data()));
+    const me = players.find(p => p.id === myId);
+    if (me && !(myDoc && snap.metadata.hasPendingWrites)) myDoc = me;
+    if (me && me.name && document.activeElement !== $("nickInput")) $("nickInput").value = me.name;
+    resolveNames();
+    renderBoard();
+    if (S.view === "start") renderStart();
+    if (S.view === "result") renderFriendsAnswers();
+  }, () => { clearTimeout(t); $("boardEmpty").textContent = "Die Rangliste ist gerade nicht erreichbar."; });
+}
+async function resolveNames() {
+  if (!user || typeof user.profiles !== "function") return;
+  const need = players.filter(p => !p.name && !(p.id in profileNames)).map(p => p.id);
+  if (!need.length) return;
+  try {
+    const ps = await user.profiles(need);
+    need.forEach(id => { profileNames[id] = (ps[id] && ps[id].name) || ""; });
+    renderBoard();
+    if (S.view === "result") renderFriendsAnswers();
+  } catch (e) {}
+}
+const nameOf = p => (p.name && String(p.name).trim()) || profileNames[p.id] || "Unbekannt";
+
+function boardOffline(msg) { $("boardEmpty").textContent = msg; $("board").innerHTML = ""; }
+
+function renderBoard() {
+  const list = $("board");
+  list.textContent = "";
+  const rows = players.map(p => {
+    const tage = p.tage || {};
+    const score = boardTab === "today" ? (tage[TODAY] ? tage[TODAY].punkte : null)
+      : Object.values(tage).reduce((s, t) => s + (t.punkte || 0), 0);
+    const days = Object.keys(tage).length;
+    return {p, score, days};
+  }).filter(r => r.score !== null && (boardTab === "today" || r.days > 0))
+    .sort((a, b) => b.score - a.score);
+  rows.forEach((r, i) => {
+    const li = document.createElement("li");
+    if (r.p.id === myId) li.className = "me";
+    const rk = document.createElement("span"); rk.className = "rk"; rk.textContent = (i + 1) + ".";
+    const nm = document.createElement("span"); nm.className = "nm"; nm.textContent = nameOf(r.p);
+    if (boardTab === "all") { const s = document.createElement("small"); s.className = "hint"; s.textContent = " · " + r.days + (r.days === 1 ? " Tag" : " Tage"); nm.appendChild(s); }
+    const sc = document.createElement("span"); sc.className = "sc"; sc.textContent = r.score;
+    li.append(rk, nm, sc); list.appendChild(li);
+  });
+  const empty = $("boardEmpty");
+  if (!rows.length) {
+    empty.hidden = false;
+    empty.textContent = boardTab === "today" ? "Heute hat noch niemand gespielt. Sei die erste Person auf dem Aushang!" : "Noch keine Ergebnisse.";
+  } else empty.hidden = true;
+  if (!canWrite && db) { empty.hidden = false; empty.textContent = (rows.length ? "" : empty.textContent + " ") + "Du kannst zuschauen, aber nicht eintragen. Bitte die Person, die dir den Link geschickt hat, um Mitspiel-Rechte."; }
+}
+
+/* ---------- Ansichten ---------- */
+function show(view) {
+  S.view = view;
+  $("vStart").hidden = view !== "start";
+  $("vGame").hidden = view !== "game";
+  $("vResult").hidden = view !== "result";
+}
+
+function renderStart() {
+  const row = $("startRow"); row.textContent = "";
+  const done = todayLocalResult();
+  if (done) {
+    const total = done.reduce((s, r) => s + r.pts, 0);
+    $("startHint").textContent = "Die heutige Runde hast du schon gespielt: " + total + " von 700 Punkten. Morgen gibt's 7 neue Fragen.";
+    const b1 = document.createElement("button"); b1.textContent = "Mein Ergebnis";
+    b1.onclick = () => { S.mode = "daily"; S.qids = DAILY; S.results = done; showResult(); };
+    const b2 = document.createElement("button"); b2.className = "ghost"; b2.textContent = "Trainingsrunde"; b2.onclick = startTraining;
+    row.append(b1, b2);
+  } else {
+    $("startHint").textContent = "Die Tagesrunde zählt für die Rangliste und geht nur einmal am Tag. Danach kannst du so oft trainieren, wie du willst.";
+    const b = document.createElement("button"); b.textContent = "Tagesrunde starten"; b.onclick = startDaily;
+    row.append(b);
+  }
+}
+
+function startDaily() { S = {mode: "daily", view: "game", qids: DAILY, idx: 0, results: [], answered: false}; show("game"); renderQuestion(); }
+function startTraining() {
+  S = {mode: "train", view: "game", qids: pick7(Math.random), idx: 0, results: [], answered: false};
+  show("game"); renderQuestion();
+}
+
+function renderQuestion() {
+  const q = QBYID[S.qids[S.idx]];
+  $("qCat").textContent = (S.mode === "train" ? "Training · " : "") + q.cat + " · Frage " + (S.idx + 1) + " von 7";
+  $("qText").textContent = q.text;
+  const dots = $("dots"); dots.textContent = "";
+  for (let i = 0; i < 7; i++) { const d = document.createElement("i"); if (i < S.idx) d.className = "done"; else if (i === S.idx) d.className = "now"; dots.appendChild(d); }
+  if (S.answered) { renderVerdict(S.results[S.idx]); return; }
+  $("askBox").hidden = false; $("verdictBox").hidden = true;
+  const inp = $("answerInput"); inp.value = ""; inp.disabled = false;
+  setTimeout(() => inp.focus(), 30);
+  startTimer();
+}
+
+function startTimer() {
+  stopTimer();
+  deadline = Date.now() + SECONDS * 1000;
+  const bar = $("timerBar");
+  const tick = () => {
+    const left = Math.max(0, deadline - Date.now());
+    bar.style.width = (left / (SECONDS * 10)) + "%";
+    $("timeLeft").textContent = Math.ceil(left / 1000) + " Sekunden";
+    if (left <= 0) { stopTimer(); submit($("answerInput").value, true); }
+  };
+  tick(); timer = setInterval(tick, 200);
+}
+function stopTimer() { if (timer) clearInterval(timer); timer = null; }
+
+function submit(input, timedOut) {
+  if (S.answered || S.view !== "game") return;
+  stopTimer();
+  const q = QBYID[S.qids[S.idx]];
+  const a = match(q, input);
+  const r = { qid: q.id, input: String(input || "").trim(), name: a ? a.name : null, p: a ? a.p : null, pts: a ? tierOf(a.p).pts : 0, timedOut: !!timedOut };
+  S.results[S.idx] = r; S.answered = true;
+  renderVerdict(r);
+}
+
+function fmtP(p) {
+  if (p >= 1) return Math.round(p) + " %";
+  return String(p).replace(".", ",").replace(/^0/, "0") + " %";
+}
+
+function renderVerdict(r) {
+  const q = QBYID[r.qid];
+  $("askBox").hidden = true; $("verdictBox").hidden = false;
+  const st = $("stamp");
+  st.classList.remove("pop"); void st.offsetWidth; st.classList.add("pop");
+  if (r.name) {
+    const t = tierOf(r.p);
+    st.classList.remove("wrong");
+    st.style.setProperty("--c", t.pts >= 75 ? "var(--gold-ink)" : t.pts >= 45 ? "var(--red)" : "var(--ink)");
+    $("stPts").textContent = "+" + r.pts; $("stTier").textContent = t.name;
+    $("vHead").textContent = r.name + (norm(r.name) !== norm(r.input) ? " (erkannt aus „" + r.input + "“)" : "");
+    $("vSub").textContent = "Geschätzt nennen das etwa " + fmtP(r.p) + " der Spieler.";
+  } else {
+    st.style.removeProperty("--c"); st.classList.add("wrong");
+    $("stPts").textContent = "0"; $("stTier").textContent = r.input ? "Abgelehnt" : (r.timedOut ? "Zeit um" : "Gepasst");
+    $("vHead").textContent = r.input ? "„" + r.input + "“ steht nicht auf unserer Liste." : (r.timedOut ? "Die Zeit ist abgelaufen." : "Gepasst.");
+    const top = q.answers.slice().sort((x, y) => y.p - x.p)[0];
+    $("vSub").textContent = "Die häufigste Antwort wäre „" + top.name + "“ gewesen.";
+  }
+  const chips = $("rareChips"); chips.textContent = "";
+  const rarer = q.answers.filter(a => r.p == null || a.p < r.p).sort(() => Math.random() - .5).slice(0, 6).sort((x, y) => x.p - y.p);
+  if (!rarer.length) { const li = document.createElement("li"); li.textContent = "Nichts. Seltener geht's nicht."; chips.appendChild(li); }
+  rarer.forEach(a => { const li = document.createElement("li"); li.textContent = a.name; const s = document.createElement("small"); s.textContent = "+" + tierOf(a.p).pts; li.appendChild(s); chips.appendChild(li); });
+  $("nextBtn").textContent = S.idx === 6 ? "Zum Ergebnis" : "Nächste Frage";
+  setTimeout(() => $("nextBtn").focus(), 30);
+}
+
+function next() {
+  if (S.idx < 6) { S.idx++; S.answered = false; renderQuestion(); return; }
+  if (S.mode === "daily") saveResult(S.results);
+  showResult();
+}
+
+function showResult() {
+  show("result");
+  const rs = S.results;
+  const total = rs.reduce((s, r) => s + r.pts, 0);
+  $("resLabel").textContent = S.mode === "train" ? "Trainingsrunde (zählt nicht)" : "Dein Ergebnis · Tagesrunde " + roundNo;
+  $("resTotal").textContent = ""; $("resTotal").append(String(total));
+  const sm = document.createElement("small"); sm.textContent = " / 700 Punkte"; $("resTotal").appendChild(sm);
+  renderFriendsAnswers();
+  const marks = rs.map(r => r.pts === 0 ? "⬜" : r.pts >= 75 ? "🟨" : r.pts >= 45 ? "🟥" : "⬛").join("");
+  $("shareText").textContent = (S.mode === "train" ? "🦐 Garnele · Training" : "🦐 Garnele · Runde " + roundNo) + "\n" + marks + "  " + total + "/700";
+  $("copyToast").textContent = "";
+}
+
+function renderFriendsAnswers() {
+  if (S.view !== "result") return;
+  const tb = $("resRows"); tb.textContent = "";
+  S.results.forEach((r, i) => {
+    const q = QBYID[r.qid];
+    const tr = document.createElement("tr");
+    const td1 = document.createElement("td"); td1.textContent = q.text;
+    const td2 = document.createElement("td"); td2.textContent = r.name || (r.input ? "„" + r.input + "“ ✗" : "–");
+    if (S.mode === "daily") {
+      const others = players.filter(p => p.id !== myId && p.tage && p.tage[TODAY]).map(p => {
+        const a = (p.tage[TODAY].antworten || [])[i];
+        return a && a.q === r.qid ? nameOf(p) + ": " + (a.n || "✗") + " (" + a.p + ")" : null;
+      }).filter(Boolean);
+      if (others.length) { const d = document.createElement("div"); d.className = "friends"; d.textContent = others.join(" · "); td2.appendChild(d); }
+    }
+    const td3 = document.createElement("td"); td3.className = "n"; td3.textContent = r.pts;
+    tr.append(td1, td2, td3); tb.appendChild(tr);
+  });
+}
+
+/* ---------- Ereignisse ---------- */
+$("answerForm").addEventListener("submit", e => { e.preventDefault(); submit($("answerInput").value, false); });
+$("passBtn").onclick = () => { $("answerInput").value = ""; submit("", false); };
+$("nextBtn").onclick = next;
+$("trainBtn").onclick = startTraining;
+$("copyBtn").onclick = () => {
+  const text = $("shareText").textContent;
+  const ok = () => { $("copyToast").textContent = "Kopiert. Ab damit in den Gruppenchat."; };
+  const fallback = () => { const r = document.createRange(); r.selectNodeContents($("shareText")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $("copyToast").textContent = "Text markiert. Jetzt mit Strg+C oder lange drücken kopieren."; };
+  try { navigator.clipboard.writeText(text).then(ok, fallback); } catch (e) { fallback(); }
+};
+$("tabToday").onclick = () => { boardTab = "today"; $("tabToday").setAttribute("aria-pressed", "true"); $("tabAll").setAttribute("aria-pressed", "false"); renderBoard(); };
+$("tabAll").onclick = () => { boardTab = "all"; $("tabAll").setAttribute("aria-pressed", "true"); $("tabToday").setAttribute("aria-pressed", "false"); renderBoard(); };
+$("nickForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const v = $("nickInput").value.trim().slice(0, 24);
+  if (!db || !myId || !v) return;
+  const doc = Object.assign({}, myDoc || {}, {name: v});
+  if (!doc.tage) doc.tage = {};
+  myDoc = doc; writeMyDoc(doc);
+  $("nickToast").textContent = "Gespeichert als „" + v + "“.";
+});
+
+/* ---------- Start ---------- */
+const dateFmt = new Intl.DateTimeFormat("de-DE", {weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Berlin"});
+$("dateLabel").textContent = dateFmt.format(new Date());
+$("roundNo").textContent = roundNo;
+const tl = $("tierList");
+TIERS.forEach(t => { const li = document.createElement("li"); const s = document.createElement("span"); s.textContent = t.name; const b = document.createElement("b"); b.textContent = t.pts; li.append(s, b); tl.appendChild(li); });
+
+function boot(saved) {
+  if (saved && saved.S && saved.day === TODAY) {
+    S = saved.S;
+    show(S.view);
+    if (S.view === "game") renderQuestion(); else if (S.view === "result") showResult(); else renderStart();
+  } else { show("start"); renderStart(); }
+  initShared();
+}
+const hot = window.claude && window.claude.hot;
+if (hot && typeof hot.snapshot === "function") hot.snapshot(() => ({S, day: TODAY}));
+if (hot && typeof hot.ready === "function") hot.ready(boot); else boot(hot && hot.data ? hot.data : {});
+})();
+</script>
