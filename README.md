@@ -2,7 +2,7 @@
 
 Ein deutsches Tagesquiz für dich und deine Freunde. Mit 7 Antworten pro Tag fährst du über die
 Autobahn von Hamburg nach München. Richtig ist gut, **selten ist besser**: Je weniger Leute deine
-Antwort wohl geben würden, desto mehr Gas gibst du (90 bis 300 km/h, 11 bis 110 km pro Frage).
+Antwort wohl geben würden, desto mehr Gas gibst du (100 bis 300 km/h, 11 bis 110 km pro Frage).
 Falsche Antworten führen in die Baustelle, ganz seltene Antworten werden geblitzt.
 
 Zwei Modi:
