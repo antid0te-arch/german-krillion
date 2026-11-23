@@ -5,6 +5,12 @@ Autobahn von Hamburg nach München. Richtig ist gut, **selten ist besser**: Je w
 Antwort wohl geben würden, desto mehr Gas gibst du (90 bis 300 km/h, 11 bis 110 km pro Frage).
 Falsche Antworten führen in die Baustelle, ganz seltene Antworten werden geblitzt.
 
+Zwei Modi:
+- **Deutschland** (startet auf Deutsch): 36 Kategorien, Autobahn von Hamburg nach München.
+- **Eurillion** (startet auf Englisch): 7 Fragen aus 7 von 12 Ländern, im Hintergrund die jeweilige Hauptstadt mit Wahrzeichen.
+
+Fünf Seltenheitsstufen: Gewöhnlich, Selten, Sehr selten, Episch, Legendär. Die Sprache lässt sich jederzeit auf DE/EN umstellen.
+
 - `freie-fahrt.html`: Quelle der veröffentlichten Claude-Seite (mit gemeinsamer Rangliste)
 - `index.html`: eigenständige Version zum Öffnen im Browser oder für GitHub Pages (ohne Rangliste)
 
