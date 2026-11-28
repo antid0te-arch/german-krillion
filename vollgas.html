@@ -1,112 +1,126 @@
-<title>Freie Fahrt</title>
+<title>Vollgas</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap">
 <style>
-/* Layout: oben die Fahr-Szene (Canvas) mit Tacho und Streckenkarte, darunter Modus/Frage/Ergebnis; rechts der Aushang mit der Rangliste. */
+/* Layout: die Fahr-Szene füllt den ganzen Bildschirm (Canvas fixed); darüber eine Kopfleiste mit Tacho, die Streckenleiste
+   und ein schwebendes Glas-Panel für Modus/Frage/Ergebnis. Die Straße bleibt unten frei. Die Rangliste ist eine Schublade rechts. */
 :root {
-  --bg: #e9ece8; --paper: #f8f9f6; --ink: #16181a; --muted: #5d6460; --line: #c9cec8;
-  --red: #c8231b; --gold: #e0a400; --ok: #1f7a46; --sign: #1d4f9c; --eu: #1f3f99;
-  --sky1: #8fc3ea; --sky2: #dcebf4; --sun: #ffe08a;
-  --hill: #7fae6a; --hill2: #a9c79a; --grass: #6c9c58; --pave: #b9bdb8;
-  --road: #4a4f55; --lane: #f4f4f0; --rail: #b8bec4;
-  --city: #4f5f73; --city2: #a7b5c3; --win: rgba(255,255,255,.35);
-  --t-common: #78828b; --t-rare: #1f9046; --t-vrare: #2460d0; --t-epic: #8a3cd0; --t-legend: #d08300;
+  --paper: #f7f8f5; --ink: #15171a; --muted: #555d58; --line: #c6ccc5;
+  --glass: rgba(247, 248, 245, .86); --glass-strong: rgba(247, 248, 245, .95);
+  --red: #c8231b; --gold: #e0a400; --ok: #1f7a46; --eu: #1f3f99;
+  --t-common: #6f7880; --t-rare: #1f9046; --t-vrare: #2460d0; --t-epic: #8a3cd0; --t-legend: #c77d00;
   --display: "Barlow Semi Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
   --body: "Barlow", "Helvetica Neue", Arial, sans-serif;
+  --road-h: clamp(90px, 18dvh, 190px);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #121416; --paper: #1b1e21; --ink: #eceeea; --muted: #9aa29c; --line: #343a3e;
-    --red: #ff5a4e; --gold: #f2bb2a; --ok: #4fc483; --sign: #2b62b8; --eu: #3b63d6;
-    --sky1: #0d1730; --sky2: #2a3557; --sun: #e9e4c8;
-    --hill: #26402c; --hill2: #31493a; --grass: #1f3524; --pave: #3a3f45;
-    --road: #2b2f34; --lane: #d9d9d2; --rail: #6d747b;
-    --city: #56668a; --city2: #26304b; --win: #f2d27a;
-    --t-common: #a9b1b8; --t-rare: #45c674; --t-vrare: #5f92f2; --t-epic: #b682f2; --t-legend: #ffb733;
+    --paper: #1a1d21; --ink: #eceeea; --muted: #a0a8a2; --line: #3a4045;
+    --glass: rgba(22, 25, 29, .82); --glass-strong: rgba(22, 25, 29, .94);
+    --red: #ff5a4e; --gold: #f2bb2a; --ok: #4fc483; --eu: #6f95ff;
+    --t-common: #aab2b9; --t-rare: #45c674; --t-vrare: #66a0ff; --t-epic: #bd8cf5; --t-legend: #ffb733;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #121416; --paper: #1b1e21; --ink: #eceeea; --muted: #9aa29c; --line: #343a3e;
-  --red: #ff5a4e; --gold: #f2bb2a; --ok: #4fc483; --sign: #2b62b8; --eu: #3b63d6;
-  --sky1: #0d1730; --sky2: #2a3557; --sun: #e9e4c8;
-  --hill: #26402c; --hill2: #31493a; --grass: #1f3524; --pave: #3a3f45;
-  --road: #2b2f34; --lane: #d9d9d2; --rail: #6d747b;
-  --city: #56668a; --city2: #26304b; --win: #f2d27a;
-  --t-common: #a9b1b8; --t-rare: #45c674; --t-vrare: #5f92f2; --t-epic: #b682f2; --t-legend: #ffb733;
+  --paper: #1a1d21; --ink: #eceeea; --muted: #a0a8a2; --line: #3a4045;
+  --glass: rgba(22, 25, 29, .82); --glass-strong: rgba(22, 25, 29, .94);
+  --red: #ff5a4e; --gold: #f2bb2a; --ok: #4fc483; --eu: #6f95ff;
+  --t-common: #aab2b9; --t-rare: #45c674; --t-vrare: #66a0ff; --t-epic: #bd8cf5; --t-legend: #ffb733;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body {
-  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.5;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 20px 48px;
-}
-header { max-width: 1080px; margin: 0 auto 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; }
-.brand { display: flex; align-items: center; gap: 14px; }
-.logo { width: clamp(60px, 13vw, 88px); height: auto; flex: none; }
-h1 { font-family: var(--display); font-weight: 800; font-size: clamp(2.3rem, 7vw, 3.8rem); line-height: .9; margin: 0; text-transform: uppercase; }
-h1 em { font-style: normal; color: var(--red); }
-.mode-eu h1 em { color: var(--eu); }
-.hright { display: grid; justify-items: end; gap: 8px; }
-.meta { font-family: var(--display); font-weight: 600; text-transform: uppercase; letter-spacing: .08em; font-size: .85rem; color: var(--muted); text-align: right; }
-.meta b { color: var(--ink); }
-@media (max-width: 820px) { .hright { justify-items: start; } .meta { text-align: left; } }
-.seg { display: flex; border: 2px solid var(--ink); border-radius: 3px; width: fit-content; }
-.seg button { border: 0; border-radius: 0; background: transparent; color: var(--ink); font-size: .8rem; padding: 4px 10px; }
-.seg button[aria-pressed=true] { background: var(--ink); color: var(--paper); }
-.wrap { max-width: 1080px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 24px; align-items: start; }
-@media (max-width: 820px) { .wrap { grid-template-columns: minmax(0, 1fr); } }
-.card { background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 24px; min-width: 0; }
-main.card { padding: 0; overflow: hidden; }
-.views { padding: 22px 24px 24px; }
-@media (max-width: 480px) { .views { padding: 18px 16px 20px; } }
-
-/* Szene */
-.stage { position: relative; height: 240px; background: var(--sky2); }
-@media (max-width: 480px) { .stage { height: 200px; } }
-#scene { display: block; width: 100%; height: 100%; }
-.hud { position: absolute; inset: 10px 12px auto; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; pointer-events: none; }
-.tacho, .odo { background: rgba(10, 12, 14, .72); color: #f4f4f0; border-radius: 4px; padding: 6px 10px; font-family: var(--display); line-height: 1; }
-.tacho b { font-size: 1.9rem; font-weight: 800; font-variant-numeric: tabular-nums; display: inline-block; min-width: 2.2ch; text-align: right; }
-.tacho span, .odo span { font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; opacity: .85; }
-.odo { text-align: right; }
-.odo b { font-size: 1.25rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-.tacho.hot b { color: #ffcf3a; }
-.flashbox { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+html, body { height: 100%; }
+body { margin: 0; background: #0b1430; color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.5; overflow: hidden; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: rgba(10, 14, 24, .5); }
+#scene { position: fixed; inset: 0; width: 100vw; height: 100dvh; display: block; z-index: 0; }
+.flashbox { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 8; }
 .flashbox.go { animation: blitz .7s ease-out; }
 @keyframes blitz { 0% { opacity: .95; } 100% { opacity: 0; } }
-.route { position: relative; height: 46px; margin: 0 24px; border-bottom: 1px solid var(--line); }
-@media (max-width: 480px) { .route { margin: 0 16px; } }
-.route .track { position: absolute; left: 0; right: 0; top: 16px; height: 4px; background: var(--line); border-radius: 2px; }
-.route .done { position: absolute; left: 0; top: 16px; height: 4px; background: var(--red); border-radius: 2px; width: 0; transition: width 1.2s cubic-bezier(.3,.7,.2,1); }
+
+.ui {
+  position: relative; z-index: 1; height: 100dvh; display: flex; flex-direction: column; gap: 10px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 12px calc(var(--road-h) + 10px);
+}
+.glass { background: var(--glass); backdrop-filter: blur(12px) saturate(1.2); -webkit-backdrop-filter: blur(12px) saturate(1.2); border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); border-radius: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, .18); }
+
+/* Kopfleiste */
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; padding: 6px 12px 6px 6px; }
+.logo { width: 46px; height: 46px; flex: none; }
+.brand h1 { font-family: var(--display); font-weight: 800; font-size: 1.9rem; line-height: .9; margin: 0; text-transform: uppercase; letter-spacing: .01em; }
+.brand h1 em { font-style: normal; color: var(--red); }
+.mode-eu .brand h1 em { color: var(--eu); }
+.brand small { display: block; font-family: var(--display); font-weight: 600; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-top: 3px; }
+.hud { display: flex; align-items: center; gap: 12px; padding: 6px 14px; }
+.gauge { width: 92px; height: 54px; flex: none; }
+.gauge .needle { transform-origin: 50px 50px; transition: transform .12s linear; }
+.speed { font-family: var(--display); line-height: 1; min-width: 64px; }
+.speed b { font-size: 1.9rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.speed span, .odo span { font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.speed.hot b { color: var(--t-legend); }
+.odo { font-family: var(--display); line-height: 1.05; border-left: 1px solid var(--line); padding-left: 12px; min-width: 0; }
+.odo b { font-size: 1.25rem; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tools { display: flex; gap: 8px; align-items: center; padding: 6px; }
+.seg { display: flex; border: 2px solid var(--ink); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; background: transparent; color: var(--ink); font-size: .8rem; padding: 5px 10px; }
+.seg button[aria-pressed=true] { background: var(--ink); color: var(--paper); }
+@media (max-width: 760px) {
+  .topbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  .hud { grid-column: 1 / -1; grid-row: 2; justify-content: space-between; }
+  .brand h1 { font-size: 1.5rem; } .logo { width: 38px; height: 38px; }
+  .brand small { display: none; }
+  .hud { padding: 4px 10px; gap: 8px; }
+  .gauge { width: 62px; height: 37px; }
+  .speed { min-width: 48px; } .speed b { font-size: 1.4rem; }
+  .odo b { font-size: 1.05rem; } .speed span, .odo span { font-size: .62rem; }
+  .tools { padding: 4px; gap: 6px; } .seg button { padding: 4px 8px; }
+  .ui { gap: 8px; padding-top: 8px; }
+  .routebar { padding: 4px 12px 0; }
+}
+
+/* Streckenleiste */
+.routebar { padding: 6px 16px 2px; }
+.route { position: relative; height: 40px; }
+.route .track { position: absolute; left: 0; right: 0; top: 12px; height: 4px; background: var(--line); border-radius: 2px; }
+.route .done { position: absolute; left: 0; top: 12px; height: 4px; background: var(--red); border-radius: 2px; width: 0; transition: width 1.2s cubic-bezier(.3,.7,.2,1); }
 .mode-eu .route .done { background: var(--eu); }
-.route .stop { position: absolute; top: 12px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--paper); border: 2px solid var(--muted); }
-.route .stop.reached { border-color: var(--red); background: var(--red); }
+.route .stop { position: absolute; top: 8px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--paper); border: 2px solid var(--muted); transition: background .4s, border-color .4s, transform .4s; }
+.route .stop.reached { border-color: var(--red); background: var(--red); transform: scale(1.15); }
 .mode-eu .route .stop.reached { border-color: var(--eu); background: var(--eu); }
-.route .city { position: absolute; top: 28px; transform: translateX(-50%); font-family: var(--display); font-weight: 600; font-size: .68rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); white-space: nowrap; }
+.route .city { position: absolute; top: 23px; transform: translateX(-50%); font-family: var(--display); font-weight: 600; font-size: .66rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); white-space: nowrap; }
 .route .city.first { transform: none; } .route .city.last { transform: translateX(-100%); }
 .route .city.minor { display: none; }
-.route .car { position: absolute; top: 4px; left: 0; width: 26px; margin-left: -13px; transition: left 1.2s cubic-bezier(.3,.7,.2,1); }
-@media (max-width: 560px) { .route .city.mid { display: none; } }
-@media (prefers-reduced-motion: reduce) { .route .done, .route .car { transition: none; } .flashbox.go { animation: none; } }
+.route .car { position: absolute; top: 0; left: 0; width: 26px; margin-left: -13px; transition: left 1.2s cubic-bezier(.3,.7,.2,1); }
+@media (max-width: 600px) { .route .city.mid { display: none; } }
 
+/* Panel */
+.stagewrap { flex: 1; min-height: 0; display: flex; justify-content: center; align-items: flex-start; }
+.panel { width: min(680px, 100%); max-height: 100%; overflow: auto; padding: 22px 24px; overscroll-behavior: contain; }
+.panel.enter { animation: enter .45s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes enter { from { opacity: 0; transform: translateY(18px) scale(.98); } to { opacity: 1; transform: none; } }
+@media (max-width: 480px) { .panel { padding: 18px 16px; } }
 .label { font-family: var(--display); font-weight: 600; text-transform: uppercase; letter-spacing: .1em; font-size: .78rem; color: var(--muted); }
 h2 { font-family: var(--display); font-weight: 800; font-size: 1.6rem; line-height: 1.1; margin: 4px 0 12px; text-wrap: balance; }
 p { margin: 0 0 12px; max-width: 62ch; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 button {
   font-family: var(--display); font-weight: 800; font-size: 1.05rem; letter-spacing: .04em; text-transform: uppercase;
-  border: 2px solid var(--ink); background: var(--ink); color: var(--paper); padding: 10px 18px; border-radius: 3px; cursor: pointer;
+  border: 2px solid var(--ink); background: var(--ink); color: var(--paper); padding: 10px 18px; border-radius: 8px; cursor: pointer;
+  transition: transform .12s, filter .12s;
 }
 button.ghost { background: transparent; color: var(--ink); }
-button.small { font-size: .85rem; padding: 6px 12px; }
+button.small { font-size: .82rem; padding: 6px 12px; }
 button:hover { filter: brightness(1.15); }
-button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+button:active { transform: scale(.97); }
+button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.cta { background: var(--red); border-color: var(--red); color: #fff; box-shadow: 0 6px 18px color-mix(in srgb, var(--red) 40%, transparent); }
+.mode-eu .cta { background: var(--eu); border-color: var(--eu); box-shadow: 0 6px 18px color-mix(in srgb, var(--eu) 40%, transparent); }
 input[type=text] {
-  font: inherit; font-size: 1.15rem; color: var(--ink); background: var(--bg); border: 2px solid var(--line); border-radius: 3px;
+  font: inherit; font-size: 1.15rem; color: var(--ink); background: var(--glass-strong); border: 2px solid var(--line); border-radius: 8px;
   padding: 10px 12px; width: 100%; min-width: 0;
 }
 input[type=text]:focus { border-color: var(--ink); }
@@ -115,9 +129,10 @@ input[type=text]:focus { border-color: var(--ink); }
 .modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-top: 12px; }
 .modecard {
   text-align: left; text-transform: none; letter-spacing: 0; font-family: var(--body); font-weight: 400; font-size: 1rem;
-  background: var(--bg); color: var(--ink); border: 2px solid var(--line); border-radius: 6px; padding: 16px; display: grid; gap: 6px; align-content: start;
+  background: var(--glass-strong); color: var(--ink); border: 2px solid var(--line); border-radius: 12px; padding: 16px; display: grid; gap: 6px; align-content: start;
+  transition: transform .2s, border-color .2s, box-shadow .2s;
 }
-.modecard:hover { border-color: var(--ink); filter: none; }
+.modecard:hover { border-color: var(--ink); filter: none; transform: translateY(-3px); box-shadow: 0 10px 24px rgba(0,0,0,.15); }
 .modecard .mt { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 800; font-size: 1.5rem; text-transform: uppercase; }
 .modecard .ms { color: var(--muted); font-size: .95rem; }
 .modecard .ml { font-family: var(--display); font-weight: 600; font-size: .78rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
@@ -125,47 +140,51 @@ input[type=text]:focus { border-color: var(--ink); }
 .mflag.de { background: linear-gradient(#16181a 0 33.3%, #d0251c 33.3% 66.6%, #f2b705 66.6%); }
 .mflag.eu { background: radial-gradient(circle, transparent 5px, #f2c200 5px 6.5px, transparent 6.5px) center/100% 100% no-repeat, #1f3f99; }
 
-/* Seltenheitsstufen */
-.tiers { display: grid; gap: 6px; margin: 16px 0 20px; padding: 0; list-style: none; }
-.tiers li { display: grid; grid-template-columns: 14px minmax(0, 9em) minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 10px; border: 1px solid var(--line); border-left: 4px solid var(--tc); border-radius: 3px; font-size: .92rem; }
+/* Stufen */
+.tiers { display: grid; gap: 6px; margin: 14px 0 18px; padding: 0; list-style: none; }
+.tiers li { display: grid; grid-template-columns: 12px minmax(0, 8.5em) minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 6px 10px; border: 1px solid var(--line); border-left: 4px solid var(--tc); border-radius: 6px; font-size: .92rem; background: var(--glass-strong); }
 .tiers .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--tc); }
 .tiers .tn { font-family: var(--display); font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--tc); }
 .tiers .tp { color: var(--muted); font-size: .85rem; }
 .tiers .tk { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
-@media (max-width: 480px) { .tiers li { grid-template-columns: 14px minmax(0, 1fr) auto; } .tiers .tp { grid-column: 2 / -1; grid-row: 2; } }
+@media (max-width: 480px) { .tiers li { grid-template-columns: 12px minmax(0, 1fr) auto; } .tiers .tp { grid-column: 2 / -1; grid-row: 2; } }
 .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-family: var(--display); font-weight: 800; font-size: .75rem; letter-spacing: .05em; text-transform: uppercase; color: var(--tc); border: 1.5px solid var(--tc); white-space: nowrap; }
 .pill.none { --tc: var(--muted); }
 
+/* Frage */
 .qhead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .dots { display: flex; gap: 5px; }
-.dots i { width: 22px; height: 6px; background: var(--line); border-radius: 1px; }
+.dots i { width: 22px; height: 6px; background: var(--line); border-radius: 3px; transition: background .3s; }
 .dots i.done { background: var(--ink); } .dots i.now { background: var(--red); }
 .mode-eu .dots i.now { background: var(--eu); }
-.question { font-family: var(--display); font-weight: 800; font-size: clamp(1.5rem, 4.2vw, 2.2rem); line-height: 1.08; margin: 12px 0 16px; text-wrap: balance; }
-.timer { height: 4px; background: var(--line); margin-bottom: 16px; overflow: hidden; }
-.timer div { height: 100%; background: var(--red); width: 100%; }
+.question { font-family: var(--display); font-weight: 800; font-size: clamp(1.5rem, 4.2vw, 2.25rem); line-height: 1.08; margin: 12px 0 16px; text-wrap: balance; }
+.timer { height: 6px; background: var(--line); margin-bottom: 14px; overflow: hidden; border-radius: 3px; }
+.timer div { height: 100%; background: var(--red); width: 100%; border-radius: 3px; }
+.timer.low div { background: var(--t-legend); animation: pulse .5s ease-in-out infinite alternate; }
+@keyframes pulse { to { opacity: .45; } }
 .answerform { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
 @media (max-width: 480px) { .answerform { grid-template-columns: minmax(0, 1fr); } }
+.shake { animation: shake .4s; }
+@keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
 
 /* Ergebnis-Abzeichen */
 .verdict { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 20px; align-items: center; margin: 4px 0 16px; }
 @media (max-width: 480px) { .verdict { grid-template-columns: minmax(0, 1fr); } }
 .badge {
-  width: 170px; border: 3px solid var(--tc); border-radius: 10px; padding: 14px 12px; text-align: center; font-family: var(--display);
-  background: color-mix(in srgb, var(--tc) 12%, var(--paper)); line-height: 1.05;
+  width: 170px; border: 3px solid var(--tc); border-radius: 14px; padding: 14px 12px; text-align: center; font-family: var(--display);
+  background: color-mix(in srgb, var(--tc) 14%, var(--glass-strong)); line-height: 1.05; position: relative; overflow: hidden;
 }
 .badge .bt { font-weight: 800; font-size: 1.55rem; text-transform: uppercase; letter-spacing: .03em; color: var(--tc); }
-.badge .bk { font-weight: 800; font-size: 1.25rem; margin-top: 8px; font-variant-numeric: tabular-nums; }
+.badge .bk { font-weight: 800; font-size: 1.3rem; margin-top: 8px; font-variant-numeric: tabular-nums; }
 .badge .bs { font-weight: 600; font-size: .85rem; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
-.badge.pop { animation: pop .4s cubic-bezier(.2,1.6,.4,1) both; }
-@keyframes pop { from { transform: scale(1.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-.badge.t-epic { box-shadow: 0 0 18px color-mix(in srgb, var(--tc) 55%, transparent); }
-.badge.t-legend { box-shadow: 0 0 26px color-mix(in srgb, var(--tc) 70%, transparent); animation: pop .4s cubic-bezier(.2,1.6,.4,1) both, glow 1.4s ease-in-out .4s infinite alternate; }
-@keyframes glow { from { box-shadow: 0 0 10px color-mix(in srgb, var(--tc) 50%, transparent); } to { box-shadow: 0 0 34px color-mix(in srgb, var(--tc) 85%, transparent); } }
-@media (prefers-reduced-motion: reduce) { .badge.pop, .badge.t-legend { animation: none; } }
+.badge.pop { animation: pop .45s cubic-bezier(.2,1.6,.4,1) both; }
+@keyframes pop { from { transform: scale(1.7) rotate(-6deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.badge.t-epic, .badge.t-legend { box-shadow: 0 0 22px color-mix(in srgb, var(--tc) 60%, transparent); }
+.badge.t-legend::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.55) 50%, transparent 70%); transform: translateX(-120%); animation: shine 1.8s ease-in-out .4s infinite; }
+@keyframes shine { 60%, 100% { transform: translateX(120%); } }
 .hint { color: var(--muted); font-size: .92rem; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 14px; padding: 0; list-style: none; }
-.chips li { border: 1px solid var(--line); border-left: 3px solid var(--tc, var(--line)); padding: 2px 8px; border-radius: 2px; font-size: .88rem; }
+.chips li { border: 1px solid var(--line); border-left: 3px solid var(--tc, var(--line)); padding: 2px 8px; border-radius: 6px; font-size: .88rem; background: var(--glass-strong); }
 .chips li small { color: var(--tc); margin-left: 6px; font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: .7rem; letter-spacing: .04em; }
 .total { font-family: var(--display); font-weight: 800; font-size: 3.6rem; line-height: 1; font-variant-numeric: tabular-nums; }
 .total small { font-size: 1.2rem; color: var(--muted); }
@@ -175,10 +194,24 @@ th { font-family: var(--display); font-weight: 600; text-transform: uppercase; l
 td.n, th.n { text-align: right; white-space: nowrap; }
 .tablewrap { overflow-x: auto; margin: 12px 0 18px; }
 .friends { margin-top: 4px; color: var(--muted); font-size: .85rem; }
-aside h2 { font-size: 1.3rem; }
-.tabs { margin: 6px 0 10px; }
+.share { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .85rem; white-space: pre-wrap; background: var(--glass-strong); border: 1px dashed var(--line); padding: 10px; border-radius: 8px; margin: 10px 0; }
+.toast { color: var(--ok); font-weight: 600; min-height: 1.5em; font-size: .92rem; }
+
+/* Rangliste (Schublade) */
+.drawer { position: fixed; z-index: 6; top: 0; right: 0; height: 100dvh; width: min(360px, 92vw); padding: calc(16px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) 16px 18px; overflow: auto; transform: translateX(105%); transition: transform .35s cubic-bezier(.2,.8,.2,1); border-radius: 14px 0 0 14px; }
+.drawer.open { transform: none; }
+.drawer .dhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.drawer h2 { font-size: 1.3rem; margin: 2px 0 10px; }
+.scrim { position: fixed; inset: 0; z-index: 5; background: rgba(0, 0, 0, .35); opacity: 0; pointer-events: none; transition: opacity .3s; }
+.scrim.open { opacity: 1; pointer-events: auto; }
+@media (min-width: 1240px) {
+  .drawer { transform: none; top: 92px; right: max(16px, env(safe-area-inset-right, 0px)); height: auto; max-height: calc(100dvh - var(--road-h) - 112px); border-radius: 14px; padding: 16px 18px; width: 300px; }
+  .drawer .close, #boardBtn, .scrim { display: none; }
+  .routebar { margin-right: 316px; }
+}
+.tabs { margin: 4px 0 10px; width: fit-content; }
 .board { list-style: none; margin: 0; padding: 0; }
-.board li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+.board li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); align-items: baseline; animation: enter .35s both; }
 .board .rk { font-family: var(--display); font-weight: 800; color: var(--muted); }
 .board li:nth-child(1) .rk { color: var(--t-legend); }
 .board .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -189,53 +222,64 @@ aside h2 { font-size: 1.3rem; }
 .empty { color: var(--muted); font-size: .92rem; padding: 6px 0 2px; }
 .nick { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 14px; }
 .nick input { font-size: 1rem; padding: 7px 10px; }
-.toast { color: var(--ok); font-weight: 600; min-height: 1.5em; font-size: .92rem; }
-.share { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .85rem; white-space: pre-wrap; background: var(--bg); border: 1px dashed var(--line); padding: 10px; border-radius: 3px; margin: 10px 0; }
-footer { max-width: 1080px; margin: 28px auto 0; color: var(--muted); font-size: .85rem; }
+.legal { margin-top: 18px; font-size: .8rem; color: var(--muted); display: flex; gap: 12px; flex-wrap: wrap; }
+.legal a { color: inherit; }
+.foot { font-size: .8rem; color: var(--muted); margin-top: 14px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .panel.enter, .badge.pop, .board li, .timer.low div, .shake { animation: none; }
+  .badge.t-legend::after { animation: none; display: none; }
+  .route .done, .route .car, .drawer, .gauge .needle { transition: none; }
+  .flashbox.go { animation: none; }
+}
 </style>
+<canvas id="scene" role="img" aria-label=""></canvas>
+<div class="flashbox" id="flashbox"></div>
 
-<header>
-  <div class="brand">
-    <svg class="logo" viewBox="0 0 100 100" role="img" aria-label="Logo: Auto vor Flagge">
-      <defs><clipPath id="lc"><rect width="100" height="100" rx="18"/></clipPath></defs>
-      <g clip-path="url(#lc)" id="lgDe"><rect width="100" height="34" fill="#16181a"/><rect y="33" width="100" height="34" fill="#d0251c"/><rect y="66" width="100" height="34" fill="#f2b705"/></g>
-      <g clip-path="url(#lc)" id="lgEu" hidden><rect width="100" height="100" fill="#1f3f99"/><g fill="#f2c200" id="lgStars"></g></g>
-      <g stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M6 46h16M2 55h18M8 64h12"/></g>
-      <g transform="translate(20 72) scale(.66)" stroke="#16181a" stroke-width="3" stroke-linejoin="round">
-        <path d="M0 -12L0 -26Q2 -30 10 -31L30 -32L44 -46Q48 -49 56 -49L80 -49Q86 -49 90 -44L100 -32L112 -30Q118 -29 118 -22L118 -12Z" fill="#fff"/>
-        <path d="M47 -44L56 -46L79 -46L88 -33L37 -33Z" fill="#16181a"/>
-        <circle cx="24" cy="-10" r="11" fill="#16181a"/><circle cx="94" cy="-10" r="11" fill="#16181a"/>
-        <circle cx="24" cy="-10" r="5" fill="#f2b705" stroke="none"/><circle cx="94" cy="-10" r="5" fill="#f2b705" stroke="none"/>
-      </g>
-      <rect x=".5" y=".5" width="99" height="99" rx="18" fill="none" stroke="var(--line)"/>
-    </svg>
-    <h1 id="brandTitle">Freie <em>Fahrt</em></h1>
-  </div>
-  <div class="hright">
-    <div class="meta"><span id="dateLabel"></span><br><span id="metaLine"></span></div>
-    <div class="seg" role="group" aria-label="Sprache / Language">
-      <button type="button" id="langDe" aria-pressed="true">DE</button>
-      <button type="button" id="langEn" aria-pressed="false">EN</button>
+<div class="ui">
+  <div class="topbar">
+    <div class="brand glass">
+      <svg class="logo" viewBox="0 0 100 100" aria-hidden="true">
+        <defs><clipPath id="lc"><rect width="100" height="100" rx="20"/></clipPath></defs>
+        <g clip-path="url(#lc)" id="lgDe"><rect width="100" height="34" fill="#16181a"/><rect y="33" width="100" height="34" fill="#d0251c"/><rect y="66" width="100" height="34" fill="#f2b705"/></g>
+        <g clip-path="url(#lc)" id="lgEu" hidden><rect width="100" height="100" fill="#1f3f99"/><g fill="#f2c200" id="lgStars"></g></g>
+        <g stroke="#fff" stroke-width="3.5" stroke-linecap="round"><path d="M6 46h16M2 55h18M8 64h12"/></g>
+        <g transform="translate(20 72) scale(.66)" stroke="#16181a" stroke-width="3" stroke-linejoin="round">
+          <path d="M0 -12L0 -26Q2 -30 10 -31L30 -32L44 -46Q48 -49 56 -49L80 -49Q86 -49 90 -44L100 -32L112 -30Q118 -29 118 -22L118 -12Z" fill="#fff"/>
+          <path d="M47 -44L56 -46L79 -46L88 -33L37 -33Z" fill="#16181a"/>
+          <circle cx="24" cy="-10" r="11" fill="#16181a"/><circle cx="94" cy="-10" r="11" fill="#16181a"/>
+          <circle cx="24" cy="-10" r="5" fill="#f2b705" stroke="none"/><circle cx="94" cy="-10" r="5" fill="#f2b705" stroke="none"/>
+        </g>
+      </svg>
+      <div><h1>Voll<em>gas</em></h1><small id="brandSub"></small></div>
     </div>
-  </div>
-</header>
-
-<div class="wrap">
-  <main class="card" id="main">
-    <div class="stage">
-      <canvas id="scene" role="img" aria-label=""></canvas>
-      <div class="hud" aria-hidden="true">
-        <div class="tacho" id="tacho"><b id="speedNum">0</b> <span>km/h</span></div>
-        <div class="odo"><b id="odoKm">0 km</b><br><span id="odoNext"></span></div>
+    <div class="hud glass" aria-hidden="true">
+      <svg class="gauge" viewBox="0 0 100 56">
+        <path d="M8 50 A42 42 0 0 1 92 50" fill="none" stroke="var(--line)" stroke-width="7" stroke-linecap="round"/>
+        <path id="gaugeArc" d="M8 50 A42 42 0 0 1 92 50" fill="none" stroke="var(--red)" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/>
+        <g class="needle" id="needle"><line x1="50" y1="50" x2="50" y2="14" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/></g>
+        <circle cx="50" cy="50" r="5" fill="var(--ink)"/>
+      </svg>
+      <div class="speed" id="speedBox"><b id="speedNum">0</b><br><span>km/h</span></div>
+      <div class="odo"><b id="odoKm">0 km</b><br><span id="odoNext"></span></div>
+    </div>
+    <div class="tools glass">
+      <div class="seg" role="group" aria-label="Sprache / Language">
+        <button type="button" id="langDe" aria-pressed="true">DE</button>
+        <button type="button" id="langEn" aria-pressed="false">EN</button>
       </div>
-      <div class="flashbox" id="flashbox"></div>
+      <button type="button" class="small" id="boardBtn" data-i="boardBtn"></button>
     </div>
-    <div class="route" id="route" aria-hidden="true"></div>
+  </div>
 
-    <div class="views">
+  <div class="routebar glass" id="routebar" hidden><div class="route" id="route" aria-hidden="true"></div></div>
+
+  <div class="stagewrap">
+    <main class="panel glass" id="panel">
       <section id="vMode">
         <span class="label" data-i="chooseLabel"></span>
         <h2 data-i="chooseHead"></h2>
+        <p class="hint" data-i="chooseIntro"></p>
         <div class="modes">
           <button type="button" class="modecard" id="pickDe">
             <span class="mt"><span class="mflag de"></span><span data-i="modeDeTitle"></span></span>
@@ -243,11 +287,12 @@ footer { max-width: 1080px; margin: 28px auto 0; color: var(--muted); font-size:
             <span class="ml" data-i="modeDeLang"></span>
           </button>
           <button type="button" class="modecard" id="pickEu">
-            <span class="mt"><span class="mflag eu"></span>Eurillion</span>
+            <span class="mt"><span class="mflag eu"></span><span data-i="modeEuTitle"></span></span>
             <span class="ms" data-i="modeEuSub"></span>
             <span class="ml" data-i="modeEuLang"></span>
           </button>
         </div>
+        <p class="foot" data-i="footer"></p>
       </section>
 
       <section id="vStart" hidden>
@@ -266,10 +311,10 @@ footer { max-width: 1080px; margin: 28px auto 0; color: var(--muted); font-size:
         </div>
         <div class="question" id="qText"></div>
         <div id="askBox">
-          <div class="timer" aria-hidden="true"><div id="timerBar"></div></div>
+          <div class="timer" id="timer" aria-hidden="true"><div id="timerBar"></div></div>
           <form class="answerform" id="answerForm" autocomplete="off">
-            <input type="text" id="answerInput" maxlength="60">
-            <button type="submit" data-i="go"></button>
+            <input type="text" id="answerInput" maxlength="60" autocapitalize="off" spellcheck="false">
+            <button type="submit" class="cta" data-i="go"></button>
           </form>
           <div class="row" style="margin-top:10px"><button type="button" class="ghost small" id="passBtn" data-i="pass"></button><span class="hint" id="timeLeft"></span></div>
         </div>
@@ -283,7 +328,7 @@ footer { max-width: 1080px; margin: 28px auto 0; color: var(--muted); font-size:
           </div>
           <span class="label" data-i="rarer"></span>
           <ul class="chips" id="rareChips"></ul>
-          <button type="button" id="nextBtn"></button>
+          <button type="button" class="cta" id="nextBtn"></button>
         </div>
       </section>
 
@@ -297,39 +342,36 @@ footer { max-width: 1080px; margin: 28px auto 0; color: var(--muted); font-size:
         </table></div>
         <div class="share" id="shareText"></div>
         <div class="row">
-          <button type="button" id="copyBtn" data-i="copy"></button>
+          <button type="button" class="cta" id="copyBtn" data-i="copy"></button>
           <button type="button" class="ghost" id="trainBtn" data-i="practice"></button>
           <button type="button" class="ghost" id="switchBtn2" data-i="switchMode"></button>
         </div>
         <div class="toast" id="copyToast" role="status"></div>
       </section>
-    </div>
-  </main>
-
-  <aside class="card">
-    <span class="label" data-i="boardLabel"></span>
-    <h2 data-i="boardHead"></h2>
-    <div class="seg tabs" role="group">
-      <button type="button" id="tabDe" aria-pressed="true" data-i="tabDe"></button>
-      <button type="button" id="tabEu" aria-pressed="false">Eurillion</button>
-      <button type="button" id="tabAll" aria-pressed="false" data-i="tabAll"></button>
-    </div>
-    <ul class="board" id="board"></ul>
-    <div class="empty" id="boardEmpty"></div>
-    <form class="nick" id="nickForm" hidden>
-      <input type="text" id="nickInput" maxlength="24">
-      <button type="submit" class="small" data-i="save"></button>
-    </form>
-    <div class="toast" id="nickToast" role="status"></div>
-  </aside>
+    </main>
+  </div>
 </div>
-<footer data-i="footer"></footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer glass" id="drawer" aria-label="Rangliste">
+  <div class="dhead"><span class="label" data-i="boardLabel"></span><button type="button" class="ghost small close" id="closeBoard" data-i="close"></button></div>
+  <h2 data-i="boardHead"></h2>
+  <div class="seg tabs" role="group">
+    <button type="button" id="tabDe" aria-pressed="true" data-i="tabDe"></button>
+    <button type="button" id="tabEu" aria-pressed="false" data-i="tabEu"></button>
+    <button type="button" id="tabAll" aria-pressed="false" data-i="tabAll"></button>
+  </div>
+  <ul class="board" id="board"></ul>
+  <div class="empty" id="boardEmpty"></div>
+  <form class="nick" id="nickForm">
+    <input type="text" id="nickInput" maxlength="24">
+    <button type="submit" class="small" data-i="save"></button>
+  </form>
+  <div class="toast" id="nickToast" role="status"></div>
+  <div class="legal" id="legal" hidden><a href="impressum.html" data-i="impressum"></a><a href="datenschutz.html" data-i="privacy"></a></div>
+</aside>
 
 <script>
-(function () {
-"use strict";
-
-/* ---------- Fragenkatalog Deutschland: "Antwort|Alias:geschätzte % der Spieler" ---------- */
 const RAW = [
 ["staedte","Nenne eine deutsche Großstadt (über 100.000 Einwohner).","Städte",
 "Berlin:18,Hamburg:12,München|Muenchen:12,Köln|Koeln|Cologne:10,Frankfurt|Frankfurt am Main:8,Stuttgart:6,Düsseldorf:5,Dortmund:4,Leipzig:4,Dresden:4,Essen:2,Bremen:2,Hannover:2,Nürnberg:2,Duisburg:1,Bochum:1,Wuppertal:1,Bielefeld:1,Bonn:1,Münster:1,Mannheim:.8,Karlsruhe:.8,Augsburg:.7,Aachen:.6,Freiburg|Freiburg im Breisgau:.6,Heidelberg:.5,Kiel:.5,Mainz:.5,Wiesbaden:.4,Mönchengladbach|Gladbach:.4,Gelsenkirchen:.4,Braunschweig:.4,Chemnitz:.4,Lübeck:.4,Rostock:.4,Halle|Halle (Saale)|Halle an der Saale:.3,Magdeburg:.3,Erfurt:.3,Kassel:.3,Potsdam:.3,Darmstadt:.3,Regensburg:.3,Würzburg:.3,Krefeld:.2,Oberhausen:.2,Saarbrücken:.2,Ludwigshafen:.2,Oldenburg:.2,Osnabrück:.2,Leverkusen:.2,Ingolstadt:.2,Ulm:.2,Wolfsburg:.2,Göttingen:.2,Hagen:.1,Hamm:.1,Mülheim|Mülheim an der Ruhr:.1,Solingen:.1,Neuss:.1,Paderborn:.1,Offenbach|Offenbach am Main:.1,Fürth:.1,Heilbronn:.1,Pforzheim:.1,Erlangen:.1,Bremerhaven:.1,Koblenz:.1,Trier:.1,Jena:.1,Kaiserslautern:.1,Herne:.05,Bottrop:.05,Reutlingen:.05,Bergisch Gladbach:.05,Remscheid:.05,Recklinghausen:.05,Moers:.05,Salzgitter:.05,Siegen:.05,Gütersloh:.05,Hildesheim:.05,Hanau:.05,Cottbus:.05,Schwerin:.05,Tübingen:.05,Flensburg:.05,Konstanz:.05,Witten:.03,Esslingen|Esslingen am Neckar:.03,Ludwigsburg:.03,Gera:.03,Zwickau:.03,Gießen|Giessen:.03,Worms:.03,Bamberg:.03,Marburg:.03,Lüneburg:.03,Bayreuth:.03,Iserlohn:.02,Düren:.02,Ratingen:.02,Lünen:.02,Villingen-Schwenningen:.02,Marl:.02,Velbert:.02,Minden:.02,Dessau|Dessau-Roßlau:.02,Neumünster:.02,Norderstedt:.02,Delmenhorst:.02,Viersen:.02,Rheine:.02,Wilhelmshaven:.02,Gladbeck:.02,Troisdorf:.02,Dorsten:.02,Detmold:.02,Arnsberg:.02,Castrop-Rauxel:.02,Landshut:.02,Brandenburg an der Havel:.02,Bocholt:.02,Aschaffenburg:.02,Celle:.02,Kempten:.02,Fulda:.02,Lippstadt:.02,Aalen:.02,Dinslaken:.02,Herford:.02,Rüsselsheim:.02,Kerpen:.02,Sindelfingen:.02"],
@@ -352,11 +394,11 @@ const RAW = [
 ["wurst","Nenne eine Wurstsorte aus Deutschland.","Essen",
 "Bratwurst:20,Currywurst:12,Weißwurst|Weisswurst:12,Bockwurst:8,Leberwurst:6,Wiener|Wiener Würstchen:6,Frankfurter|Frankfurter Würstchen:5,Thüringer|Thüringer Rostbratwurst:5,Nürnberger|Nürnberger Rostbratwurst:4,Blutwurst:3,Mettwurst:3,Teewurst:2,Landjäger:1.5,Knackwurst|Knacker:1.5,Fleischwurst:1.5,Salami:1.5,Leberkäse:1,Jagdwurst:1,Lyoner:1,Bierwurst:.8,Gelbwurst:.8,Krakauer:.8,Regensburger:.4,Pinkel:.4,Zervelatwurst|Cervelatwurst:.4,Rote Wurst:.4,Grützwurst:.3,Ahle Wurst|Stracke:.3,Debreziner|Debrecziner:.3,Pfefferbeißer:.3,Kohlwurst:.3,Presskopf:.2,Kochwurst:.2,Bregenwurst:.2"],
 ["gerichte","Nenne ein typisch deutsches Gericht.","Essen",
-"Schnitzel:15,Currywurst:10,Sauerbraten:6,Spätzle|Käsespätzle:6,Bratwurst:5,Schweinshaxe|Haxe|Eisbein:5,Sauerkraut:5,Kartoffelsalat:4,Maultaschen:4,Rouladen|Rinderrouladen:4,Knödel|Klöße:4,Brezel|Brezn:3,Leberkäse:2,Königsberger Klopse:2,Kartoffelpuffer|Reibekuchen|Reiberdatschi:2,Döner:2,Labskaus:1,Flammkuchen:1,Eintopf:1,Erbsensuppe:1,Kaiserschmarrn:1,Bratkartoffeln:1,Schwarzwälder Kirschtorte:1,Grünkohl|Grünkohl mit Pinkel:1.5,Frikadellen|Buletten|Fleischpflanzerl:1.5,Schupfnudeln:.6,Dampfnudeln:.6,Linseneintopf|Linsen mit Spätzle:.6,Fischbrötchen:.6,Himmel un Ääd|Himmel und Erde:.5,Saumagen|Pfälzer Saumagen:.5,Grüne Soße|Frankfurter Grüne Soße:.5,Kassler:.5,Mett|Mettbrötchen:.5,Leipziger Allerlei:.4,Handkäs|Handkäse mit Musik:.4,Zwiebelkuchen:.4,Obatzda:.4,Senfeier:.3,Arme Ritter:.3,Strammer Max:.3,Matjes:.3,Schäufele:.3,Krautwickel|Kohlrouladen:.3,Pichelsteiner:.1,Hoppelpoppel:.1"],
+"Schnitzel:15,Currywurst:10,Sauerbraten:6,Spätzle|Käsespätzle:6,Bratwurst:5,Schweinshaxe|Haxe|Eisbein:5,Sauerkraut:5,Kartoffelsalat:4,Maultaschen:4,Rouladen|Rinderrouladen:4,Knödel|Klöße:4,Brezel|Brezn:3,Leberkäse:2,Königsberger Klopse:2,Kartoffelpuffer|Reibekuchen|Reiberdatschi:2,Döner:2,Labskaus:1,Flammkuchen:1,Eintopf:1,Erbsensuppe:1,Kaiserschmarrn:1,Bratkartoffeln:1,Schwarzwälder Kirschtorte:1,Grünkohl|Grünkohl mit Pinkel:1.5,Frikadellen|Buletten|Fleischpflanzerl:1.5,Schupfnudeln:.6,Dampfnudeln:.6,Linseneintopf|Linsen mit Spätzle:.6,Fischbrötchen:.6,Himmel un Ääd|Himmel und Erde:.5,Saumagen|Pfälzer Saumagen:.5,Grüne Soße|Frankfurter Grüne Soße:.5,Kassler:.5,Mett|Mettbrötchen:.5,Leipziger Allerlei:.4,Handkäs|Handkäse mit Musik:.4,Zwiebelkuchen:.4,Obatzda:.4,Senfeier:.3,Arme Ritter:.3,Strammer Max:.3,Matjes:.3,Schäufele:.3,Krautwickel|Kohlrouladen:.3,Pichelsteiner:.1,Hoppelpoppel:.1,Rote Grütze:.5,Rollmops:.3,Kartoffelsuppe:.5,Spargel|Spargel mit Sauce Hollandaise:.8,Zwiebelrostbraten:.3,Gulasch:.6,Hühnerfrikassee:.3,Bienenstich:.3,Apfelkuchen:.5,Käsekuchen:.5,Berliner|Krapfen|Pfannkuchen:.6,Spaghettieis:.5,Rotkohl|Blaukraut:.5,Kartoffelbrei|Kartoffelpüree:.5,Weißwurst|Weißwurstfrühstück:1,Leberknödel|Leberknödelsuppe:.3,Apfelstrudel:.5,Pommes|Pommes rot-weiß:.5,Bockwurst:.3,Brathähnchen|Hendl:.5,Fischstäbchen:.3,Kohlroulade:.2,Sülze:.2,Wurstsalat:.3,Leberwurstbrot|Leberwurst:.2,Bratwurst mit Sauerkraut:.1"],
 ["bier","Nenne eine deutsche Biermarke.","Trinken",
 "Beck's|Becks:12,Krombacher:12,Paulaner:10,Bitburger:8,Warsteiner:7,Radeberger:5,Erdinger:5,Augustiner:5,Veltins:4,Jever:3,Hasseröder:3,Oettinger:3,Franziskaner:2,Löwenbräu:2,Hofbräu|HB:2,Flensburger|Flens:2,Spaten:1.5,Holsten:1.5,Astra:1.5,Rothaus|Tannenzäpfle:1.5,Köstritzer:1,Weihenstephaner|Weihenstephan:1,Gaffel:.8,Störtebeker:.7,Sternburg|Sterni:.7,Früh:.6,Diebels:.6,Schöfferhofer:.6,Licher:.6,Berliner Kindl:.6,Reissdorf:.5,Wernesgrüner:.5,Clausthaler:.5,Tegernseer:.5,Ur-Krostitzer|Krostitzer:.4,Schultheiss:.4,Tucher:.4,Andechser:.4,Hacker-Pschorr:.4,Kulmbacher:.3,Ayinger:.3,Schneider Weisse:.3,Einbecker:.3,Herforder:.3,Karlsberg:.3,Mönchshof:.3,Kapuziner:.3,Maisel's|Maisel:.3,Fürstenberg:.3,Lübzer:.3,Sion:.2,Waldhaus:.2,Alpirsbacher:.2,Feldschlößchen|Feldschlösschen:.2,Rostocker:.2,Zötler:.1,Distelhäuser:.1,Hachenburger:.1,Einsiedler:.1"],
 ["suess","Nenne eine deutsche Süßigkeit oder Süßwarenmarke.","Essen",
-"Haribo:20,Ritter Sport:15,Milka:10,Kinder|Kinderschokolade:4,Knoppers:3,Merci:3,Hanuta:2,Toffifee:2,Werther's|Werthers Echte|Werthers:2,Katjes:2,Trolli:2,Leibniz|Leibniz Keks|Butterkeks:2,Maoam:2,Nimm 2|Nimm2:1,Prinzenrolle:1,Bahlsen:1,Schogetten:1,Duplo:1,Mamba:1,Dr. Oetker:1,Yogurette:.8,Pick Up:.8,Mr. Tom:.5,Hitschies:.5,Schokokuss|Dickmann's:.5,Riesen:.5,Ahoj-Brause|Ahoj Brause:.5,Corny:.5,Balisto:.5,Lambertz:.3,Choco Crossies:.3,Storck:.3,Sarotti:.3,Stollwerck:.3,Zwieback|Brandt:.3,Halloren:.2,Knusperflocken:.2,Nappo:.2,Eiskonfekt:.2,Wawi:.1,Trumpf:.1,Moser Roth:.1,Hachez:.1,Zetti:.1,Viba:.1,Rumkugel|Rum-Kugel:.1,Kalfany:.05"],
+"Haribo:20,Ritter Sport:15,Milka:10,Kinder|Kinderschokolade:4,Knoppers:3,Merci:3,Hanuta:2,Toffifee:2,Werther's|Werthers Echte|Werthers:2,Katjes:2,Trolli:2,Leibniz|Leibniz Keks|Butterkeks:2,Maoam:2,Nimm 2|Nimm2:1,Prinzenrolle:1,Bahlsen:1,Schogetten:1,Duplo:1,Mamba:1,Dr. Oetker:1,Yogurette:.8,Pick Up:.8,Mr. Tom:.5,Hitschies:.5,Schokokuss|Dickmann's:.5,Riesen:.5,Ahoj-Brause|Ahoj Brause:.5,Corny:.5,Balisto:.5,Lambertz:.3,Choco Crossies:.3,Storck:.3,Sarotti:.3,Stollwerck:.3,Zwieback|Brandt:.3,Halloren:.2,Knusperflocken:.2,Nappo:.2,Eiskonfekt:.2,Wawi:.1,Trumpf:.1,Moser Roth:.1,Hachez:.1,Zetti:.1,Viba:.1,Rumkugel|Rum-Kugel:.1,Kalfany:.05,Gummibärchen|Goldbären:2,Lakritz:1,Kinder Bueno|Bueno:1,Kinder Riegel:.5,Kinder Country:.3,Kinder Pingui|Pingui:.3,Milchschnitte:1,Rittersport:.1,Paula:.3,Raffaello:.05,Zuckerwatte:.1,Lebkuchen:.3,Marzipan:.5,Dominosteine:.3,Esspapier:.1,Brausepulver|Brause:.3,Center Shock:.2,Chupa Chups:.05,Duplo:.1"],
 ["weihn","Nenne ein Weihnachtsgebäck oder eine Weihnachtsleckerei.","Feiertage",
 "Lebkuchen:15,Stollen|Christstollen:15,Plätzchen|Kekse:8,Spekulatius:8,Zimtsterne:8,Vanillekipferl:6,Dominosteine:5,Pfeffernüsse:3,Printen|Aachener Printen:2,Marzipan|Marzipankartoffeln:2,Gebrannte Mandeln:2,Makronen|Kokosmakronen:1,Spitzbuben:1,Butterplätzchen:1,Baumkuchen:1,Bratapfel:1,Elisenlebkuchen:.5,Springerle:.5,Magenbrot:.5,Lebkuchenherz:.5,Spritzgebäck:.5,Linzer Plätzchen|Linzer:.4,Engelsaugen:.4,Bethmännchen:.3,Heidesand:.3,Nussecken:.3,Schwarz-Weiß-Gebäck:.3,Früchtebrot|Hutzelbrot|Kletzenbrot:.3,Husarenkrapfen:.2,Pulsnitzer Pfefferkuchen:.1,Mutzen:.1"],
 ["wiesn","Nenne etwas, das man auf dem Oktoberfest findet.","Feiertage",
@@ -374,7 +416,7 @@ const RAW = [
 ["erfind","Nenne eine deutsche Erfindung.","Technik",
 "Buchdruck|Druckerpresse:15,Auto|Automobil:15,MP3:5,Gummibärchen:5,Dieselmotor|Diesel:4,Röntgen|Röntgenstrahlen|Röntgengerät:4,Fahrrad|Laufrad|Draisine:3,Aspirin:3,Kaffeefilter:3,Dübel:3,Computer|Z3:3,Ottomotor|Benzinmotor|Viertaktmotor:2,Zeppelin|Luftschiff:2,Thermoskanne:1,Teebeutel:1,Jeans:1,Motorrad:1,Adventskranz:1,Kindergarten:1,Currywurst:1,Döner:1,Playmobil:1,Kühlschrank:.8,Fernseher:.8,Klebestift|Pritt:.6,Airbag:.5,Zahnpasta:.5,Chipkarte:.5,Hubschrauber:.5,Strahltriebwerk|Düsentriebwerk:.5,Rakete:.5,Glühbirne:.5,Bunsenbrenner:.5,Weihnachtsbaum:.5,Fanta:.5,Kernspaltung:.5,Relativitätstheorie:.5,Strandkorb:.5,Telefon:.5,Zündkerze:.5,Wankelmotor:.5,Transrapid|Magnetschwebebahn:.5,Kleinbildkamera|Leica:.4,Tesafilm:.3,Mundharmonika:.3,Nivea:.3,Elektronenmikroskop:.3,Faxgerät:.3,Tonband|Magnetband:.3,Funkuhr:.3,Taschenuhr:.3,Globus:.3,Entkoffeinierter Kaffee|Kaffee Hag:.3,Elektromotor:.3,Straßenbahn:.3,ABS:.3,Scanner:.2,Quarzuhr:.2,Akkordeon:.2,Bausparvertrag:.1"],
 ["woerter","Nenne ein deutsches Wort, das auch im Englischen benutzt wird.","Sprache",
-"Kindergarten:20,Angst:10,Schadenfreude:10,Zeitgeist:8,Wanderlust:8,Doppelgänger|Doppelganger:6,Gesundheit:4,Kitsch:3,Poltergeist:3,Rucksack:3,Autobahn:3,Blitzkrieg:2,Wunderkind:2,Sauerkraut:2,Weltschmerz:1.5,Über|Uber:1.5,Ersatz:1,Hinterland:1,Leitmotiv:1,Gestalt:1,Kaputt:1,Verboten:1,Gemütlichkeit:1,Strudel:.8,Wunderbar:.8,Delikatessen|Deli:.5,Hamster:.5,Bratwurst:.5,Glockenspiel:.5,Dachshund:.5,Spiel:.5,Oktoberfest:.5,Realpolitik:.5,Schnaps|Schnapps:.5,Übermensch:.5,Lederhosen:.5,Müsli|Muesli:.5,Rottweiler:.4,Fingerspitzengefühl:.4,Abseil:.3,Kohlrabi:.3,Pumpernickel:.3,Kaffeeklatsch:.3,Diesel:.3,Edelweiß|Edelweiss:.3,Dirndl:.3,Fahrvergnügen:.3,Lebensraum:.2,Bildungsroman:.2,Ostpolitik:.1"],
+"Kindergarten:20,Angst:10,Schadenfreude:10,Zeitgeist:8,Wanderlust:8,Doppelgänger|Doppelganger:6,Gesundheit:4,Kitsch:3,Poltergeist:3,Rucksack:3,Autobahn:3,Blitzkrieg:2,Wunderkind:2,Sauerkraut:2,Weltschmerz:1.5,Über|Uber:1.5,Ersatz:1,Hinterland:1,Leitmotiv:1,Gestalt:1,Kaputt:1,Verboten:1,Gemütlichkeit:1,Strudel:.8,Wunderbar:.8,Delikatessen|Deli:.5,Hamster:.5,Bratwurst:.5,Glockenspiel:.5,Dachshund:.5,Spiel:.5,Oktoberfest:.5,Realpolitik:.5,Schnaps|Schnapps:.5,Übermensch:.5,Lederhosen:.5,Müsli|Muesli:.5,Rottweiler:.4,Fingerspitzengefühl:.4,Abseil:.3,Kohlrabi:.3,Pumpernickel:.3,Kaffeeklatsch:.3,Diesel:.3,Edelweiß|Edelweiss:.3,Dirndl:.3,Fahrvergnügen:.3,Lebensraum:.2,Bildungsroman:.2,Ostpolitik:.1,Pretzel:.5,Blitz:.5,Hamburger:.5,Frankfurter:.3,Wiener:.3,Lager:.3,Kraut:.5,Achtung:.5,Prost:.5,Fräulein:.3,Weltanschauung:.3,Ohrwurm:.3,Schnitzel:.5,Pils:.2,Danke:.3,Nein:.3,Torschlusspanik:.1,Sitzfleisch:.1,Eigenwert|Eigen:.1,Fest:.3,Volkswagen:.1,Wanderer:.05,Hausfrau:.2,Kaiser:.3,Reich:.2,Glühwein:.3,Bratwurst:.1,Spritzer:.1,Mensch:.2,Autobahn:.1"],
 ["namen","Nenne einen der 100 häufigsten deutschen Nachnamen.","Leute",
 "Müller:25,Schmidt:15,Meyer|Meier|Mayer|Maier:8,Schneider:6,Fischer:6,Weber:4,Wagner:4,Becker:4,Schulz:3,Hoffmann:3,Bauer:2,Schäfer:1.5,Koch:1.5,Richter:1,Klein:1,Wolf:1,Schröder:1,Neumann:1,Schwarz:.8,Zimmermann:.8,Braun:.8,Krüger:.5,Hofmann:.5,Hartmann:.5,Schmitt:.5,Schmitz:.5,Krause:.5,Lehmann:.5,Huber:.5,Lange:.4,Werner:.4,Schulze:.4,König:.4,Kaiser:.4,Schmid:.3,Maurer:.3,Köhler:.3,Herrmann:.3,Walter:.3,Fuchs:.3,Peters:.3,Scholz:.3,Weiß|Weiss:.3,Vogel:.3,Schumacher:.3,Lang:.2,Möller:.2,Jung:.2,Hahn:.2,Schubert:.2,Friedrich:.2,Keller:.2,Günther:.2,Frank:.2,Berger:.2,Roth:.2,Beck:.2,Baumann:.2,Schuster:.2,Winter:.2,Stein:.2,Jäger:.2,Otto:.2,Sommer:.2,Winkler:.1,Lorenz:.1,Franke:.1,Albrecht:.1,Simon:.1,Ludwig:.1,Böhm:.1,Kraus:.1,Martin:.1,Krämer:.1,Vogt:.1,Groß:.1,Seidel:.1,Heinrich:.1,Brandt:.1,Haas:.1,Schreiber:.1,Graf:.1,Dietrich:.1,Ziegler:.1,Kuhn:.1,Kühn:.1,Pohl:.1,Engel:.1,Horn:.1,Busch:.1,Bergmann:.1,Sauer:.1,Pfeiffer:.1,Ritter:.1,Thomas:.05,Voigt:.05,Arnold:.05,Wolff:.05,Brinkmann:.05"],
 ["amt","Nenne etwas, das zur deutschen Bürokratie gehört.","Amtsstube",
@@ -390,9 +432,9 @@ const RAW = [
 ["kaese","Nenne einen Käse aus Deutschland.","Essen",
 "Butterkäse:12,Harzer|Harzer Käse|Harzer Roller:10,Tilsiter:8,Limburger:6,Bergkäse|Allgäuer Bergkäse:6,Quark:6,Obatzda:5,Handkäse|Handkäs:5,Emmentaler|Allgäuer Emmentaler:5,Romadur:2,Cambozola:2,Bavaria Blu:1.5,Frischkäse:1.5,Weißlacker:1,Mainzer Käse:1,Kochkäse:.8,Altenburger Ziegenkäse|Altenburger:.5,Nieheimer:.3,Steppenkäse:.3,Hüttenkäse:.3,Spundekäs:.3,Kümmelkäse:.2"],
 ["tv","Nenne eine deutsche Fernsehsendung oder Serie.","Fernsehen",
-"Tatort:20,Wetten dass|Wetten dass..?:10,Tagesschau:10,Die Sendung mit der Maus|Sendung mit der Maus:8,Gute Zeiten schlechte Zeiten|GZSZ:6,Wer wird Millionär:6,Deutschland sucht den Superstar|DSDS:5,Lindenstraße:4,Germany's Next Topmodel|GNTM:4,TV total:3,Bauer sucht Frau:3,Sandmännchen|Unser Sandmännchen:3,Dark:2,Traumschiff|Das Traumschiff:2,Löwenzahn:2,Schlag den Raab:2,Das Supertalent:2,Aktenzeichen XY:2,Galileo:2,Dschungelcamp|Ich bin ein Star:2,Alarm für Cobra 11|Cobra 11:2,Babylon Berlin:1.5,heute-show|heute show:1.5,Joko und Klaas|Joko & Klaas|Joko Klaas:1.5,Die Höhle der Löwen|Höhle der Löwen:1.5,Sportschau:1.5,ZDF Magazin Royale|Neo Magazin Royale:1,Polizeiruf 110|Polizeiruf:1,Derrick:1,SOKO:1,Verstehen Sie Spaß:1,Stromberg:1,Berlin Tag und Nacht|Berlin Tag & Nacht:1,Der Bergdoktor:1,Das perfekte Dinner:1,Let's Dance:1,Big Brother:1,Markus Lanz|Lanz:1,Pumuckl|Meister Eder und sein Pumuckl:1,Fernsehgarten|ZDF-Fernsehgarten:.8,Wer weiß denn sowas:.8,Sturm der Liebe:.8,1 2 oder 3|Eins zwei oder drei:.8,Pastewka:.5,Köln 50667:.5,Circus Halligalli:.5,Schloss Einstein:.5,Der Alte:.5,Die Anstalt:.5,In aller Freundschaft:.5,Der Tatortreiniger|Tatortreiniger:.5,How to Sell Drugs Online:.5,Club der roten Bänder:.5,Türkisch für Anfänger:.5,Hart aber fair:.5,Anne Will:.5,Aktuelles Sportstudio|Sportstudio:.5,Biene Maja:.5,Logo:.5,Marienhof:.4,Ein Herz und eine Seele:.3,Musikantenstadl:.3,Tigerenten Club:.3,Rote Rosen:.3,Um Himmels Willen:.3,Notruf Hafenkante:.3,4 Blocks:.3,Maischberger:.3,Klein gegen Groß:.3,Benjamin Blümchen:.3,Die Sendung mit dem Elefanten:.3,Monitor:.2,Panorama:.2,Kontraste:.1,Biohackers:.1"],
+"Tatort:20,Wetten dass|Wetten dass..?:10,Tagesschau:10,Die Sendung mit der Maus|Sendung mit der Maus:8,Gute Zeiten schlechte Zeiten|GZSZ:6,Wer wird Millionär:6,Deutschland sucht den Superstar|DSDS:5,Lindenstraße:4,Germany's Next Topmodel|GNTM:4,TV total:3,Bauer sucht Frau:3,Sandmännchen|Unser Sandmännchen:3,Dark:2,Traumschiff|Das Traumschiff:2,Löwenzahn:2,Schlag den Raab:2,Das Supertalent:2,Aktenzeichen XY:2,Galileo:2,Dschungelcamp|Ich bin ein Star:2,Alarm für Cobra 11|Cobra 11:2,Babylon Berlin:1.5,heute-show|heute show:1.5,Joko und Klaas|Joko & Klaas|Joko Klaas:1.5,Die Höhle der Löwen|Höhle der Löwen:1.5,Sportschau:1.5,ZDF Magazin Royale|Neo Magazin Royale:1,Polizeiruf 110|Polizeiruf:1,Derrick:1,SOKO:1,Verstehen Sie Spaß:1,Stromberg:1,Berlin Tag und Nacht|Berlin Tag & Nacht:1,Der Bergdoktor:1,Das perfekte Dinner:1,Let's Dance:1,Big Brother:1,Markus Lanz|Lanz:1,Pumuckl|Meister Eder und sein Pumuckl:1,Fernsehgarten|ZDF-Fernsehgarten:.8,Wer weiß denn sowas:.8,Sturm der Liebe:.8,1 2 oder 3|Eins zwei oder drei:.8,Pastewka:.5,Köln 50667:.5,Circus Halligalli:.5,Schloss Einstein:.5,Der Alte:.5,Die Anstalt:.5,In aller Freundschaft:.5,Der Tatortreiniger|Tatortreiniger:.5,How to Sell Drugs Online:.5,Club der roten Bänder:.5,Türkisch für Anfänger:.5,Hart aber fair:.5,Anne Will:.5,Aktuelles Sportstudio|Sportstudio:.5,Biene Maja:.5,Logo:.5,Marienhof:.4,Ein Herz und eine Seele:.3,Musikantenstadl:.3,Tigerenten Club:.3,Rote Rosen:.3,Um Himmels Willen:.3,Notruf Hafenkante:.3,4 Blocks:.3,Maischberger:.3,Klein gegen Groß:.3,Benjamin Blümchen:.3,Die Sendung mit dem Elefanten:.3,Monitor:.2,Panorama:.2,Kontraste:.1,Biohackers:.1,Bares für Rares:1,The Voice of Germany|The Voice:1,The Masked Singer|Masked Singer:1,Shopping Queen:.8,Promi Big Brother:.5,Frauentausch:.5,Die Geissens:.5,Goodbye Deutschland:.5,Das Sommerhaus der Stars|Sommerhaus der Stars:.5,Wer stiehlt mir die Show:.5,Kitchen Impossible:.5,K11:.5,Richterin Barbara Salesch|Barbara Salesch:.5,Tagesthemen:.5,heute journal:.5,Die Pfefferkörner|Pfefferkörner:.3,Der Lehrer:.3,Switch Reloaded|Switch:.3,Ladykracher:.3,Hartz und herzlich:.3,Checker Tobi:.3,Wissen macht Ah:.3,Willi wills wissen:.3,Extra 3:.3,taff:.3,LOL Last One Laughing|LOL:.3,Familien im Brennpunkt:.3,Die Küchenschlacht:.3,Danni Lowinski:.2,Brisant:.2,Punkt 12:.2,Verdachtsfälle:.2,Lafer Lichter Lecker:.2,Kaya Yanar|Was guckst du:.2,Die Wache:.1,Die Superhändler:.1,Pur+:.1,Catch:.1"],
 ["sport","Nenne eine deutsche Sportlerin oder einen deutschen Sportler.","Sport",
-"Thomas Müller|Müller:10,Manuel Neuer|Neuer:8,Michael Schumacher|Schumacher|Schumi:8,Dirk Nowitzki|Nowitzki:6,Boris Becker|Becker:6,Steffi Graf|Graf:5,Franz Beckenbauer|Beckenbauer:5,Sebastian Vettel|Vettel:5,Toni Kroos|Kroos:5,Jamal Musiala|Musiala:4,Philipp Lahm|Lahm:3,Bastian Schweinsteiger|Schweinsteiger:3,Oliver Kahn|Kahn:3,Florian Wirtz|Wirtz:3,Miroslav Klose|Klose:2,Lothar Matthäus|Matthäus:2,Gerd Müller:2,Joshua Kimmich|Kimmich:2,Mesut Özil|Özil:2,Alexander Zverev|Zverev:2,Kai Havertz|Havertz:1.5,Jürgen Klinsmann|Klinsmann:1.5,Lukas Podolski|Podolski:1.5,Marco Reus|Reus:1.5,Mario Götze|Götze:1.5,Ilkay Gündogan|Gündogan:1,Leroy Sané|Sané:1,Nico Rosberg|Rosberg:1,Mick Schumacher:1,Angelique Kerber|Kerber:1,Katarina Witt|Witt:1,Max Schmeling|Schmeling:.8,Henry Maske|Maske:.8,Michael Ballack|Ballack:.8,Mats Hummels|Hummels:.8,Marc-André ter Stegen|ter Stegen:.8,Uwe Seeler|Seeler:.6,Rudi Völler|Völler:.6,Jan Ullrich|Ullrich:.6,Dennis Schröder:.6,Franz Wagner:.6,Alexandra Popp|Popp:.6,Magdalena Neuner|Neuner:.5,Felix Neureuther|Neureuther:.5,Sven Hannawald|Hannawald:.5,Ralf Schumacher:.5,Fritz Walter:.5,Sepp Maier:.5,Per Mertesacker|Mertesacker:.5,Jérôme Boateng|Boateng:.5,Niclas Füllkrug|Füllkrug:.5,Timo Boll:.5,Malaika Mihambo|Mihambo:.5,Leon Draisaitl|Draisaitl:.5,Birgit Prinz:.4,Franziska van Almsick|van Almsick:.4,Laura Dahlmeier|Dahlmeier:.4,Andreas Brehme|Brehme:.4,Paul Breitner|Breitner:.4,Michael Stich|Stich:.4,Tommy Haas:.4,Robert Harting|Harting:.4,Jan Frodeno|Frodeno:.3,Moritz Wagner:.3,Axel Schulz:.3,Martin Schmitt:.3,Jens Weißflog|Weißflog:.3,Maria Höfl-Riesch|Höfl-Riesch:.3,Britta Steffen:.3,Heike Drechsler|Drechsler:.3,Erik Zabel|Zabel:.3,Lena Oberdorf|Oberdorf:.3,Giulia Gwinn|Gwinn:.3,Sabine Lisicki|Lisicki:.3,Andrea Petković|Petkovic:.3,Detlef Schrempf|Schrempf:.2,Daniel Theis:.2,Tony Martin:.2,André Greipel|Greipel:.2,Marcel Kittel|Kittel:.2,Johannes Vetter:.2,Gina Lückenkemper|Lückenkemper:.2,Dimitrij Ovtcharov|Ovtcharov:.2,Patrick Lange:.1,Eric Frenzel|Frenzel:.1,Michael Groß:.1,Armin Hary|Hary:.1,Ulrike Meyfarth|Meyfarth:.1,Dieter Baumann:.1"],
+"Thomas Müller|Müller:10,Manuel Neuer|Neuer:8,Michael Schumacher|Schumacher|Schumi:8,Dirk Nowitzki|Nowitzki:6,Boris Becker|Becker:6,Steffi Graf|Graf:5,Franz Beckenbauer|Beckenbauer:5,Sebastian Vettel|Vettel:5,Toni Kroos|Kroos:5,Jamal Musiala|Musiala:4,Philipp Lahm|Lahm:3,Bastian Schweinsteiger|Schweinsteiger:3,Oliver Kahn|Kahn:3,Florian Wirtz|Wirtz:3,Miroslav Klose|Klose:2,Lothar Matthäus|Matthäus:2,Gerd Müller:2,Joshua Kimmich|Kimmich:2,Mesut Özil|Özil:2,Alexander Zverev|Zverev:2,Kai Havertz|Havertz:1.5,Jürgen Klinsmann|Klinsmann:1.5,Lukas Podolski|Podolski:1.5,Marco Reus|Reus:1.5,Mario Götze|Götze:1.5,Ilkay Gündogan|Gündogan:1,Leroy Sané|Sané:1,Nico Rosberg|Rosberg:1,Mick Schumacher:1,Angelique Kerber|Kerber:1,Katarina Witt|Witt:1,Max Schmeling|Schmeling:.8,Henry Maske|Maske:.8,Michael Ballack|Ballack:.8,Mats Hummels|Hummels:.8,Marc-André ter Stegen|ter Stegen:.8,Uwe Seeler|Seeler:.6,Rudi Völler|Völler:.6,Jan Ullrich|Ullrich:.6,Dennis Schröder:.6,Franz Wagner:.6,Alexandra Popp|Popp:.6,Magdalena Neuner|Neuner:.5,Felix Neureuther|Neureuther:.5,Sven Hannawald|Hannawald:.5,Ralf Schumacher:.5,Fritz Walter:.5,Sepp Maier:.5,Per Mertesacker|Mertesacker:.5,Jérôme Boateng|Boateng:.5,Niclas Füllkrug|Füllkrug:.5,Timo Boll:.5,Malaika Mihambo|Mihambo:.5,Leon Draisaitl|Draisaitl:.5,Birgit Prinz:.4,Franziska van Almsick|van Almsick:.4,Laura Dahlmeier|Dahlmeier:.4,Andreas Brehme|Brehme:.4,Paul Breitner|Breitner:.4,Michael Stich|Stich:.4,Tommy Haas:.4,Robert Harting|Harting:.4,Jan Frodeno|Frodeno:.3,Moritz Wagner:.3,Axel Schulz:.3,Martin Schmitt:.3,Jens Weißflog|Weißflog:.3,Maria Höfl-Riesch|Höfl-Riesch:.3,Britta Steffen:.3,Heike Drechsler|Drechsler:.3,Erik Zabel|Zabel:.3,Lena Oberdorf|Oberdorf:.3,Giulia Gwinn|Gwinn:.3,Sabine Lisicki|Lisicki:.3,Andrea Petković|Petkovic:.3,Detlef Schrempf|Schrempf:.2,Daniel Theis:.2,Tony Martin:.2,André Greipel|Greipel:.2,Marcel Kittel|Kittel:.2,Johannes Vetter:.2,Gina Lückenkemper|Lückenkemper:.2,Dimitrij Ovtcharov|Ovtcharov:.2,Patrick Lange:.1,Eric Frenzel|Frenzel:.1,Michael Groß:.1,Armin Hary|Hary:.1,Ulrike Meyfarth|Meyfarth:.1,Dieter Baumann:.1,Jürgen Klopp|Klopp:2,Joachim Löw|Löw|Jogi Löw:1,Mario Gomez|Gomez:.5,Sami Khedira|Khedira:.5,Antonio Rüdiger|Rüdiger:.5,Matthias Sammer|Sammer:.3,Jens Lehmann|Lehmann:.3,Fabian Hambüchen|Hambüchen:.4,Stefan Kretzschmar|Kretzschmar:.3,Claudia Pechstein|Pechstein:.3,Georg Hackl|Schorsch Hackl|Hackl:.3,Markus Rehm:.2,Thomas Häßler|Häßler:.2,Andreas Möller:.2,Anni Friesinger:.2,Max Kruse:.2,Kevin Großkreutz|Großkreutz:.2,Julian Nagelsmann|Nagelsmann:.3,Benedikt Höwedes|Höwedes:.1,Viktoria Rebensburg|Rebensburg:.1,Karl Geiger:.1,Andreas Wellinger|Wellinger:.1,Severin Freund:.1,Thomas Dreßen:.1,Natalie Geisenberger:.1,Felix Loch:.1,Francesco Friedrich:.1,Julia Görges:.1,Uwe Gensheimer:.1,Andreas Wolff:.1,Kristina Vogel:.1,Britta Heidemann:.1,Marcel Nguyen:.1,Bernd Schuster:.1,Arnd Peiffer:.05,Denise Herrmann:.05,Linus Straßer:.05"],
 ["brauch","Nenne einen deutschen Feiertag oder Brauch.","Feiertage",
 "Weihnachten:15,Ostern:10,Silvester:8,Karneval|Fasching|Fastnacht:8,Tag der Deutschen Einheit:6,Oktoberfest:4,Sankt Martin|St. Martin|Martinstag|Laternenumzug:4,Nikolaus|Nikolaustag:4,Pfingsten:3,Heiligabend:3,Maibaum|Maibaumaufstellen:2,Tag der Arbeit|1. Mai|Maifeiertag:2,Vatertag|Herrentag|Christi Himmelfahrt:2,Weihnachtsmarkt:2,Adventskalender:1.5,Advent|Adventskranz:1.5,Rosenmontag:1.5,Karfreitag:1,Ostermontag:1,Ostereier|Ostereiersuche:1,Fronleichnam:1,Allerheiligen:1,Reformationstag:1,Muttertag:1,Schultüte|Zuckertüte|Einschulung:1,Polterabend:.8,Weiberfastnacht:.8,Aschermittwoch:.8,Walpurgisnacht:.8,Tanz in den Mai:.8,Erntedank|Erntedankfest:.8,Kirmes|Kerb|Kirchweih:.8,Schützenfest:.8,Osterfeuer:.6,Bleigießen:.6,Junggesellenabschied|JGA:.5,Richtfest:.5,Buß- und Bettag:.5,Heilige Drei Könige|Dreikönigstag:.5,Sternsinger:.5,Totensonntag:.4,Volkstrauertag:.3,Almabtrieb:.3,Sonnwendfeuer|Johannisfeuer:.3,Valentinstag:.3,Mariä Himmelfahrt:.3,Weltkindertag:.3,Frauentag:.2,Perchtenlauf:.2,Funkenfeuer|Funkensonntag:.1,Leonhardiritt:.1,Augsburger Friedensfest|Friedensfest:.05"],
 ["firmen","Nenne ein deutsches Unternehmen, das keine Automarke ist.","Wirtschaft",
@@ -404,7 +446,45 @@ const RAW = [
 ["jugend","Nenne ein Wort aus der deutschen Jugendsprache.","Sprache",
 "Digga|Diggah|Digger:12,Cringe:10,Bro|Brudi|Bruder:8,Sus:5,Lost:5,Ehrenmann|Ehrenfrau:5,Krass:4,Wallah|Vallah:4,Safe:3,Sheesh:3,Slay:3,Goofy:3,Aura:3,Chillen:3,Wild:2,Rizz:2,NPC:2,Lowkey:2,Smash:1.5,Flexen:1.5,Lit:1.5,Yolo:1.5,Alman:1.5,Babo:1,Lan:1,Bratan:1,Highkey:1,Sigma:1,Talahon:1,Gönn dir:1,Bodenlos:1,Nice:1,Side eye:.5,Wyld:.5,Gommemode:.5,Same:.5,Mashallah:.5,Wayne:.5,Läuft bei dir:.5,Ehrenlos:.5,Opfer:.3,Fly sein|Fly:.3,Akh:.3,Mies:.3,Gediegen:.2,Hops nehmen:.1,Geringverdiener:.2"]
 ];
-/* ---------- Fragenkatalog Europa ---------- */
+
+// Neue, engere Fragen für den Deutschland-Modus (werden an RAW angehängt)
+const RAW_NEU = [
+["wm2014","Nenne einen Spieler aus dem deutschen Weltmeister-Kader von 2014.","Fußball",
+"Thomas Müller|Müller:15,Manuel Neuer|Neuer:12,Mario Götze|Götze:10,Bastian Schweinsteiger|Schweinsteiger|Schweini:10,Philipp Lahm|Lahm:8,Miroslav Klose|Klose:8,Toni Kroos|Kroos:7,Mesut Özil|Özil:6,Jérôme Boateng|Boateng:5,Mats Hummels|Hummels:4,Lukas Podolski|Podolski|Poldi:4,André Schürrle|Schürrle:3,Sami Khedira|Khedira:3,Per Mertesacker|Mertesacker:3,Benedikt Höwedes|Höwedes:1.5,Christoph Kramer|Kramer:1.5,Julian Draxler|Draxler:1.5,Kevin Großkreutz|Großkreutz:1,Roman Weidenfeller|Weidenfeller:.8,Shkodran Mustafi|Mustafi:.6,Matthias Ginter|Ginter:.5,Erik Durm|Durm:.3,Ron-Robert Zieler|Zieler:.3"],
+["praes","Nenne eine Bundespräsidentin oder einen Bundespräsidenten.","Politik & Länder",
+"Frank-Walter Steinmeier|Steinmeier:30,Joachim Gauck|Gauck:20,Christian Wulff|Wulff:12,Richard von Weizsäcker|Weizsäcker|von Weizsäcker:8,Horst Köhler|Köhler:8,Roman Herzog|Herzog:5,Johannes Rau|Rau:5,Theodor Heuss|Heuss:4,Walter Scheel|Scheel:1.5,Heinrich Lübke|Lübke:1,Gustav Heinemann|Heinemann:.8,Karl Carstens|Carstens:.5"],
+["hamburg","Nenne einen Stadtteil von Hamburg.","Städte",
+"St. Pauli|Sankt Pauli|Pauli:15,Altona:10,Blankenese:6,Eppendorf:5,HafenCity|Hafencity:5,Sternschanze|Schanze:5,Wilhelmsburg:4,Harburg:4,Eimsbüttel:4,Ottensen:4,Barmbek:3,Winterhude:3,Bergedorf:3,St. Georg|Sankt Georg:3,Wandsbek:2,Rotherbaum:1,Harvestehude:1,Uhlenhorst:1,Finkenwerder:1,Billstedt:1,Veddel:.8,Othmarschen:.8,Bahrenfeld:.8,Volksdorf:.6,Rahlstedt:.6,Niendorf:.6,Fuhlsbüttel:.6,Ohlsdorf:.6,Hamm:.5,Horn:.5,Lokstedt:.5,Stellingen:.5,Nienstedten:.5,Poppenbüttel:.5,Bramfeld:.5,Steilshoop:.4,Hammerbrook:.4,Rothenburgsort:.4,Langenhorn:.4,Lurup:.4,Osdorf:.4,Schnelsen:.4,Neustadt:.4,Altstadt:.4,Hohenfelde:.3,Eilbek:.3,Dulsberg:.3,Jenfeld:.3,Farmsen:.3,Marienthal:.3,Tonndorf:.3,Alsterdorf:.3,Groß Borstel:.3,Sasel:.3,Wellingsbüttel:.3,Lohbrügge:.3,Rissen:.3,Neugraben:.3,Eidelstedt:.3,Kirchwerder:.2,Neuallermöhe:.2,Moorburg:.2,Cranz:.2,Sülldorf:.2,Iserbrook:.2,Hummelsbüttel:.2,Bergstedt:.2,Duvenstedt:.2,Steinwerder:.2,Heimfeld:.2,Eißendorf:.2,Borgfelde:.2,Wohldorf-Ohlstedt:.1,Lemsahl-Mellingstedt:.1,Kleiner Grasbrook:.1,Waltershof:.1,Neuenfelde:.1,Francop:.1,Marmstorf:.1,Wilstorf:.1,Sinstorf:.1,Rönneburg:.1,Langenbek:.1,Hausbruch:.1,Billbrook:.1,Billwerder:.1,Allermöhe:.1,Curslack:.1,Altengamme:.1,Neuengamme:.1,Ochsenwerder:.1,Reitbrook:.1,Tatenberg:.05,Spadenland:.05,Moorfleet:.05,Gut Moor:.05,Neuland:.05"],
+["berlin","Nenne einen Berliner Bezirk oder Ortsteil.","Städte",
+"Kreuzberg:15,Neukölln:10,Prenzlauer Berg|Prenzlberg:8,Mitte:8,Friedrichshain:6,Charlottenburg:5,Spandau:5,Wedding:4,Schöneberg:4,Pankow:3,Marzahn:3,Köpenick:3,Tempelhof:3,Steglitz:2,Zehlendorf:2,Wilmersdorf:2,Lichtenberg:2,Reinickendorf:2,Moabit:2,Treptow:2,Hellersdorf:1.5,Dahlem:1,Grunewald:1,Wannsee:1,Hohenschönhausen:1,Tiergarten:1,Weißensee:1,Friedrichsfelde:.6,Karlshorst:.6,Adlershof:.6,Rudow:.5,Britz:.5,Gropiusstadt:.5,Lichterfelde:.5,Mariendorf:.5,Lichtenrade:.5,Friedenau:.5,Westend:.5,Tegel:.5,Gesundbrunnen:.5,Märkisches Viertel:.4,Buckow:.3,Lankwitz:.3,Marienfelde:.3,Halensee:.3,Gatow:.3,Kladow:.3,Staaken:.3,Siemensstadt:.3,Frohnau:.3,Hermsdorf:.3,Wittenau:.3,Buch:.3,Niederschönhausen:.3,Altglienicke:.3,Johannisthal:.3,Oberschöneweide:.3,Niederschöneweide:.3,Grünau:.3,Friedrichshagen:.3,Biesdorf:.3,Kaulsdorf:.3,Mahlsdorf:.3,Rummelsburg:.3,Hansaviertel:.3,Schmargendorf:.3,Nikolassee:.2,Heiligensee:.2,Lübars:.2,Französisch Buchholz:.2,Rosenthal:.2,Wilhelmsruh:.2,Heinersdorf:.2,Blankenburg:.2,Karow:.2,Baumschulenweg:.2,Plänterwald:.2,Alt-Treptow:.2,Müggelheim:.2,Rahnsdorf:.2,Fennpfuhl:.2,Haselhorst:.2,Hakenfelde:.2,Wilhelmstadt:.2,Borsigwalde:.1,Konradshöhe:.1,Waidmannslust:.1,Falkenberg:.1,Malchow:.1,Wartenberg:.1,Schmöckwitz:.1,Bohnsdorf:.1,Charlottenburg-Nord:.1,Falkenhagener Feld:.1"],
+["ringbahn","Nenne eine Station der Berliner Ringbahn.","Städte",
+"Ostkreuz:15,Südkreuz:12,Gesundbrunnen:10,Westkreuz:6,Schönhauser Allee:6,Neukölln:5,Frankfurter Allee:4,Treptower Park:4,Tempelhof:4,Wedding:3,Westend:2,Halensee:2,Schöneberg:2,Prenzlauer Allee:2,Greifswalder Straße:2,Jungfernheide:2,Messe Nord|Messe Nord/ICC:1.5,Hermannstraße:1.5,Sonnenallee:1.5,Landsberger Allee:1.5,Innsbrucker Platz:1,Bundesplatz:1,Heidelberger Platz:1,Hohenzollerndamm:1,Storkower Straße:1,Westhafen:1,Beusselstraße:.8"],
+["bayern","Nenne eine Stadt in Bayern.","Städte",
+"München:20,Nürnberg:15,Augsburg:10,Regensburg:8,Würzburg:6,Ingolstadt:5,Bamberg:3,Passau:3,Rosenheim:2,Erlangen:2,Fürth:2,Bayreuth:2,Landshut:2,Garmisch-Partenkirchen|Garmisch:2,Kempten:1.5,Aschaffenburg:1.5,Schweinfurt:1,Füssen:1,Berchtesgaden:1,Rothenburg ob der Tauber|Rothenburg:1,Dachau:1,Freising:1,Neu-Ulm:.8,Straubing:.8,Coburg:.8,Hof:.6,Deggendorf:.6,Lindau:.6,Erding:.6,Starnberg:.6,Bad Tölz:.5,Memmingen:.5,Ansbach:.5,Kaufbeuren:.4,Weiden:.4,Amberg:.4,Traunstein:.4,Altötting:.4,Oberstdorf:.4,Kulmbach:.3,Neumarkt:.3,Schwabach:.3,Forchheim:.3,Kitzingen:.3,Dinkelsbühl:.3,Nördlingen:.3,Oberammergau:.3,Mittenwald:.3,Burghausen:.3,Fürstenfeldbruck:.3,Tegernsee:.3,Bad Reichenhall:.3,Bad Kissingen:.3,Eichstätt:.2,Neuburg an der Donau|Neuburg:.2,Donauwörth:.2,Günzburg:.2,Sonthofen:.2,Immenstadt:.2,Lichtenfels:.2,Selb:.1,Germering:.2,Unterhaching:.2,Ottobrunn:.1,Pfaffenhofen:.1,Miesbach:.1,Weilheim:.1,Murnau:.1,Landsberg am Lech|Landsberg:.2,Mühldorf:.1,Wasserburg:.1,Prien am Chiemsee|Prien:.1"],
+["nrw","Nenne eine Stadt in Nordrhein-Westfalen.","Städte",
+"Köln:20,Düsseldorf:15,Dortmund:12,Essen:8,Bochum:5,Duisburg:5,Gelsenkirchen:4,Münster:4,Bonn:4,Wuppertal:3,Bielefeld:3,Aachen:3,Mönchengladbach|Gladbach:2,Leverkusen:2,Oberhausen:1.5,Krefeld:1.5,Paderborn:1,Hagen:1,Hamm:1,Mülheim an der Ruhr|Mülheim:1,Solingen:1,Neuss:1,Herne:.8,Recklinghausen:.8,Bottrop:.8,Siegen:.8,Remscheid:.5,Gütersloh:.5,Moers:.5,Bergisch Gladbach:.5,Witten:.4,Iserlohn:.4,Düren:.4,Ratingen:.3,Lünen:.3,Marl:.3,Velbert:.3,Minden:.3,Viersen:.3,Rheine:.3,Gladbeck:.3,Troisdorf:.3,Dorsten:.3,Detmold:.3,Arnsberg:.3,Castrop-Rauxel:.3,Bocholt:.3,Lippstadt:.3,Dinslaken:.3,Herford:.3,Kerpen:.2,Unna:.3,Soest:.3,Wesel:.3,Kleve:.3,Emmerich:.1,Grevenbroich:.2,Dormagen:.2,Hürth:.2,Brühl:.2,Euskirchen:.2,Sankt Augustin:.1,Siegburg:.2,Königswinter:.1,Bad Honnef:.1,Lüdenscheid:.2,Menden:.1,Hattingen:.2,Sprockhövel:.05,Schwerte:.1,Kamen:.1,Bergkamen:.1,Ahlen:.1,Beckum:.1,Warendorf:.1,Coesfeld:.1,Borken:.1,Gronau:.1,Ibbenbüren:.1,Lemgo:.1,Bad Salzuflen:.1,Höxter:.1,Brilon:.1,Winterberg:.2,Monschau:.1,Xanten:.1"],
+["ostsee","Nenne einen Ort an der deutschen Ostseeküste.","Landschaft",
+"Kiel:12,Rostock:10,Lübeck:8,Warnemünde:6,Travemünde:5,Binz:4,Timmendorfer Strand:4,Stralsund:4,Wismar:3,Kühlungsborn:3,Flensburg:3,Greifswald:2,Scharbeutz:2,Grömitz:2,Heiligenhafen:2,Zingst:2,Sellin:1.5,Heringsdorf:1.5,Eckernförde:1.5,Ahlbeck:1,Bansin:1,Prerow:1,Ahrenshoop:1,Laboe:1,Boltenhagen:1,Sassnitz:1,Göhren:.8,Zinnowitz:.8,Heiligendamm:.8,Damp:.5,Glücksburg:.5,Kappeln:.5,Fehmarn|Burg auf Fehmarn:.8,Graal-Müritz:.5,Dahme:.4,Kellenhusen:.3,Niendorf:.3,Haffkrug:.3,Sierksdorf:.3,Neustadt in Holstein:.3,Rerik:.3,Bad Doberan:.3,Wustrow:.3,Dierhagen:.3,Barth:.3,Peenemünde:.4,Karlshagen:.2,Koserow:.2,Ueckermünde:.2,Lubmin:.2,Thiessow:.2,Baabe:.3,Glowe:.2,Breege:.1,Juliusruh:.1,Prora:.3,Lohme:.1,Pelzerhaken:.1,Weissenhäuser Strand:.2,Hohwacht:.2,Strande:.1,Schilksee:.1,Maasholm:.1,Schönberg:.1,Kalkhorst:.05"],
+["rammstein","Nenne einen Song von Rammstein.","Musik",
+"Du hast:25,Sonne:12,Engel:8,Deutschland:8,Ich will:6,Links 2 3 4|Links 234|Links zwo drei vier|Links zwei drei vier:5,Mein Teil:3,Amerika:3,Du riechst so gut:3,Feuer frei:3,Mutter:3,Ohne dich:2,Rosenrot:2,Haifisch:2,Pussy:2,Radio:2,Ausländer:1.5,Zeit:1,Keine Lust:1,Mein Herz brennt:1.5,Ich tu dir weh:1,Mann gegen Mann:1,Zick Zack:1,Seemann:.8,Stripped:.8,Asche zu Asche:.8,Rammstein:.8,Bück dich:.8,Moskau:.8,Reise Reise:.8,Benzin:.8,Tier:.5,Weißes Fleisch:.5,Spieluhr:.5,Wollt ihr das Bett in Flammen sehen:.4,Klavier:.3,Sehnsucht:.4,Puppe:.4,Dalai Lama:.3,Morgenstern:.3,Los:.3,Stein um Stein:.3,Te quiero puta:.3,Liebe ist für alle da:.3,Frühling in Paris:.3,Mein Land:.4,Adios:.3,Heirate mich:.2,Hallomann:.1,Laichzeit:.1,Alter Mann:.1,Nebel:.1,Wiener Blut:.2,Halleluja:.1,Diamant:.2,Zeig dich:.2,Was ich liebe:.2,Sex:.2,Giftig:.1,Angst:.2,Dicke Titten:.2,Lügen:.1,Armee der Tristen:.1,Meine Tränen:.1,OK:.1,Lieb mich:.05,Rammlied:.1,Waidmanns Heil:.1,Weit weg:.1,Hallelujah:.05,Feuer und Wasser:.1,Ein Lied:.05,Roter Sand:.05"],
+["ritter","Nenne eine Sorte von Ritter Sport.","Essen",
+"Vollmilch:15,Marzipan:10,Nugat|Nougat:8,Joghurt:8,Rum Trauben Nuss:8,Alpenmilch:6,Knusperflakes|Cornflakes:5,Ganze Haselnüsse|Haselnuss:5,Erdbeer Joghurt|Erdbeer:4,Pfefferminz:3,Halbbitter:2,Nuss-Splitter|Nusssplitter:2,Butterkeks:2,Weiße Voll-Nuss|Weiße Nuss:1.5,Kakao-Klasse|Kakao Klasse:1,Edel-Bitter|Edelbitter:1,Knusperkeks:1,Waffel:1,Cappuccino:1,Honig Salz Mandel:1,Olympia:1,Weiße Ganze Mandel:.8,Espresso:.5,Dunkle Voll-Nuss:.5,Kokos-Wölkchen|Kokos:.5,Macadamia:.4,Blaubeer Joghurt:.3,Kakaosplitter:.2,Vegan:.3,Mandel-Orange:.1,Feinherb:.3"],
+["haribo","Nenne ein Produkt von Haribo.","Essen",
+"Goldbären|Goldbär|Gummibärchen:25,Color-Rado|Colorado:8,Phantasia:6,Starmix:6,Tropifrutti|Tropi Frutti:5,Happy Cola|Cola:5,Saure Pommes:4,Lakritzschnecken|Schnecken:4,Maoam:4,Primavera Erdbeeren|Erdbeeren:3,Rotella:2,Pico-Balla|Pico Balla:2,Weinland:2,Konfekt|Lakritz Konfekt:2,Frösche:2,Pfirsiche:2,Tangfastics:1.5,Spaghetti:1.5,Kirschen|Happy Cherries:1.5,Saft-Goldbären|Saftbären:1,Dragibus:1,Schlümpfe:1,Milchbären:.8,Glühwürmchen:.8,Balla Stixx:.8,Super Mario:.5,Riesen-Erdbeeren:.5,Wummis:.5,Kiss Cola:.5,Saure Zungen:.5,Lakritz Stangen:.3,Pasta Frutta:.3,Fruchtgummi:.3,Haribo Bärchen-Pärchen:.1"],
+["tatort","Nenne eine Stadt oder Region, in der ein Tatort spielt oder spielte.","Fernsehen",
+"Münster:20,Köln:12,Hamburg:6,Berlin:6,München:6,Dortmund:4,Ludwigshafen:4,Kiel:4,Frankfurt:3,Stuttgart:3,Bremen:3,Weimar:3,Dresden:3,Leipzig:2,Saarbrücken:2,Wien:2,Duisburg:2,Hannover:1.5,Konstanz|Bodensee:1.5,Freiburg|Schwarzwald:1.5,Nürnberg|Franken:1.5,Wiesbaden:1,Zürich:1,Luzern:1,Göttingen:1,Erfurt:.8,Düsseldorf:.5,Mainz:.1,Kassel:.1,Bayreuth:.1"],
+["dax","Nenne ein Unternehmen, das im DAX ist oder war.","Wirtschaft",
+"Siemens:10,SAP:8,Volkswagen|VW:8,BMW:8,Mercedes-Benz|Mercedes|Daimler:8,Adidas:6,Allianz:5,Deutsche Bank:5,Telekom|Deutsche Telekom:5,BASF:4,Bayer:4,Lufthansa:3,Porsche:3,Deutsche Post|DHL:3,Commerzbank:2,Infineon:2,Rheinmetall:2,Continental:2,E.ON|Eon:2,RWE:2,Henkel:1.5,Beiersdorf:1.5,Zalando:1.5,Airbus:1.5,Wirecard:1.5,Thyssenkrupp|Thyssen:1,Munich Re|Münchener Rück:1,Deutsche Börse:1,Merck:1,Fresenius:1,Vonovia:1,Siemens Energy:1,Siemens Healthineers:.8,Daimler Truck:.8,Hannover Rück:.5,Heidelberg Materials|HeidelbergCement:.5,Brenntag:.4,Symrise:.4,Sartorius:.4,Qiagen:.3,MTU|MTU Aero Engines:.3,Covestro:.3,Delivery Hero:.4,Puma:.5,HelloFresh:.3,Linde:.5,ProSiebenSat.1|ProSieben:.3,Karstadt:.2,Hoechst:.2,Mannesmann:.3,Degussa:.1,Schering:.1,Metro:.3,TUI:.3,Deutsche Wohnen:.2,Lanxess:.1,Salzgitter:.1,MAN:.2,Dresdner Bank:.1,HypoVereinsbank:.1,Veba:.1,Viag:.05,Scout24:.1,Porsche SE:.2"],
+["bierreim","Nenne ein Wort, das sich auf „Bier“ reimt.","Sprache",
+"hier:15,vier:12,Tier:10,mir:8,dir:8,wir:6,Papier:5,Klavier:4,ihr:3,Revier:2,Pier:2,Turnier:2,Stier:2,Gier:2,Visier:1.5,Offizier:1,Quartier:1,Souvenir:1,Vampir:1,Kurier:1,Elixier:.8,Manier:.8,Zier:.5,Kavalier:.5,Portier:.5,Barbier:.5,Saphir:.5,Juwelier:.5,Scharnier:.5,Pionier:.5,Passagier:.5,Spalier:.3,Grenadier:.3,Tapir:.5,Emir:.3,schier:.3,Fakir:.3,Brevier:.1,Plaisir:.1,Panier:.1,Bankier:.2,Kanonier:.1,Musketier:.3,Hotelier:.2,Atelier:.2,Croupier:.1,Dossier:.2,Premier:.1,Klistier:.05,Pläsier:.05"],
+["schnee","Nenne ein Wort, das mit „Schnee“ anfängt.","Sprache",
+"Schneemann:20,Schneeball:12,Schneeflocke:8,Schneesturm:5,Schneeballschlacht:4,Schneewittchen:4,Schneeketten|Schneekette:3,Schneeschaufel:3,Schneepflug:3,Schneeengel:2,Schneefall:2,Schneeregen:1.5,Schneehase:1,Schneeleopard:1.5,Schneeeule:1,Schneemobil:1,Schneebesen:1.5,Schneeglöckchen:1.5,Schneekanone:1,Schneeschuh|Schneeschuhe:1,Schneeräumer:.5,Schneefräse:.5,Schneebrett:.5,Schneedecke:.8,Schneeweiß:.8,Schneeballsystem:.5,Schneeschmelze:.5,Schneefeld:.3,Schneehöhe:.3,Schneegrenze:.3,Schneeverwehung:.3,Schneehuhn:.3,Schneeziege:.2,Schneekugel:.8,Schneehütte:.3,Schneekönig:.3,Schneetreiben:.3,Schneewehe:.2,Schneelast:.1,Schneeballeffekt:.2,Schneegestöber:.3,Schneematsch:.3,Schneewolke:.2,Schneehaube:.1,Schneegans:.1,Schneekristall:.3,Schneeschieber:.3,Schneewalzer:.05,Schneeweißchen:.2,Schneemänner:.1,Schneewetter:.1,Schneesicherheit:.05"],
+["doener","Nenne etwas, das in oder auf einen Döner kommt.","Essen",
+"Fleisch:12,Salat:10,Zwiebeln|Zwiebel:8,Tomaten|Tomate:8,Rotkohl|Kraut|Weißkohl|Krautsalat:6,Knoblauchsoße|Knoblauch:5,Kräutersoße:4,Scharfe Soße|Scharf|Chili:4,Gurke|Gurken:4,Fladenbrot|Brot:3,Feta|Schafskäse:3,Joghurtsoße|Joghurt:2,Hähnchen:2,Kalbfleisch|Kalb:2,Rindfleisch|Rind:1,Gemüse:1.5,Pommes:1,Mais:.8,Paprika:.8,Peperoni:.8,Petersilie:.5,Sumach:.3,Rucola:.3,Halloumi:.5,Falafel:.5,Oliven:.3,Cocktailsoße:.5,Currysoße:.3,Ketchup:.3,Mayo|Mayonnaise:.3,Käse:.5,Grillgemüse:.5,Aubergine:.3,Zucchini:.2,Eisbergsalat:.3,Minze:.1,Sesam:.1,Granatapfel:.1,Jalapeños:.2"],
+["karneval","Nenne einen Begriff aus dem Karneval.","Feiertage",
+"Alaaf:12,Helau:12,Kamelle:6,Rosenmontag:6,Kostüm|Verkleidung:5,Konfetti:4,Funkenmariechen|Tanzmariechen:3,Prinz|Karnevalsprinz:3,Dreigestirn:3,Umzug|Rosenmontagszug|Zug:3,Weiberfastnacht:3,Büttenrede:2,Elferrat:2,Narr|Narren:2,Jeck|Jecken:2,Pappnase:1.5,Bützchen|Bützje:1.5,Kölsch:1.5,Prunksitzung|Sitzung:1.5,Schunkeln:1.5,Aschermittwoch:1.5,Elfter Elfter|11.11.:1.5,Clown:1,Kappe|Narrenkappe:1,Orden:1,Garde:.8,Jungfrau:.8,Bauer:.5,Strüßjer:.5,Nubbel|Nubbelverbrennung:.5,Rote Funken:.3,Stippeföttche:.2,Fastelovend:.3,Fasching:.5,Fastnacht:.5,Mottowagen|Festwagen:.5,Kamellebeutel:.1,Pirat:.2,Sessionsauftakt:.2,Hoppeditz:.3,Schmotziger Donnerstag:.2,Narrenzunft:.2,Häs:.1,Kehraus:.2"]
+];
+
 const EURAW = [
 ["fr-stadt","Nenne eine Stadt in Frankreich.","Frankreich",
 "Paris:25,Marseille:12,Lyon:10,Nizza|Nice:8,Bordeaux:6,Toulouse:5,Straßburg|Strasbourg:5,Lille:3,Nantes:3,Montpellier:2,Cannes:2,Le Havre:1,Reims:1,Rennes:1,Grenoble:1,Avignon:1,Saint-Tropez:1,Calais:1,Dijon:.8,Brest:.8,Toulon:.8,Metz:.8,Versailles:.8,Nancy:.6,Orléans:.6,Rouen:.6,Chamonix:.5,Biarritz:.5,Annecy:.5,Le Mans:.5,Lourdes:.4,Tours:.4,Carcassonne:.4,Amiens:.3,Limoges:.3,Clermont-Ferrand:.3,Perpignan:.3,Ajaccio:.3,Colmar:.3,Saint-Étienne:.3,La Rochelle:.3,Saint-Malo:.3,Aix-en-Provence:.3,Mulhouse:.2,Besançon:.2,Poitiers:.2,Caen:.2,Nîmes:.2,Arles:.2,Angers:.2,Dünkirchen|Dunkerque:.2,Cherbourg:.1,Pau:.1,Bayonne:.1,Valence:.1,Lens:.1,Auxerre:.1,Vichy:.1,Cognac:.1,Chartres:.1,Sedan:.05"],
@@ -474,18 +554,64 @@ const EURAW = [
 "Legia Warschau|Legia:30,Lech Posen|Lech:15,Wisła Krakau|Wisła:10,Górnik Zabrze|Górnik:5,Śląsk Breslau|Śląsk:3,Lechia Danzig|Lechia:3,Cracovia:2,Pogoń Stettin|Pogoń:2,Jagiellonia Białystok|Jagiellonia:2,Raków Częstochowa|Raków:2,Widzew Łódź|Widzew:1,Zagłębie Lubin|Zagłębie:.5,Ruch Chorzów|Ruch:.5,Korona Kielce:.3,Piast Gliwice:.3,Arka Gdynia:.2,GKS Katowice:.2,Wisła Płock:.1,ŁKS Łódź:.1,Polonia Warschau:.1,Stal Mielec:.05"]
 ];
 
+// Neue Länder für Vollgas Europa (werden an EURAW angehängt)
+const EURAW_NEU = [
+["cz-stadt","","Tschechien",
+"Prag|Praha|Prague:35,Brünn|Brno:10,Pilsen|Plzeň:8,Karlsbad|Karlovy Vary:6,Ostrau|Ostrava:4,Budweis|České Budějovice:4,Krumau|Český Krumlov:3,Olmütz|Olomouc:2,Reichenberg|Liberec:1.5,Marienbad|Mariánské Lázně:1.5,Kuttenberg|Kutná Hora:1,Aussig|Ústí nad Labem:1,Königgrätz|Hradec Králové:.8,Pardubitz|Pardubice:.8,Iglau|Jihlava:.5,Eger|Cheb:.5,Zlín:.5,Teplitz|Teplice:.4,Franzensbad|Františkovy Lázně:.3,Tabor|Tábor:.3,Telč:.2,Brüx|Most:.2,Gablonz|Jablonec:.2,Komotau|Chomutov:.1,Znaim|Znojmo:.2,Leitmeritz|Litoměřice:.1,Trautenau|Trutnov:.1,Kladno:.1,Mladá Boleslav|Jungbunzlau:.3"],
+["cz-essen","","Tschechien",
+"Knödel|Knedlíky:20,Gulasch|Guláš:12,Svíčková:8,Pilsner|Pilsener|Bier:8,Trdelník:6,Schweinebraten|Vepřo knedlo zelo:5,Smažený sýr|Gebackener Käse:4,Palatschinken|Palačinky:2,Kolatschen|Koláče:2,Becherovka:2,Utopenec:1,Bramboráky|Kartoffelpuffer:1,Oblaten|Karlsbader Oblaten:1,Buchteln|Buchty:.8,Kulajda:.5,Tatarák:.5,Obstknödel|Ovocné knedlíky:.5,Kofola:.5,Hermelín:.5,Olmützer Quargel|Olomoucké tvarůžky:.3,Langoš:.3,Sliwowitz|Slivovice:.5,Medovník:.3,Rohlík:.1,Chlebíček:.1"],
+["cz-fussball","","Tschechien",
+"Sparta Prag|Sparta:35,Slavia Prag|Slavia:25,Viktoria Pilsen|Pilsen|Plzeň:15,Baník Ostrava|Baník:4,Slovan Liberec|Liberec:2,Sigma Olmütz|Olomouc:2,Bohemians Prag|Bohemians:1,Dukla Prag|Dukla:1,Mladá Boleslav:.8,Jablonec:.5,Zbrojovka Brünn|Brno:.5,Teplice:.3,Hradec Králové:.3,Slovácko:.3,Dynamo Budweis|Dynamo:.2,Pardubice:.1,Zlín:.1,Karviná:.05"],
+["dk-stadt","","Dänemark",
+"Kopenhagen|København|Copenhagen:35,Aarhus|Århus:12,Odense:8,Aalborg|Ålborg:6,Esbjerg:4,Billund:4,Roskilde:3,Skagen:3,Helsingør|Helsingor:2,Ribe:1.5,Kolding:1,Vejle:1,Sønderborg|Sonderburg:1,Randers:.8,Horsens:.8,Silkeborg:.6,Herning:.6,Fredericia:.5,Viborg:.5,Svendborg:.5,Frederikshavn:.5,Hirtshals:.3,Hvide Sande:.3,Rømø|Römö:.3,Tønder:.2,Hillerød:.2,Næstved:.2,Holbæk:.1,Køge:.2,Nyborg:.1,Rønne:.2,Aabenraa|Apenrade:.2,Haderslev|Hadersleben:.1"],
+["dk-essen","","Dänemark",
+"Smørrebrød|Smorrebrod:20,Hot Dog|Pølse|Rød pølse:12,Plundergebäck|Danish Pastry|Kopenhagener:8,Wienerbrød:4,Frikadeller|Frikadellen:5,Æbleskiver|Ebleskiver:3,Kanelsnegl|Zimtschnecke:4,Rote Grütze|Rødgrød med fløde:3,Hering|Sild:2,Leverpostej|Leberpastete:2,Stegt flæsk:1.5,Flæskesteg|Schweinebraten:1,Lakritz|Lakrids:1.5,Carlsberg:1,Tuborg:1,Remoulade:1,Butterkekse|Kjeldsens:.8,Rugbrød|Roggenbrot:1,Risalamande:.8,Aquavit|Akvavit:.5,Brunsviger:.3,Koldskål:.3,Fiskefrikadeller:.2,Gløgg:.3,Hindbærsnitter:.1"],
+["dk-fussball","","Dänemark",
+"FC Kopenhagen|FCK|Kopenhagen:30,Brøndby IF|Brøndby|Brondby:25,FC Midtjylland|Midtjylland:10,AGF Aarhus|AGF|Aarhus:5,Aalborg BK|AaB:4,Odense BK|OB:3,FC Nordsjælland|Nordsjaelland:3,Randers FC|Randers:1,Silkeborg IF|Silkeborg:1,Viborg FF|Viborg:.8,Esbjerg fB|Esbjerg:.8,Vejle BK|Vejle:.5,Lyngby BK|Lyngby:.5,SønderjyskE:.3,Hobro:.1,Horsens:.2,Vendsyssel:.05"],
+["se-stadt","","Schweden",
+"Stockholm:35,Göteborg|Gothenburg:15,Malmö:12,Uppsala:5,Kiruna:3,Linköping:2,Örebro:2,Västerås:2,Helsingborg:2,Lund:2,Jönköping:1.5,Norrköping:1.5,Umeå:1.5,Visby:1,Gävle:1,Luleå:1,Karlstad:1,Kalmar:1,Östersund:.8,Sundsvall:.8,Växjö:.8,Halmstad:.8,Borås:.5,Eskilstuna:.5,Falun:.5,Trollhättan:.5,Ystad:.5,Kristianstad:.3,Karlskrona:.3,Skövde:.3,Södertälje:.3,Mora:.3,Åre:.3,Jokkmokk:.2,Haparanda:.2,Ängelholm:.1,Varberg:.2,Strömstad:.2"],
+["se-essen","","Schweden",
+"Köttbullar|Fleischbällchen|Hackbällchen:30,Zimtschnecke|Kanelbulle|Zimtschnecken:10,Knäckebrot|Knäckebröd:8,Surströmming:6,Kötbullar mit Preiselbeeren|Preiselbeeren|Lingon:3,Hering|Sill:3,Prinsesstårta|Prinzessinnentorte:2,Gravlax|Graved Lachs:2,Smörgåstårta:1.5,Kardemummabulle|Kardamomschnecke:1,Semla|Semlor:1,Kladdkaka:1,Räksmörgås|Krabbenbrot:.8,Raggmunk:.3,Pyttipanna:.5,Janssons frestelse:.5,Kroppkakor:.3,Västerbottensost:.2,Ärtsoppa|Erbsensuppe:.3,Lussekatter|Safranbrötchen:.5,Daim:.8,Polkagris:.3,Snus:.5,Absolut|Wodka:.5,Fika:1,Glögg:.5,Dammsugare:.2,Plättar:.2"],
+["se-fussball","","Schweden",
+"Malmö FF|Malmö:30,AIK|AIK Stockholm:15,IFK Göteborg|Göteborg:15,Djurgården|Djurgårdens IF:10,Hammarby|Hammarby IF:8,BK Häcken|Häcken:3,IFK Norrköping|Norrköping:3,Helsingborgs IF|Helsingborg:2,IF Elfsborg|Elfsborg:2,Kalmar FF|Kalmar:1,Östersunds FK|Östersund:1,Örebro SK|Örebro:.5,GAIS:.3,Mjällby:.3,Halmstads BK|Halmstad:.3,Sirius:.2,Degerfors:.1,Värnamo:.1"],
+["hu-stadt","","Ungarn",
+"Budapest:40,Debrecen:8,Szeged:6,Pécs|Fünfkirchen:5,Győr|Raab:4,Balaton|Plattensee:3,Eger|Erlau:3,Miskolc:3,Sopron|Ödenburg:3,Siófok:3,Hévíz:2,Kecskemét:2,Székesfehérvár|Stuhlweißenburg:1.5,Esztergom|Gran:1,Szentendre:1,Tokaj:1,Nyíregyháza:.8,Veszprém:.8,Szombathely|Steinamanger:.6,Keszthely:.6,Tihany:.5,Visegrád:.5,Kaposvár:.4,Szolnok:.4,Zalaegerszeg:.3,Békéscsaba:.3,Gödöllő:.3,Mosonmagyaróvár|Wieselburg:.2,Hajdúszoboszló:.3,Kalocsa:.2,Gyula:.2,Mohács:.2,Bük:.2"],
+["hu-essen","","Ungarn",
+"Gulasch|Gulyás|Gulaschsuppe:35,Lángos|Langos:12,Paprika:6,Salami|Pick Salami:5,Kürtőskalács|Baumstriezel:4,Paprikahuhn|Csirkepaprikás|Paprikás:4,Tokajer|Tokaji:2,Dobos-Torte|Dobostorta:2,Pörkölt:2,Palatschinken|Palacsinta:2,Halászlé|Fischsuppe:1.5,Lecsó|Letscho:1.5,Túrós csusza:.5,Somlói galuska:.5,Pálinka:1,Unicum:1,Stierblut|Egri Bikavér:.5,Rétes|Strudel:.5,Töltött káposzta|Krautwickel:.5,Hortobágyi palacsinta:.2,Pogácsa:.5,Túró Rudi:.5,Rakott krumpli:.2,Kolbász:.3,Mangalitza|Mangalica:.3,Esterházy-Torte:.3,Gerbeaud:.1"],
+["hu-fussball","","Ungarn",
+"Ferencváros|Ferencvárosi TC|Fradi:40,Újpest|Újpest FC:10,MTK Budapest|MTK:8,Honvéd|Budapest Honvéd:8,Debreceni VSC|Debrecen:4,Videoton|Fehérvár|MOL Fehérvár:4,Puskás Akadémia:2,Győri ETO|Győr:1,Vasas:1,Paks|Paksi FC:1,Diósgyőr|DVTK:.8,Zalaegerszeg|ZTE:.5,Kecskemét:.3,Kisvárda:.2,Mezőkövesd:.1,Szombathelyi Haladás|Haladás:.2,Vác:.05"],
+["ie-stadt","","Irland",
+"Dublin:40,Cork:12,Galway:10,Limerick:6,Killarney:3,Kilkenny:3,Waterford:3,Belfast:2,Sligo:2,Athlone:1,Dingle:1.5,Drogheda:1,Wexford:1,Kinsale:1,Dundalk:.8,Westport:.8,Ennis:.8,Tralee:.8,Bray:.5,Howth:.5,Doolin:.5,Clifden:.5,Cobh:.5,Carlow:.3,Tullamore:.3,Mullingar:.3,Letterkenny:.3,Navan:.3,Kildare:.3,Naas:.2,Portlaoise:.2,Castlebar:.2,Kenmare:.3,Adare:.2,Cashel:.2,Bantry:.1,Shannon:.3,Donegal:.5"],
+["ie-essen","","Irland",
+"Guinness:25,Irish Stew|Eintopf:15,Irish Coffee:6,Soda Bread|Sodabrot:6,Whiskey|Irish Whiskey|Whisky:5,Full Irish Breakfast|Irish Breakfast:5,Colcannon:3,Boxty:2,Coddle|Dublin Coddle:1.5,Black Pudding:1.5,Baileys:2,Kerrygold|Butter:2,Shepherd's Pie:1,Fish and Chips:2,White Pudding:.8,Barmbrack:.5,Champ:.5,Seafood Chowder|Chowder:.8,Bacon and Cabbage:.8,Jameson:1,Tayto|Chips:.3,Smithwick's:.2,Kilkenny Bier|Kilkenny:.3,Oysters|Austern:.5,Cider|Bulmers:.3,Coleslaw:.05"],
+["ie-fussball","","Irland",
+"Shamrock Rovers:30,Bohemians|Bohemian FC:15,Shelbourne:10,Dundalk FC|Dundalk:10,St Patrick's Athletic|St Pats:8,Cork City:8,Derry City:5,Sligo Rovers:4,Galway United:2,Waterford FC|Waterford:2,Drogheda United|Drogheda:1.5,Finn Harps:1,Bray Wanderers:.5,Longford Town:.3,UCD:.3,Athlone Town:.2,Limerick FC:.2,Treaty United:.1,Wexford FC:.1,Cobh Ramblers:.1,Kerry FC:.1"]
+];
+
+</script>
+<script>
+(function () {
+"use strict";
+const CFG = (typeof window.VOLLGAS_CONFIG === "object" && window.VOLLGAS_CONFIG) || {};
+const ALL_RAW = RAW.concat(typeof RAW_NEU !== "undefined" ? RAW_NEU : []);
+const ALL_EU = EURAW.concat(typeof EURAW_NEU !== "undefined" ? EURAW_NEU : []);
+const RETIRED = ["amt", "wiesn", "jugend", "firmen", "erfind"];
+
 /* ---------- Texte ---------- */
 const I18N = {
 de: {
+  sub_de: "Deutschland", sub_eu: "Europa", sub_none: "Das Quiz für seltene Antworten",
   chooseLabel: "Spielmodus", chooseHead: "Wohin geht die Fahrt?",
-  modeDeTitle: "Deutschland", modeDeSub: "Freie Fahrt über die Autobahn von Hamburg nach München. 36 Kategorien rund um Deutschland.",
-  modeDeLang: "Startet auf Deutsch", modeEuSub: "Roadtrip durch 12 europäische Hauptstädte, von Lissabon bis Warschau. Jede Frage spielt in einem anderen Land.",
+  chooseIntro: "Jeden Tag 7 Fragen. Richtig ist gut, selten ist besser: Je weniger Leute deine Antwort geben würden, desto mehr Gas gibst du.",
+  modeDeTitle: "Deutschland", modeDeSub: "Über die Autobahn von Hamburg nach München. 48 Kategorien rund um Deutschland.",
+  modeDeLang: "Startet auf Deutsch", modeEuTitle: "Europa",
+  modeEuSub: "Roadtrip durch 17 europäische Hauptstädte. Jede Frage spielt in einem anderen Land, und du fährst durch dessen Hauptstadt.",
   modeEuLang: "Startet auf Englisch",
   howLabel: "So geht's",
   deHead: "Seltene Antworten geben Vollgas.",
-  deIntro: "Mit 7 Antworten fährst du jeden Tag von Hamburg Richtung München. Pro Frage hast du eine Antwort und 30 Sekunden. Je seltener deine richtige Antwort, desto höher die Stufe, desto mehr Gas gibst du. Falsche Antwort? Baustelle.",
+  deIntro: "Mit 7 Antworten fährst du von Hamburg Richtung München. Pro Frage hast du eine Antwort und 30 Sekunden. Halb geschrieben reicht oft: Wir erkennen auch Anfänge und kleine Tippfehler. Je seltener deine richtige Antwort, desto höher die Stufe. Falsche Antwort? Baustelle.",
   euHead: "Sieben Länder, sieben Hauptstädte.",
-  euIntro: "Jeden Tag führt dich die Tour durch 7 Länder. Jede Frage spielt in einem anderen Land, und du fährst durch dessen Hauptstadt: Berlin, Paris, Lissabon, London … Je seltener deine richtige Antwort, desto höher die Stufe und desto mehr Gas gibst du.",
+  euIntro: "Jede Frage spielt in einem anderen Land, und du fährst durch dessen Hauptstadt: Berlin, Paris, Lissabon, Prag … Je seltener deine richtige Antwort, desto höher die Stufe und desto mehr Gas gibst du.",
   start: "Losfahren", myRun: "Meine Fahrt", practice: "Probefahrt", switchMode: "Modus wechseln",
   doneDe: "Heute bist du schon gefahren: {km} km, bis {c}. Morgen gibt's neue Fragen.",
   doneEu: "Deine Tour für heute ist gefahren: {km} km. Morgen gibt's eine neue Route.",
@@ -502,32 +628,35 @@ de: {
   euRes: "Du hast in {n} von 7 Ländern gepunktet.",
   thQ: "Frage", thA: "Deine Antwort", thR: "Stufe",
   copy: "Ergebnis kopieren", copied: "Kopiert. Ab damit in den Gruppenchat.", copySel: "Text markiert. Jetzt mit Strg+C oder lange drücken kopieren.",
-  boardLabel: "Aushang", boardHead: "Wer kam am weitesten?", tabDe: "Deutschland", tabAll: "Gesamt",
+  boardBtn: "Rangliste", boardLabel: "Rangliste", boardHead: "Wer kam am weitesten?", close: "Schließen",
+  tabDe: "Deutschland", tabEu: "Europa", tabAll: "Gesamt",
   emptyToday: "Heute ist hier noch niemand losgefahren. Fahr vor!", emptyAll: "Noch keine Fahrten.",
   untilC: " · bis {c}", countries: " · {n}/7 Länder", runs: " · {n} Fahrten", run1: " · 1 Fahrt",
-  nickPh: "Dein Spitzname", save: "Speichern", savedAs: "Gespeichert als „{x}“.",
+  nickPh: "Dein Name", save: "Speichern", savedAs: "Gespeichert als „{x}“.",
   readonly: "Du kannst zuschauen, aber nicht eintragen. Bitte die Person, die dir den Link geschickt hat, um Mitspiel-Rechte.",
-  offline: "Die Rangliste gibt es, wenn du das Spiel über den geteilten Claude-Link öffnest.",
+  local: "Nur auf diesem Gerät: Hier siehst du deine eigenen Fahrten.",
   signin: "Melde dich an, um in der Rangliste mitzufahren. Spielen kannst du trotzdem.",
   loading: "Rangliste wird geladen …", unreach: "Die Rangliste ist gerade nicht erreichbar.",
-  footer: "Die Seltenheitswerte sind geschätzt: Wie viel Prozent der Spieler würden diese Antwort wohl geben? Gezählt werden nur Antworten aus unserer Liste. Bitte nicht im echten Straßenverkehr nachmachen.",
+  footer: "Die Seltenheitswerte sind geschätzt. Gezählt werden nur Antworten aus unserer Liste. Bitte nicht im echten Straßenverkehr nachmachen.",
   toCity: "noch {km} km bis {c}", goal: "Ziel erreicht: München",
-  metaDe: "Tagesfahrt {n} · Hamburg → München", metaEu: "Tagestour {n} · 7 Hauptstädte", metaMode: "Wähle deinen Modus",
   bau: "BAUSTELLE", bauSub: "Antwort ungültig", endHere: "Endstation für heute", goalSign: "Ziel erreicht!",
   pct: "{p} der Spieler", pctMin: "ab {a}", pctRange: "{a} bis {b}", pctMax: "unter {a}",
-  sceneDe: "Autobahn-Animation: dein Auto fährt Richtung München", sceneEu: "Animation: dein Auto fährt durch europäische Hauptstädte",
-  sign1: "A7 · Frage {n}", saveFail: "Speichern ging nicht."
+  sceneDe: "Animation: dein Auto fährt über die Autobahn Richtung München", sceneEu: "Animation: dein Auto fährt durch europäische Hauptstädte",
+  sign1: "A7 · Frage {n}", impressum: "Impressum", privacy: "Datenschutz", guest: "Gast"
 },
 en: {
+  sub_de: "Germany", sub_eu: "Europe", sub_none: "The quiz for rare answers",
   chooseLabel: "Game mode", chooseHead: "Where are you driving today?",
-  modeDeTitle: "Germany", modeDeSub: "A free ride on the Autobahn from Hamburg to Munich. 36 categories all about Germany.",
-  modeDeLang: "Starts in German", modeEuSub: "A road trip through 12 European capitals, from Lisbon to Warsaw. Every question is set in a different country.",
+  chooseIntro: "7 questions a day. Right is good, rare is better: the fewer people would give your answer, the faster you go.",
+  modeDeTitle: "Germany", modeDeSub: "On the Autobahn from Hamburg to Munich. 48 categories all about Germany.",
+  modeDeLang: "Starts in German", modeEuTitle: "Europe",
+  modeEuSub: "A road trip through 17 European capitals. Every question is set in a different country and you drive through its capital.",
   modeEuLang: "Starts in English",
   howLabel: "How it works",
   deHead: "Rare answers mean full throttle.",
-  deIntro: "Every day you drive from Hamburg towards Munich with 7 answers. You get one answer and 30 seconds per question. The rarer your correct answer, the higher its rarity and the faster you go. Wrong answer? Roadworks.",
+  deIntro: "Drive from Hamburg towards Munich with 7 answers. One answer and 30 seconds per question. Half a word is often enough: we recognise beginnings and small typos. The rarer your correct answer, the higher its rarity. Wrong answer? Roadworks.",
   euHead: "Seven countries, seven capitals.",
-  euIntro: "Every day the tour takes you through 7 countries. Each question is set in a different country and you drive through its capital: Berlin, Paris, Lisbon, London … The rarer your correct answer, the higher its rarity and the faster you go.",
+  euIntro: "Each question is set in a different country and you drive through its capital: Berlin, Paris, Lisbon, Prague … The rarer your correct answer, the higher its rarity and the faster you go.",
   start: "Hit the road", myRun: "My run", practice: "Test drive", switchMode: "Switch mode",
   doneDe: "You already drove today: {km} km, as far as {c}. New questions tomorrow.",
   doneEu: "You finished today's tour: {km} km. A new route tomorrow.",
@@ -544,21 +673,21 @@ en: {
   euRes: "You scored in {n} of 7 countries.",
   thQ: "Question", thA: "Your answer", thR: "Rarity",
   copy: "Copy result", copied: "Copied. Drop it in the group chat.", copySel: "Text selected. Copy it with Ctrl+C or a long press.",
-  boardLabel: "Notice board", boardHead: "Who got the furthest?", tabDe: "Germany", tabAll: "All time",
+  boardBtn: "Leaderboard", boardLabel: "Leaderboard", boardHead: "Who got the furthest?", close: "Close",
+  tabDe: "Germany", tabEu: "Europe", tabAll: "All time",
   emptyToday: "Nobody has driven here today. Lead the way!", emptyAll: "No runs yet.",
   untilC: " · to {c}", countries: " · {n}/7 countries", runs: " · {n} runs", run1: " · 1 run",
-  nickPh: "Your nickname", save: "Save", savedAs: "Saved as “{x}”.",
+  nickPh: "Your name", save: "Save", savedAs: "Saved as “{x}”.",
   readonly: "You can watch but not post scores. Ask whoever sent you the link for player access.",
-  offline: "The leaderboard works when you open the game through the shared Claude link.",
+  local: "This device only: you see your own runs here.",
   signin: "Sign in to join the leaderboard. You can still play.",
   loading: "Loading leaderboard …", unreach: "The leaderboard can't be reached right now.",
-  footer: "Rarity values are estimates of how many players would give each answer. Only answers on our list count. Please don't try this on real roads.",
+  footer: "Rarity values are estimates. Only answers on our list count. Please don't try this on real roads.",
   toCity: "{km} km to {c}", goal: "Destination: Munich",
-  metaDe: "Daily run {n} · Hamburg → Munich", metaEu: "Daily tour {n} · 7 capitals", metaMode: "Choose your mode",
   bau: "ROADWORKS", bauSub: "Answer not valid", endHere: "End of the road today", goalSign: "You made it!",
   pct: "{p} of players", pctMin: "{a} or more", pctRange: "{a} to {b}", pctMax: "under {a}",
-  sceneDe: "Autobahn animation: your car drives towards Munich", sceneEu: "Animation: your car drives through European capitals",
-  sign1: "A7 · Question {n}", saveFail: "Couldn't save."
+  sceneDe: "Animation: your car drives along the Autobahn towards Munich", sceneEu: "Animation: your car drives through European capitals",
+  sign1: "A7 · Question {n}", impressum: "Legal notice", privacy: "Privacy", guest: "Guest"
 }};
 const TIER_NAMES = { de: ["Gewöhnlich","Selten","Sehr selten","Episch","Legendär"], en: ["Common","Rare","Very rare","Epic","Legendary"] };
 const CAT_EN = {"Städte":"Cities","Politik & Länder":"Politics & states","Autobahn":"Autobahn","Landschaft":"Landscape","Reisen":"Travel","Essen":"Food","Trinken":"Drinks","Feiertage":"Holidays","Fußball":"Football","Kultur":"Culture","Musik":"Music","Spieleabend":"Game night","Technik":"Technology","Sprache":"Language","Leute":"People","Amtsstube":"Bureaucracy","Fernsehen":"TV","Sport":"Sport","Wirtschaft":"Business","Natur":"Nature"};
@@ -567,14 +696,21 @@ const Q_EN = {
   kanzler:"Name a German chancellor.", autos:"Name a German car brand (past or present).", "flüsse":"Name a river in Germany.",
   inseln:"Name a German island.", berge:"Name a mountain in Germany.", sehens:"Name a sight or landmark in Germany.",
   wurst:"Name a German sausage.", gerichte:"Name a typical German dish.", bier:"Name a German beer brand.",
-  suess:"Name a German sweet or candy brand.", weihn:"Name a German Christmas treat.", wiesn:"Name something you'd find at Oktoberfest.",
+  suess:"Name a German sweet or candy brand.", weihn:"Name a German Christmas treat.",
   vereine:"Name a club that has played in the Bundesliga.", kompon:"Name a German composer.", bands:"Name a German band.",
-  grimm:"Name a character from the Brothers Grimm fairy tales.", spiele:"Name a board or card game from Germany.", erfind:"Name a German invention.",
-  woerter:"Name a German word that is also used in English.", namen:"Name one of the 100 most common German surnames.", amt:"Name something that belongs to German bureaucracy.",
+  grimm:"Name a character from the Brothers Grimm fairy tales.", spiele:"Name a board or card game from Germany.",
+  woerter:"Name a German word that is also used in English.", namen:"Name one of the 100 most common German surnames.",
   kennz:"Name a German licence plate code (e.g. HH).", nachbarn:"Name a country that borders Germany.", parteien:"Name a party that sits or sat in the Bundestag.",
   brot:"Name a German type of bread or bread roll.", kaese:"Name a cheese from Germany.", tv:"Name a German TV show or series.",
-  sport:"Name a German athlete.", brauch:"Name a German holiday or tradition.", firmen:"Name a German company that isn't a car brand.",
-  dichter:"Name a German-language writer.", wald:"Name an animal that lives in German forests.", jugend:"Name a word from German youth slang."
+  sport:"Name a German athlete.", brauch:"Name a German holiday or tradition.",
+  dichter:"Name a German-language writer.", wald:"Name an animal that lives in German forests.",
+  wm2014:"Name a player from Germany's 2014 World Cup winning squad.", praes:"Name a German Federal President.",
+  hamburg:"Name a district of Hamburg.", berlin:"Name a Berlin borough or neighbourhood.", ringbahn:"Name a station on Berlin's Ringbahn.",
+  bayern:"Name a town or city in Bavaria.", nrw:"Name a town or city in North Rhine-Westphalia.", ostsee:"Name a place on Germany's Baltic coast.",
+  rammstein:"Name a Rammstein song.", ritter:"Name a Ritter Sport flavour.", haribo:"Name a Haribo product.",
+  tatort:"Name a city or region where a 'Tatort' episode is set.", dax:"Name a company that is or was in the DAX.",
+  bierreim:"Name a German word that rhymes with „Bier“.", schnee:"Name a German word that starts with „Schnee“.",
+  doener:"Name something that goes in or on a döner kebab.", karneval:"Name a word from German carnival."
 };
 const EXTRA_ALIASES = {
   staedte: {"München":"Munich","Köln":"Cologne","Nürnberg":"Nuremberg","Hannover":"Hanover","Braunschweig":"Brunswick"},
@@ -585,33 +721,32 @@ const EXTRA_ALIASES = {
   sehens: {"Kölner Dom":"Cologne Cathedral","Brandenburger Tor":"Brandenburg Gate","Berliner Mauer":"Berlin Wall"},
   gerichte: {"Brezel":"Pretzel","Knödel":"Dumplings","Kartoffelsalat":"Potato salad","Schweinshaxe":"Pork knuckle","Kartoffelpuffer":"Potato pancakes"},
   vereine: {"Bayern München":"Bayern Munich"},
+  bayern: {"München":"Munich","Nürnberg":"Nuremberg"}, nrw: {"Köln":"Cologne"},
   "fr-stadt": {"Straßburg":"Strasbourg","Dünkirchen":"Dunkirk"},
   "fr-essen": {"Escargots":"Snails","Froschschenkel":"Frog legs|Frogs legs","Zwiebelsuppe":"Onion soup|French onion soup"},
   "it-stadt": {"Rom":"Rome","Mailand":"Milan","Venedig":"Venice","Neapel":"Naples","Florenz":"Florence","Genua":"Genoa","Syrakus":"Syracuse"},
-  "it-essen": {"Gelato":"Ice cream"},
-  "it-fussball": {"Inter Mailand":"Inter Milan","AS Rom":"AS Roma"},
+  "it-essen": {"Gelato":"Ice cream"}, "it-fussball": {"Inter Mailand":"Inter Milan","AS Rom":"AS Roma"},
   "es-essen": {"Serranoschinken":"Ham|Serrano ham"},
-  "pt-stadt": {"Lissabon":"Lisbon"},
-  "pt-essen": {"Sardinen":"Sardines","Bacalhau":"Cod|Salt cod","Portwein":"Port wine"},
+  "pt-stadt": {"Lissabon":"Lisbon"}, "pt-essen": {"Sardinen":"Sardines","Bacalhau":"Cod|Salt cod","Portwein":"Port wine"},
   "pt-fussball": {"Sporting Lissabon":"Sporting Lisbon|Sporting CP"},
-  "nl-stadt": {"Den Haag":"The Hague|Hague"},
-  "nl-essen": {"Pommes":"Fries|French fries","Hering":"Herring","Pannenkoeken":"Pancakes","Drop":"Liquorice|Licorice"},
-  "at-stadt": {"Wien":"Vienna"},
-  "at-essen": {"Apfelstrudel":"Apple strudel","Gulasch":"Goulash","Knödel":"Dumplings"},
-  "ch-stadt": {"Genf":"Geneva","Luzern":"Lucerne"},
-  "ch-essen": {"Käsefondue":"Cheese fondue","Schweizer Schokolade":"Swiss chocolate"},
+  "nl-stadt": {"Den Haag":"The Hague|Hague"}, "nl-essen": {"Pommes":"Fries|French fries","Hering":"Herring","Pannenkoeken":"Pancakes","Drop":"Liquorice|Licorice"},
+  "at-stadt": {"Wien":"Vienna"}, "at-essen": {"Apfelstrudel":"Apple strudel","Gulasch":"Goulash","Knödel":"Dumplings"},
+  "ch-stadt": {"Genf":"Geneva","Luzern":"Lucerne"}, "ch-essen": {"Käsefondue":"Cheese fondue","Schweizer Schokolade":"Swiss chocolate"},
   "be-stadt": {"Brüssel":"Brussels","Brügge":"Bruges","Antwerpen":"Antwerp","Gent":"Ghent","Ostende":"Ostend"},
   "be-essen": {"Pommes":"Fries|French fries|Chips","Waffeln":"Waffles","Pralinen":"Chocolate|Pralines","Muscheln":"Mussels"},
   "be-fussball": {"FC Brügge":"Club Brugge|Bruges","Standard Lüttich":"Standard Liege"},
   "gr-stadt": {"Athen":"Athens","Korfu":"Corfu","Rhodos":"Rhodes","Korinth":"Corinth","Piräus":"Piraeus"},
-  "gr-essen": {"Bauernsalat":"Greek salad","Oliven":"Olives"},
-  "gr-fussball": {"Olympiakos Piräus":"Olympiacos","AEK Athen":"AEK Athens"},
-  "pl-stadt": {"Warschau":"Warsaw","Krakau":"Krakow|Cracow"},
-  "pl-essen": {"Pierogi":"Dumplings","Wodka":"Vodka"},
-  "pl-fussball": {"Legia Warschau":"Legia Warsaw","Lech Posen":"Lech Poznan","Wisła Krakau":"Wisla Krakow"}
+  "gr-essen": {"Bauernsalat":"Greek salad","Oliven":"Olives"}, "gr-fussball": {"Olympiakos Piräus":"Olympiacos","AEK Athen":"AEK Athens"},
+  "pl-stadt": {"Warschau":"Warsaw","Krakau":"Krakow|Cracow"}, "pl-essen": {"Pierogi":"Dumplings","Wodka":"Vodka"},
+  "pl-fussball": {"Legia Warschau":"Legia Warsaw","Lech Posen":"Lech Poznan","Wisła Krakau":"Wisla Krakow"},
+  "cz-essen": {"Knödel":"Dumplings","Gulasch":"Goulash","Pilsner":"Beer|Pilsner Urquell"},
+  "dk-essen": {"Plundergebäck":"Danish|Pastry","Frikadeller":"Meatballs","Kanelsnegl":"Cinnamon roll|Cinnamon bun"},
+  "se-essen": {"Köttbullar":"Meatballs|Swedish meatballs","Zimtschnecke":"Cinnamon bun|Cinnamon roll","Knäckebrot":"Crispbread"},
+  "hu-essen": {"Gulasch":"Goulash","Paprikahuhn":"Chicken paprikash"},
+  "ie-essen": {"Irish Stew":"Stew","Whiskey":"Whisky"}
 };
 const COUNTRIES = [
-  {code:"de", de:"Deutschland", en:"Germany", cityDe:"Berlin", cityEn:"Berlin", flag:"🇩🇪", qs:["staedte","gerichte","vereine"]},
+  {code:"de", de:"Deutschland", en:"Germany", cityDe:"Berlin", cityEn:"Berlin", flag:"🇩🇪", qs:["staedte","gerichte","vereine","berlin","sehens"]},
   {code:"fr", de:"Frankreich", en:"France", inDe:"in Frankreich", ausDe:"aus Frankreich", cityDe:"Paris", cityEn:"Paris", flag:"🇫🇷"},
   {code:"gb", de:"Großbritannien", en:"the United Kingdom", short:"UK", inDe:"in Großbritannien", ausDe:"aus Großbritannien", cityDe:"London", cityEn:"London", flag:"🇬🇧"},
   {code:"it", de:"Italien", en:"Italy", inDe:"in Italien", ausDe:"aus Italien", cityDe:"Rom", cityEn:"Rome", flag:"🇮🇹"},
@@ -622,7 +757,12 @@ const COUNTRIES = [
   {code:"ch", de:"Schweiz", en:"Switzerland", inDe:"in der Schweiz", ausDe:"aus der Schweiz", cityDe:"Bern", cityEn:"Bern", flag:"🇨🇭"},
   {code:"be", de:"Belgien", en:"Belgium", inDe:"in Belgien", ausDe:"aus Belgien", cityDe:"Brüssel", cityEn:"Brussels", flag:"🇧🇪"},
   {code:"gr", de:"Griechenland", en:"Greece", inDe:"in Griechenland", ausDe:"aus Griechenland", cityDe:"Athen", cityEn:"Athens", flag:"🇬🇷"},
-  {code:"pl", de:"Polen", en:"Poland", inDe:"in Polen", ausDe:"aus Polen", cityDe:"Warschau", cityEn:"Warsaw", flag:"🇵🇱"}
+  {code:"pl", de:"Polen", en:"Poland", inDe:"in Polen", ausDe:"aus Polen", cityDe:"Warschau", cityEn:"Warsaw", flag:"🇵🇱"},
+  {code:"cz", de:"Tschechien", en:"Czechia", inDe:"in Tschechien", ausDe:"aus Tschechien", cityDe:"Prag", cityEn:"Prague", flag:"🇨🇿"},
+  {code:"dk", de:"Dänemark", en:"Denmark", inDe:"in Dänemark", ausDe:"aus Dänemark", cityDe:"Kopenhagen", cityEn:"Copenhagen", flag:"🇩🇰"},
+  {code:"se", de:"Schweden", en:"Sweden", inDe:"in Schweden", ausDe:"aus Schweden", cityDe:"Stockholm", cityEn:"Stockholm", flag:"🇸🇪"},
+  {code:"hu", de:"Ungarn", en:"Hungary", inDe:"in Ungarn", ausDe:"aus Ungarn", cityDe:"Budapest", cityEn:"Budapest", flag:"🇭🇺"},
+  {code:"ie", de:"Irland", en:"Ireland", inDe:"in Irland", ausDe:"aus Irland", cityDe:"Dublin", cityEn:"Dublin", flag:"🇮🇪"}
 ];
 COUNTRIES.forEach(c => { if (!c.qs) c.qs = [c.code + "-stadt", c.code + "-essen", c.code + "-fussball"]; });
 const CBY = Object.fromEntries(COUNTRIES.map(c => [c.code, c]));
@@ -648,6 +788,7 @@ const TIERS = [
   {key:"legend", min:0,   pts:100, kmh:300, emoji:"🟨"}
 ];
 TIERS.forEach((x, i) => { x.i = i; x.css = "var(--t-" + x.key + ")"; });
+const TIER_RGB = {common: "#9aa3ab", rare: "#2fb35c", vrare: "#3d7ef0", epic: "#a35ce8", legend: "#ffb21f"};
 const tierOf = p => TIERS.find(x => p >= x.min);
 const tierByPts = pts => { let r = null; TIERS.forEach(x => { if (pts >= x.pts) r = x; }); return r; };
 const tName = x => TIER_NAMES[lang][x.i];
@@ -663,27 +804,43 @@ const nextCity = km => CITIES.find(c => c[1] > km);
 function norm(s) {
   return String(s).toLowerCase()
     .replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss")
-    .replace(/ł/g,"l").replace(/ø/g,"o").replace(/æ/g,"ae").replace(/œ/g,"oe")
+    .replace(/ł/g,"l").replace(/ø/g,"o").replace(/æ/g,"ae").replace(/œ/g,"oe").replace(/å/g,"a")
     .normalize("NFD").replace(/[̀-ͯ]/g,"")
     .replace(/^(der|die|das|den|dem|ein|eine|the|a|an)\s+/,"")
     .replace(/[^a-z0-9]/g,"");
 }
-function lev(a, b) {
-  if (Math.abs(a.length - b.length) > 2) return 9;
-  const d = Array.from({length: a.length + 1}, (_, i) => [i]);
-  for (let j = 1; j <= b.length; j++) d[0][j] = j;
-  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
-    d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
-  return d[a.length][b.length];
+// Variante ohne Umlaut-Auflösung, damit "Munchen" auch "München" trifft
+function norm2(s) { return norm(String(s).replace(/ä/g,"a").replace(/ö/g,"o").replace(/ü/g,"u").replace(/Ä/g,"A").replace(/Ö/g,"O").replace(/Ü/g,"U")); }
+function lev(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return 99;
+  let prev = Array.from({length: b.length + 1}, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i]; let best = i;
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (cur[j] < best) best = cur[j];
+    }
+    if (best > max) return 99;
+    prev = cur;
+  }
+  return prev[b.length];
 }
-const QUESTIONS = RAW.concat(EURAW).map(([id, text, cat, list]) => ({
-  id, text, cat,
-  answers: list.split(",").map(entry => {
+const QUESTIONS = ALL_RAW.concat(ALL_EU).map(([id, text, cat, list]) => {
+  const seen = new Set();
+  const answers = [];
+  list.split(",").forEach(entry => {
     const i = entry.lastIndexOf(":");
-    const names = entry.slice(0, i).split("|");
-    return { name: names[0], keys: names.map(norm), p: parseFloat(entry.slice(i + 1)) };
-  })
-}));
+    const names = entry.slice(0, i).split("|").map(s => s.trim()).filter(Boolean);
+    if (!names.length || seen.has(names[0])) return;
+    seen.add(names[0]);
+    const keys = new Set();
+    names.forEach(n => { keys.add(norm(n)); keys.add(norm2(n)); });
+    const words = new Set();
+    names.forEach(n => n.split(/[\s\-/]+/).forEach(w => { const k = norm(w); if (k.length >= 5) words.add(k); }));
+    answers.push({ name: names[0], keys: Array.from(keys).filter(Boolean), words: Array.from(words), p: parseFloat(entry.slice(i + 1)) });
+  });
+  return { id, text, cat, answers };
+});
 const QBYID = Object.fromEntries(QUESTIONS.map(q => [q.id, q]));
 Object.keys(EXTRA_ALIASES).forEach(id => {
   const q = QBYID[id]; if (!q) return;
@@ -692,13 +849,13 @@ Object.keys(EXTRA_ALIASES).forEach(id => {
     if (a) EXTRA_ALIASES[id][name].split("|").forEach(al => a.keys.push(norm(al)));
   });
 });
-const DE_IDS = RAW.map(r => r[0]);
+const DE_IDS = ALL_RAW.map(r => r[0]).filter(id => !RETIRED.includes(id));
 function qText(q) {
   const cc = countryOfQ[q.id];
   if (cc) {
     const c = CBY[cc], type = q.id.split("-")[1];
-    if (lang === "en") return {stadt: "Name a city in " + c.en + ".", essen: "Name a dish or food from " + c.en + ".", fussball: "Name a football club from " + c.en + "."}[type];
-    return {stadt: "Nenne eine Stadt " + c.inDe + ".", essen: "Nenne ein Essen " + c.ausDe + ".", fussball: "Nenne einen Fußballverein " + c.ausDe + "."}[type];
+    if (lang === "en") return {stadt: "Name a city or town in " + c.en + ".", essen: "Name a dish, food or drink from " + c.en + ".", fussball: "Name a football club from " + c.en + "."}[type];
+    return {stadt: "Nenne eine Stadt " + c.inDe + ".", essen: "Nenne ein Essen oder Getränk " + c.ausDe + ".", fussball: "Nenne einen Fußballverein " + c.ausDe + "."}[type];
   }
   return lang === "en" ? (Q_EN[q.id] || q.text) : q.text;
 }
@@ -707,26 +864,37 @@ function qCat(q) {
   if (cc) return capFirst(cName(CBY[cc]));
   return lang === "en" ? (CAT_EN[q.cat] || q.cat) : q.cat;
 }
+/* Erkennung: exakt → ganzes Wort → Anfang (halb geschrieben) → Tippfehler. Bei Mehrdeutigkeit gewinnt die häufigere Antwort. */
 function match(q, input) {
-  const n = norm(input);
+  const n = norm(input), n2 = norm2(input);
   if (!n) return null;
-  for (const a of q.answers) if (a.keys.includes(n)) return a;
-  if (n.length < 5) return null;
-  let best = null, bestD = 9, tie = false;
-  for (const a of q.answers) for (const k of a.keys) {
-    if (k.length < 5) continue;
-    const d = lev(n, k), allowed = k.length >= 9 ? 2 : 1;
-    if (d <= allowed && d < bestD) { best = a; bestD = d; tie = false; }
-    else if (d === bestD && best && best !== a) tie = true;
+  const best = list => list.length ? list.sort((a, b) => b.p - a.p)[0] : null;
+  let hit = q.answers.filter(a => a.keys.includes(n) || a.keys.includes(n2));
+  if (hit.length) return best(hit);
+  if (n.length >= 4) {
+    hit = q.answers.filter(a => a.words.includes(n));
+    if (hit.length) return best(hit);
+    hit = q.answers.filter(a => a.keys.some(k => k.length > n.length && k.startsWith(n) && n.length >= Math.max(4, Math.ceil(k.length * .45))));
+    if (hit.length) return best(hit);
   }
-  return tie ? null : best;
+  if (n.length < 4) return null;
+  const allowed = k => k.length >= 13 ? 3 : k.length >= 8 ? 2 : 1;
+  let found = [], bestD = 99;
+  for (const a of q.answers) for (const k of a.keys.concat(a.words)) {
+    if (k.length < 4) continue;
+    const d = Math.min(lev(n, k, allowed(k)), lev(n2, k, allowed(k)));
+    if (d <= allowed(k)) { if (d < bestD) { bestD = d; found = [a]; } else if (d === bestD && !found.includes(a)) found.push(a); }
+  }
+  return best(found);
 }
 
 /* ---------- Datum & Tagesauswahl ---------- */
-function berlinDate(d = new Date()) {
-  return new Intl.DateTimeFormat("en-CA", {timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit"}).format(d);
+function berlinParts(d = new Date()) {
+  const f = new Intl.DateTimeFormat("en-CA", {timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false}).formatToParts(d);
+  const g = k => (f.find(x => x.type === k) || {}).value;
+  return { date: g("year") + "-" + g("month") + "-" + g("day"), hour: (+g("hour") % 24) + (+g("minute")) / 60 };
 }
-const TODAY = berlinDate();
+const TODAY = berlinParts().date;
 const EU_KEY = "eu-" + TODAY;
 const EPOCH = Date.UTC(2026, 10, 23);
 const roundNo = Math.floor((Date.parse(TODAY + "T00:00:00Z") - EPOCH) / 864e5) + 1;
@@ -741,64 +909,95 @@ function pickEu(rand) {
   const cs = shuffle(COUNTRIES, rand).slice(0, 7);
   return { qids: cs.map(c => c.qs[Math.floor(rand() * c.qs.length)]), places: cs.map(c => c.code) };
 }
-const DAILY = { de: pickDe(seeded("echt-selten-" + TODAY)), eu: pickEu(seeded("eurillion-" + TODAY)) };
+const DAILY = { de: pickDe(seeded("vollgas-de-" + TODAY)), eu: pickEu(seeded("vollgas-eu-" + TODAY)) };
 
-const LS_KEY = "echt-selten-v1";
+const LS_KEY = "vollgas-v2";
 function lsGet() { try { return JSON.parse(localStorage.getItem(LS_KEY)) || {}; } catch (e) { return {}; } }
 function lsPatch(v) { try { localStorage.setItem(LS_KEY, JSON.stringify(Object.assign(lsGet(), v))); } catch (e) {} }
+function playerId() {
+  let id = lsGet().pid;
+  if (!id) { id = (crypto && crypto.randomUUID) ? crypto.randomUUID() : "p" + Math.random().toString(36).slice(2) + Date.now().toString(36); lsPatch({pid: id}); }
+  return id;
+}
 
 const $ = id => document.getElementById(id);
+const reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* ---------- Szene ---------- */
+/* ---------- Szene (ganzer Bildschirm) ---------- */
 const Scene = (function () {
   const cv = $("scene"), ctx = cv.getContext("2d");
-  const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let W = 300, H = 200, speed = 0, target = 60, scroll = 0, last = 0, blade = 0, frameNo = 0;
-  let signs = [], cones = [], C = {};
+  let W = 800, H = 600, speed = 0, target = 60, scroll = 0, last = 0, blade = 0, frameNo = 0, shakeT = 0;
+  let signs = [], cones = [], confetti = [], clouds = [], stars = [], birds = [];
   let cur = {code: null, x: 0}, prev = null;
-  const speedEl = $("speedNum"), tachoEl = $("tacho");
-  function readColors() {
-    const cs = getComputedStyle(document.documentElement);
-    ["--sky1","--sky2","--sun","--hill","--hill2","--grass","--pave","--road","--lane","--rail","--sign","--ink","--city","--city2","--win"].forEach(k => C[k] = cs.getPropertyValue(k).trim());
+  let P = {}, L = 1, D = 0;
+  const speedEl = $("speedNum"), speedBox = $("speedBox"), needle = $("needle"), arc = $("gaugeArc");
+  const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  const mix = (a, b, f) => { const x = hex(a), y = hex(b); return "rgb(" + x.map((v, i) => Math.round(v + (y[i] - v) * f)).join(",") + ")"; };
+  const mixHex = (a, b, f) => { const x = hex(a), y = hex(b); return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * f).toString(16).padStart(2, "0")).join(""); };
+  function daylight() {
+    const h = berlinParts().hour;
+    L = h < 5.5 ? 0 : h < 8 ? (h - 5.5) / 2.5 : h < 18 ? 1 : h < 20.5 ? 1 - (h - 18) / 2.5 : 0;
+    D = Math.max(0, 1 - Math.abs(h - 19.2) / 1.5) + Math.max(0, 1 - Math.abs(h - 7) / 1.3);
+    const top = mixHex("#0a1330", "#4f9fe0", L), bot0 = mixHex("#25325a", "#cfe7f6", L);
+    P = {
+      top: mixHex(top, "#3a3f86", Math.min(1, D) * .5), bottom: mixHex(bot0, "#f6a466", Math.min(1, D) * .75),
+      hill2: mixHex("#1c2e27", "#a9c79a", L), hill: mixHex("#172a1f", "#7fae6a", L), grass: mixHex("#142619", "#6c9c58", L),
+      city2: mixHex("#1a2340", "#a9b7c5", L), city: mixHex("#33415f", "#4c5c70", L), road: mixHex("#1f2327", "#4a4f55", L),
+      rail: mixHex("#555c63", "#b8bec4", L), pave: mixHex("#2a2f34", "#b9bdb8", L), lane: "#ecebe2",
+      win: L < .5 ? "#f6d77e" : "rgba(255,255,255,.4)", sign: "#1d4f9c", night: 1 - L
+    };
   }
   function resize() {
-    const r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
-    W = Math.max(200, r.width); H = Math.max(120, r.height);
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = Math.max(320, window.innerWidth); H = Math.max(400, window.innerHeight);
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (!stars.length) for (let i = 0; i < 90; i++) stars.push({x: Math.random(), y: Math.random() * .55, r: Math.random() * 1.3 + .3, tw: Math.random() * 6});
+    if (!clouds.length) for (let i = 0; i < 6; i++) clouds.push({x: Math.random() * W, y: 40 + Math.random() * H * .3, s: .6 + Math.random() * .9, v: 4 + Math.random() * 8});
   }
   const mod = (a, n) => ((a % n) + n) % n;
   const hash = n => { n = Math.imul(n ^ 0x9e3779b9, 0x85ebca6b); n ^= n >>> 13; n = Math.imul(n, 0xc2b2ae35); return ((n ^ (n >>> 16)) >>> 0); };
+  const geo = () => { const roadH = Math.max(90, Math.min(H * .18, 190)), roadTop = H - roadH, s = Math.max(.7, Math.min(1.5, H / 650, W / 430)); return { roadTop, roadH, laneY: roadTop + roadH * .5, horizon: roadTop - Math.min(H * .2, 160), s }; };
 
   function drawCar(x, y, s, wheelA) {
     ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+    const bob = speed > 0 && !reduceMotion ? Math.sin(scroll / 9) * .8 : 0;
+    ctx.translate(0, bob);
+    if (P.night > .4) { // Scheinwerferkegel
+      const g = ctx.createLinearGradient(118, -24, 330, -10); g.addColorStop(0, "rgba(255,240,180," + (.45 * P.night) + ")"); g.addColorStop(1, "rgba(255,240,180,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(116, -26); ctx.lineTo(330, -48); ctx.lineTo(330, 14); ctx.lineTo(116, -20); ctx.closePath(); ctx.fill();
+    }
+    ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.beginPath(); ctx.ellipse(60, 1 - bob, 62, 5, 0, 0, 7); ctx.fill();
     ctx.lineJoin = "round"; ctx.lineWidth = 2.5; ctx.strokeStyle = "#16181a";
     ctx.beginPath();
     ctx.moveTo(0,-12); ctx.lineTo(0,-26); ctx.quadraticCurveTo(2,-30,10,-31); ctx.lineTo(30,-32); ctx.lineTo(44,-46);
     ctx.quadraticCurveTo(48,-49,56,-49); ctx.lineTo(80,-49); ctx.quadraticCurveTo(86,-49,90,-44); ctx.lineTo(100,-32);
     ctx.lineTo(112,-30); ctx.quadraticCurveTo(118,-29,118,-22); ctx.lineTo(118,-12); ctx.closePath();
     ctx.fillStyle = "#f6f6f2"; ctx.fill(); ctx.stroke();
-    ctx.fillStyle = "#16181a"; ctx.fillRect(0, -21, 118, 4);
-    ctx.fillStyle = "#d0251c"; ctx.fillRect(0, -17, 118, 3);
-    ctx.fillStyle = "#f2b705"; ctx.fillRect(0, -14, 118, 2);
+    const eu = S && S.mode === "eu";
+    ctx.fillStyle = eu ? "#1f3f99" : "#16181a"; ctx.fillRect(0, -21, 118, 4);
+    ctx.fillStyle = eu ? "#f2c200" : "#d0251c"; ctx.fillRect(0, -17, 118, 3);
+    ctx.fillStyle = eu ? "#1f3f99" : "#f2b705"; ctx.fillRect(0, -14, 118, 2);
     ctx.beginPath(); ctx.moveTo(47,-44); ctx.lineTo(56,-46); ctx.lineTo(79,-46); ctx.lineTo(88,-33); ctx.lineTo(37,-33); ctx.closePath();
     ctx.fillStyle = "#1d2a36"; ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,.25)"; ctx.beginPath(); ctx.moveTo(66,-45); ctx.lineTo(72,-45); ctx.lineTo(64,-34); ctx.lineTo(58,-34); ctx.closePath(); ctx.fill();
     ctx.fillStyle = "#f6f6f2"; ctx.fillRect(62, -47, 3, 14);
-    ctx.fillStyle = "#ffe79a"; ctx.fillRect(113, -27, 5, 4);
+    ctx.fillStyle = P.night > .4 ? "#fff6c8" : "#ffe79a"; ctx.fillRect(113, -27, 5, 4);
     ctx.fillStyle = "#d0251c"; ctx.fillRect(0, -27, 3, 4);
     [24, 94].forEach(cx => {
-      ctx.beginPath(); ctx.arc(cx, -10, 11, 0, 7); ctx.fillStyle = "#16181a"; ctx.fill();
-      ctx.beginPath(); ctx.arc(cx, -10, 6, 0, 7); ctx.fillStyle = "#c9ced3"; ctx.fill();
+      ctx.beginPath(); ctx.arc(cx, -10 - bob, 11, 0, 7); ctx.fillStyle = "#16181a"; ctx.fill();
+      ctx.beginPath(); ctx.arc(cx, -10 - bob, 6, 0, 7); ctx.fillStyle = "#c9ced3"; ctx.fill();
       ctx.strokeStyle = "#6d747b"; ctx.lineWidth = 1.6;
-      for (let k = 0; k < 3; k++) { const a = wheelA + k * 2.094; ctx.beginPath(); ctx.moveTo(cx, -10); ctx.lineTo(cx + Math.cos(a) * 6, -10 + Math.sin(a) * 6); ctx.stroke(); }
+      for (let k = 0; k < 3; k++) { const a = wheelA + k * 2.094; ctx.beginPath(); ctx.moveTo(cx, -10 - bob); ctx.lineTo(cx + Math.cos(a) * 6, -10 - bob + Math.sin(a) * 6); ctx.stroke(); }
     });
     ctx.restore();
   }
   function drawTurbine(x, base, h, a) {
-    ctx.strokeStyle = "rgba(240,242,244,.9)"; ctx.lineWidth = 2;
+    ctx.strokeStyle = P.night > .5 ? "rgba(190,200,215,.6)" : "rgba(240,242,244,.9)"; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(x, base); ctx.lineTo(x, base - h); ctx.stroke();
     ctx.lineWidth = 1.6;
     for (let k = 0; k < 3; k++) { const b = a + k * 2.094; ctx.beginPath(); ctx.moveTo(x, base - h); ctx.lineTo(x + Math.cos(b) * h * .55, base - h + Math.sin(b) * h * .55); ctx.stroke(); }
+    if (P.night > .5 && Math.floor(blade * 2) % 2) { ctx.fillStyle = "#ff4a3a"; ctx.beginPath(); ctx.arc(x, base - h, 2, 0, 7); ctx.fill(); }
   }
 
   /* Wahrzeichen: lokale Einheiten, Ursprung = Mitte unten, y nach oben negativ */
@@ -807,205 +1006,284 @@ const Scene = (function () {
   function circ(x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
   function line(pts, w) { ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]); ctx.stroke(); }
   function arch(x, w, h, sky) { const f = ctx.fillStyle; ctx.fillStyle = sky; ctx.fillRect(x - w / 2, -h + w / 2, w, h - w / 2); ctx.beginPath(); ctx.arc(x, -h + w / 2, w / 2, Math.PI, 0); ctx.fill(); ctx.fillStyle = f; }
+  function windows(x0, x1, y0, y1, stepX, stepY) { const f = ctx.fillStyle; ctx.fillStyle = P.win; for (let y = y0; y < y1; y += stepY) for (let x = x0; x < x1; x += stepX) if (P.night < .5 || hash(x * 13 + y * 7) % 3 !== 0) R(x, y, 3, 5); ctx.fillStyle = f; }
   const LM = {
-    de(c, sky) { // Brandenburger Tor + Fernsehturm
+    de(c, sky) {
       ctx.save(); ctx.scale(1.4, 1.4);
       R(-64, -6, 128, 6); for (let i = 0; i < 6; i++) R(-58 + i * 22, -48, 8, 42);
       R(-62, -58, 124, 10); R(-42, -66, 84, 8);
       R(-14, -72, 28, 6); tri(-14, -72, -8, -84, -2, -72); tri(2, -72, 8, -84, 14, -72); R(-2, -90, 4, 18);
       ctx.restore();
       R(125, -150, 7, 150); circ(128.5, -116, 13); R(127.5, -196, 2, 46); R(123, -134, 11, 4);
+      if (P.night > .4) { ctx.fillStyle = "#ff4a3a"; circ(128.5, -196, 2); }
     },
-    fr(c, sky) { // Eiffelturm
+    fr(c, sky) {
       ctx.beginPath(); ctx.moveTo(-44, 0); ctx.quadraticCurveTo(-16, -58, -7, -150); ctx.lineTo(-3, -192); ctx.lineTo(3, -192); ctx.lineTo(7, -150);
       ctx.quadraticCurveTo(16, -58, 44, 0); ctx.lineTo(29, 0); ctx.quadraticCurveTo(0, -42, -29, 0); ctx.closePath(); ctx.fill();
       R(-27, -64, 54, 5); R(-14, -118, 28, 4); R(-1, -205, 2, 14);
+      if (P.night > .4) { ctx.fillStyle = "rgba(255,215,120,.85)"; for (let i = 0; i < 26; i++) { const y = -10 - i * 7.2; const w = 40 * Math.pow(1 - i / 28, 1.6); if (hash(i + frameNo / 8 | 0) % 4 === 0) { circ(-w, y, 1.4); circ(w, y, 1.4); } } }
     },
-    gb(c, sky) { // Big Ben, Parlament, London Eye
+    gb(c, sky) {
       R(-130, -42, 72, 42); for (let i = 0; i < 4; i++) R(-128 + i * 20, -56, 7, 14);
       R(-56, -128, 26, 128); tri(-58, -128, -43, -166, -28, -128); R(-44.5, -178, 3, 12);
-      const f = ctx.fillStyle; ctx.fillStyle = sky; circ(-43, -110, 8); ctx.fillStyle = f;
+      const f = ctx.fillStyle; ctx.fillStyle = P.night > .4 ? "#fff1b8" : sky; circ(-43, -110, 8); ctx.fillStyle = f;
       ctx.strokeStyle = c; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(55, -66, 54, 0, 7); ctx.stroke();
-      ctx.lineWidth = 1; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6 + blade * .05; line([55, -66, 55 + Math.cos(a) * 54, -66 + Math.sin(a) * 54], 1); }
+      for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6 + blade * .05; line([55, -66, 55 + Math.cos(a) * 54, -66 + Math.sin(a) * 54], 1); }
       for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8 + blade * .05; circ(55 + Math.cos(a) * 54, -66 + Math.sin(a) * 54, 3); }
       line([55, -66, 33, 0], 4); line([55, -66, 77, 0], 4);
     },
-    it(c, sky) { // Kolosseum
+    it(c, sky) {
       ctx.beginPath(); ctx.moveTo(-100, 0); ctx.lineTo(-100, -64); ctx.quadraticCurveTo(-10, -76, 52, -68); ctx.lineTo(66, -54); ctx.lineTo(80, -46); ctx.lineTo(100, -30); ctx.lineTo(100, 0); ctx.closePath(); ctx.fill();
+      const archCol = P.night > .4 ? "#f2c879" : sky;
       for (let r = 0; r < 3; r++) for (let x = -92; x <= 92; x += 15) {
         const top = -14 - r * 19;
         if ((r === 2 && x > 44) || (r === 1 && x > 70) || (r === 0 && x > 92)) continue;
-        ctx.save(); ctx.translate(0, top + 14); arch(x, 8, 14, sky); ctx.restore();
+        ctx.save(); ctx.translate(0, top + 14); arch(x, 8, 14, archCol); ctx.restore();
       }
       R(-102, -66, 154, 3);
     },
-    es(c, sky) { // Puerta de Alcalá
+    es(c, sky) {
       R(-78, -54, 156, 54); R(-34, -66, 68, 12); tri(-34, -66, 0, -84, 34, -66); R(-8, -92, 16, 8);
       [-38, 0, 38].forEach(x => arch(x, 20, 34, sky)); [-64, 64].forEach(x => arch(x, 12, 24, sky));
       R(-80, -58, 160, 4);
     },
-    pt(c, sky) { // Ponte 25 de Abril
+    pt(c, sky) {
       ctx.fillStyle = "#c4432f"; ctx.strokeStyle = "#c4432f";
       R(-180, -34, 360, 5); R(-66, -116, 9, 116); R(57, -116, 9, 116); R(-66, -92, 9, 4); R(57, -92, 9, 4);
       ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-180, -36); ctx.quadraticCurveTo(-110, -60, -62, -114); ctx.moveTo(-62, -114); ctx.quadraticCurveTo(0, -38, 62, -114); ctx.moveTo(62, -114); ctx.quadraticCurveTo(110, -60, 180, -36); ctx.stroke();
       ctx.lineWidth = 1; for (let x = -54; x <= 54; x += 9) { const y = -76 - 38 * (x / 62) * (x / 62); line([x, y, x, -34], 1); }
+      if (P.night > .4) { ctx.fillStyle = "#ffe08a"; for (let x = -170; x <= 170; x += 20) circ(x, -36, 1.6); }
       ctx.fillStyle = c;
     },
-    nl(c, sky) { // Grachtenhäuser + Windmühle
+    nl(c, sky) {
       const hs = [62, 54, 72, 58, 68, 50];
       hs.forEach((h, i) => {
         const x = -130 + i * 23; R(x, -h, 21, h); R(x + 3, -h - 7, 15, 7); R(x + 6, -h - 13, 9, 6);
-        const f = ctx.fillStyle; ctx.fillStyle = sky; for (let r = 0; r < 3; r++) { R(x + 4, -h + 8 + r * 15, 4, 7); R(x + 13, -h + 8 + r * 15, 4, 7); } ctx.fillStyle = f;
+        const f = ctx.fillStyle; ctx.fillStyle = P.night > .4 ? P.win : sky; for (let r = 0; r < 3; r++) { R(x + 4, -h + 8 + r * 15, 4, 7); R(x + 13, -h + 8 + r * 15, 4, 7); } ctx.fillStyle = f;
       });
       ctx.beginPath(); ctx.moveTo(70, 0); ctx.lineTo(75, -58); ctx.lineTo(89, -58); ctx.lineTo(94, 0); ctx.closePath(); ctx.fill();
       tri(72, -58, 82, -70, 92, -58);
       ctx.strokeStyle = c; for (let i = 0; i < 4; i++) { const a = blade * .8 + i * Math.PI / 2; line([82, -62, 82 + Math.cos(a) * 44, -62 + Math.sin(a) * 44], 5); }
     },
-    at(c, sky) { // Riesenrad + Stephansdom
+    at(c, sky) {
       R(-120, -42, 62, 42); tri(-122, -42, -89, -66, -56, -42); R(-70, -86, 18, 86); tri(-72, -86, -61, -160, -50, -86);
       ctx.strokeStyle = c; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(55, -66, 48, 0, 7); ctx.stroke();
       for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8 + blade * .04; line([55, -66, 55 + Math.cos(a) * 48, -66 + Math.sin(a) * 48], 1); }
-      for (let i = 0; i < 15; i++) { const a = i * 2 * Math.PI / 15 + blade * .04; R(55 + Math.cos(a) * 48 - 3, -66 + Math.sin(a) * 48, 6, 5); }
+      for (let i = 0; i < 15; i++) { const a = i * 2 * Math.PI / 15 + blade * .04; if (P.night > .4) ctx.fillStyle = "#f6d77e"; R(55 + Math.cos(a) * 48 - 3, -66 + Math.sin(a) * 48, 6, 5); ctx.fillStyle = c; }
       line([55, -66, 30, 0], 4); line([55, -66, 80, 0], 4);
     },
-    ch(c, sky) { // Alpen + Zytglogge
+    ch(c, sky) {
       ctx.globalAlpha = .55;
       ctx.beginPath(); ctx.moveTo(-200, 0); ctx.lineTo(-150, -72); ctx.lineTo(-120, -48); ctx.lineTo(-70, -110); ctx.lineTo(-30, -62); ctx.lineTo(10, -94); ctx.lineTo(60, -42); ctx.lineTo(115, -100); ctx.lineTo(175, 0); ctx.closePath(); ctx.fill();
-      ctx.globalAlpha = 1; ctx.fillStyle = "#f4f6f8";
+      ctx.globalAlpha = 1; ctx.fillStyle = P.night > .5 ? "#9aa6bd" : "#f4f6f8";
       tri(-160, -57, -150, -72, -140, -57); tri(-82, -95, -70, -110, -57, -95); tri(1, -84, 10, -94, 19, -84); tri(104, -88, 115, -100, 126, -88);
       ctx.fillStyle = c; R(6, -84, 30, 84); tri(3, -84, 21, -114, 39, -84); arch(21, 14, 24, sky);
-      const f = ctx.fillStyle; ctx.fillStyle = sky; circ(21, -66, 7); ctx.fillStyle = f;
+      const f = ctx.fillStyle; ctx.fillStyle = P.night > .4 ? "#fff1b8" : sky; circ(21, -66, 7); ctx.fillStyle = f;
     },
-    be(c, sky) { // Atomium
-      const P = [[0,-160],[-52,-126],[52,-126],[0,-92],[-52,-58],[52,-58],[0,-26],[-24,-110],[24,-74]];
+    be(c, sky) {
+      const Pt = [[0,-160],[-52,-126],[52,-126],[0,-92],[-52,-58],[52,-58],[0,-26],[-24,-110],[24,-74]];
       ctx.strokeStyle = c;
-      [[0,1],[0,2],[1,4],[2,5],[4,6],[5,6],[0,3],[1,3],[2,3],[4,3],[5,3],[6,3],[7,3],[8,3]].forEach(([a, b]) => line([P[a][0], P[a][1], P[b][0], P[b][1]], 4));
+      [[0,1],[0,2],[1,4],[2,5],[4,6],[5,6],[0,3],[1,3],[2,3],[4,3],[5,3],[6,3],[7,3],[8,3]].forEach(([a, b]) => line([Pt[a][0], Pt[a][1], Pt[b][0], Pt[b][1]], 4));
       line([0, -26, -26, 0], 3); line([0, -26, 26, 0], 3); line([0, -26, 0, 0], 3);
-      P.forEach(([x, y]) => circ(x, y, 12));
-      const f = ctx.fillStyle; ctx.fillStyle = "rgba(255,255,255,.35)"; P.forEach(([x, y]) => circ(x - 4, y - 4, 3.5)); ctx.fillStyle = f;
+      Pt.forEach(([x, y]) => circ(x, y, 12));
+      const f = ctx.fillStyle; ctx.fillStyle = P.night > .4 ? "rgba(255,240,190,.8)" : "rgba(255,255,255,.35)"; Pt.forEach(([x, y], i) => { if (P.night < .4 || (i + (frameNo / 20 | 0)) % 3) circ(x - 4, y - 4, 3.5); }); ctx.fillStyle = f;
     },
-    gr(c, sky) { // Akropolis
+    gr(c, sky) {
       ctx.globalAlpha = .6; ctx.beginPath(); ctx.moveTo(-170, 0); ctx.quadraticCurveTo(-125, -50, -72, -58); ctx.lineTo(88, -58); ctx.quadraticCurveTo(130, -48, 170, 0); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+      if (P.night > .4) ctx.fillStyle = "#c9a35e";
       R(-58, -66, 116, 8); for (let i = 0; i < 8; i++) R(-54 + i * 14.6, -98, 6, 32); R(-60, -106, 120, 8); tri(-62, -106, 0, -122, 62, -106);
+      ctx.fillStyle = c;
     },
-    pl(c, sky) { // Kulturpalast
+    pl(c, sky) {
       R(-64, -38, 128, 38); R(-42, -78, 84, 40); R(-27, -116, 54, 38); R(-17, -144, 34, 28); R(-10, -162, 20, 18); tri(-8, -162, 0, -204, 8, -162);
       R(-62, -60, 14, 22); R(48, -60, 14, 22);
-      const f = ctx.fillStyle; ctx.fillStyle = C["--win"]; for (let y = -30; y > -110; y -= 12) for (let x = -20; x <= 16; x += 9) R(x, y, 4, 6); ctx.fillStyle = f;
+      windows(-20, 20, -110, -30, 9, 12);
+    },
+    cz(c, sky) { // Teynkirche + Karlsbrücke
+      R(-150, -34, 170, 6); [-130, -90, -50, -10].forEach(x => arch(x, 26, 28, sky));
+      ctx.fillStyle = c; R(-150, -34, 6, 34); R(14, -34, 6, 34);
+      [[40, 0], [84, 0]].forEach(([x]) => { R(x, -120, 26, 120); tri(x - 4, -120, x + 13, -175, x + 30, -120); [-6, 30].forEach(dx => tri(x + dx, -120, x + dx + 3, -138, x + dx + 6, -120)); tri(x + 7, -150, x + 13, -184, x + 19, -150); });
+      R(60, -60, 30, 60); tri(56, -60, 75, -92, 94, -60);
+      windows(44, 64, -110, -20, 9, 14); windows(88, 108, -110, -20, 9, 14);
+    },
+    dk(c, sky) { // Nyhavn + Kleine Meerjungfrau
+      const cols = ["#d9573b", "#e8b23a", "#3c78b5", "#e07a3f", "#5a9a6a", "#c94a5a"];
+      [58, 66, 52, 70, 60, 56].forEach((h, i) => {
+        const x = -150 + i * 26; ctx.fillStyle = P.night > .5 ? mixHex(cols[i], "#1a2340", .6) : cols[i]; R(x, -h, 24, h); tri(x, -h, x + 12, -h - 14, x + 24, -h);
+        const f = ctx.fillStyle; ctx.fillStyle = P.night > .4 ? P.win : "rgba(255,255,255,.75)"; for (let r = 0; r < 3; r++) { R(x + 4, -h + 8 + r * 15, 5, 7); R(x + 15, -h + 8 + r * 15, 5, 7); } ctx.fillStyle = f;
+      });
+      ctx.fillStyle = c; R(-20, -6, 4, 6); R(-12, -70, 3, 64); tri(-12, -70, -12, -40, 14, -46);
+      ctx.beginPath(); ctx.ellipse(90, -6, 30, 10, 0, Math.PI, 0); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(82, -14); ctx.quadraticCurveTo(78, -30, 86, -38); ctx.quadraticCurveTo(92, -30, 96, -16); ctx.closePath(); ctx.fill(); circ(86, -42, 5);
+      ctx.beginPath(); ctx.moveTo(94, -16); ctx.quadraticCurveTo(110, -12, 112, -20); ctx.lineTo(108, -14); ctx.fill();
+    },
+    se(c, sky) { // Stadshuset
+      R(-130, -46, 150, 46); for (let x = -124; x < 16; x += 14) { const f = ctx.fillStyle; ctx.fillStyle = P.night > .4 ? P.win : sky; R(x, -36, 5, 10); ctx.fillStyle = f; }
+      R(20, -150, 34, 150); R(16, -156, 42, 8); R(30, -176, 14, 20);
+      ctx.fillStyle = "#e7b53a"; [[30, -186], [37, -192], [44, -186]].forEach(([x, y]) => { tri(x - 4, y + 6, x, y - 4, x + 4, y + 6); });
+      ctx.fillStyle = c; windows(26, 50, -140, -60, 8, 14);
+      ctx.globalAlpha = .45; R(-140, -8, 220, 8); ctx.globalAlpha = 1;
+    },
+    hu(c, sky) { // Parlament
+      R(-150, -44, 300, 44); for (let x = -146; x < 150; x += 20) tri(x, -44, x + 4, -60, x + 8, -44);
+      R(-30, -80, 60, 36); ctx.beginPath(); ctx.ellipse(0, -80, 30, 34, 0, Math.PI, 0); ctx.fill(); R(-3, -130, 6, 20); tri(-4, -128, 0, -150, 4, -128);
+      [-120, -70, 70, 120].forEach(x => { R(x - 6, -84, 12, 40); tri(x - 7, -84, x, -110, x + 7, -84); });
+      windows(-140, 140, -36, -8, 10, 12);
+      if (P.night > .3) { ctx.globalAlpha = .25; ctx.fillStyle = "#ffd27a"; R(-150, -6, 300, 6); ctx.globalAlpha = 1; }
+    },
+    ie(c, sky) { // Ha'penny Bridge + Spire
+      ctx.strokeStyle = c; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-120, -10); ctx.quadraticCurveTo(-40, -58, 40, -10); ctx.stroke();
+      ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-120, -20); ctx.quadraticCurveTo(-40, -66, 40, -20); ctx.stroke();
+      for (let x = -110; x <= 30; x += 12) { const tt = (x + 120) / 160; const y = -10 - 48 * 4 * tt * (1 - tt) * .5 - 24 * 4 * tt * (1 - tt) * .5; line([x, y, x, y - 8], 1.5); }
+      if (P.night > .4) { ctx.fillStyle = "#ffe08a"; [-100, -60, -20, 20].forEach(x => circ(x, -50 + Math.abs(x + 40) * .35, 2.4)); }
+      ctx.fillStyle = c; tri(96, 0, 100, -210, 104, 0);
+      [-150, -134].forEach((x, i) => { R(x, -60 - i * 10, 14, 60 + i * 10); });
+      R(120, -70, 40, 70); windows(124, 156, -62, -10, 9, 12);
     }
   };
-  const HMAX = {de:196, fr:205, gb:178, it:76, es:92, pt:116, nl:85, at:160, ch:114, be:172, gr:122, pl:204};
+  const HMAX = {de:196, fr:205, gb:178, it:76, es:92, pt:116, nl:85, at:160, ch:114, be:172, gr:122, pl:204, cz:184, dk:84, se:192, hu:150, ie:210};
   function drawLandmark(code, x, base, k) {
     if (!code || !LM[code]) return;
-    k = Math.min((base - 14) / HMAX[code], k * 1.7);
+    k = Math.min((base - 140) / HMAX[code], k * 1.8);
+    if (k <= 0) return;
     ctx.save(); ctx.translate(x, base); ctx.scale(k, k);
-    ctx.fillStyle = C["--city"]; ctx.strokeStyle = C["--city"]; ctx.lineCap = "round";
-    LM[code](C["--city"], C["--sky2"]);
+    ctx.fillStyle = P.city; ctx.strokeStyle = P.city; ctx.lineCap = "round";
+    LM[code](P.city, P.bottom);
     ctx.restore();
   }
-
-  function draw() {
-    const horizon = H * .5, roadTop = H * .66, laneY = roadTop + (H - roadTop) * .5;
+  function cloud(x, y, s) {
+    ctx.beginPath(); ctx.ellipse(x, y, 46 * s, 16 * s, 0, 0, 7); ctx.ellipse(x - 26 * s, y + 4 * s, 26 * s, 12 * s, 0, 0, 7); ctx.ellipse(x + 24 * s, y - 6 * s, 30 * s, 16 * s, 0, 0, 7); ctx.fill();
+  }
+  function draw(dt) {
+    const g0 = geo(), { roadTop, laneY, horizon, s } = g0;
     const city = !!cur.code;
     const g = ctx.createLinearGradient(0, 0, 0, roadTop);
-    g.addColorStop(0, C["--sky1"]); g.addColorStop(1, C["--sky2"]);
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, roadTop);
-    ctx.fillStyle = C["--sun"]; ctx.beginPath(); ctx.arc(W * .4, H * .15, 14, 0, 7); ctx.fill();
+    g.addColorStop(0, P.top); g.addColorStop(1, P.bottom);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, roadTop + 2);
+    if (P.night > .2) { stars.forEach(st => { ctx.globalAlpha = P.night * (.5 + .5 * Math.sin(blade * .7 + st.tw)); ctx.fillStyle = "#fff"; ctx.fillRect(st.x * W, st.y * H, st.r, st.r); }); ctx.globalAlpha = 1; }
+    const sunY = H * (.12 + (1 - L) * .3);
+    if (L > .1) { ctx.fillStyle = D > .3 ? "#ffcf7a" : "#ffe9a0"; ctx.globalAlpha = Math.min(1, L * 1.4); ctx.beginPath(); ctx.arc(W * .3, sunY, 26, 0, 7); ctx.fill(); ctx.globalAlpha = .18 * L; ctx.beginPath(); ctx.arc(W * .3, sunY, 46, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
+    if (P.night > .4) { ctx.fillStyle = "#f2efe2"; ctx.beginPath(); ctx.arc(W * .78, H * .14, 18, 0, 7); ctx.fill(); ctx.fillStyle = P.top; ctx.beginPath(); ctx.arc(W * .78 + 8, H * .14 - 5, 16, 0, 7); ctx.fill(); }
+    ctx.fillStyle = P.night > .5 ? "rgba(200,210,230,.12)" : D > .4 ? "rgba(255,225,205,.75)" : "rgba(255,255,255,.85)";
+    clouds.forEach(c => { c.x -= (c.v + speed * .05) * dt; if (c.x < -150) { c.x = W + 150; c.y = 40 + Math.random() * H * .3; } cloud(c.x, c.y, c.s); });
+    if (L > .5) { ctx.strokeStyle = "rgba(30,30,40,.55)"; ctx.lineWidth = 1.5; birds.forEach(b => { b.x += b.v * dt; const f = Math.sin(blade * 6 + b.p) * 4; ctx.beginPath(); ctx.moveTo(b.x - 6, b.y - f); ctx.lineTo(b.x, b.y); ctx.lineTo(b.x + 6, b.y - f); ctx.stroke(); }); birds = birds.filter(b => b.x < W + 20); if (!birds.length && Math.random() < .003) { const y = 60 + Math.random() * H * .2; for (let i = 0; i < 5; i++) birds.push({x: -20 - i * 16, y: y + (i % 2) * 10 + i * 3, v: 40 + Math.random() * 8, p: i}); } }
     if (!city) {
-      ctx.fillStyle = C["--hill2"]; ctx.beginPath(); ctx.moveTo(0, horizon + 2);
-      for (let x = 0; x <= W + 8; x += 8) { const u = x + scroll * .06; ctx.lineTo(x, horizon - 16 - 10 * Math.sin(u / 80) - 6 * Math.sin(u / 27)); }
+      ctx.fillStyle = P.hill2; ctx.beginPath(); ctx.moveTo(0, horizon + 2);
+      for (let x = 0; x <= W + 8; x += 8) { const u = x + scroll * .06; ctx.lineTo(x, horizon - 22 - 14 * Math.sin(u / 90) - 8 * Math.sin(u / 31)); }
       ctx.lineTo(W, horizon + 2); ctx.fill();
-      const span = 220;
+      const span = 240;
       for (let i = -1; i < W / span + 2; i++) {
         const off = mod(scroll * .18, span), x = i * span - off + 60, idx = Math.floor((scroll * .18) / span) + i;
-        drawTurbine(x, horizon - 6, 34 + (mod(idx * 37, 3)) * 6, blade + idx);
+        drawTurbine(x, horizon - 6, (40 + (mod(idx * 37, 3)) * 8) * s, blade + idx);
       }
-      ctx.fillStyle = C["--hill"]; ctx.beginPath(); ctx.moveTo(0, roadTop);
-      for (let x = 0; x <= W + 8; x += 8) { const u = x + scroll * .35; ctx.lineTo(x, horizon + 6 - 7 * Math.sin(u / 60) - 4 * Math.sin(u / 19)); }
+      ctx.fillStyle = P.hill; ctx.beginPath(); ctx.moveTo(0, roadTop);
+      for (let x = 0; x <= W + 8; x += 8) { const u = x + scroll * .35; ctx.lineTo(x, horizon + 8 - 9 * Math.sin(u / 70) - 5 * Math.sin(u / 21)); }
       ctx.lineTo(W, roadTop); ctx.fill();
-      ctx.fillStyle = C["--grass"]; ctx.fillRect(0, horizon + 10, W, roadTop - horizon - 10);
+      ctx.fillStyle = P.grass; ctx.fillRect(0, horizon + 14, W, roadTop - horizon - 14);
+      for (let x = -mod(scroll * .7, 90); x < W; x += 90) { const hv = hash(Math.floor((scroll * .7 + x) / 90)); if (hv % 3 === 0) { ctx.fillStyle = mixHex("#14301c", "#4f7e3f", L); ctx.beginPath(); ctx.arc(x, roadTop - 22 * s, 12 * s, 0, 7); ctx.fill(); ctx.fillRect(x - 2, roadTop - 14 * s, 4, 10 * s); } }
     } else {
-      const ground = roadTop - 10, slot = 34;
+      const ground = roadTop - 10, slot = 38;
       const off = mod(scroll * .12, slot), base = Math.floor((scroll * .12) / slot);
       for (let i = -1; i < W / slot + 2; i++) {
-        const hv = hash(base + i), h = (H * .12) + (hv % 1000) / 1000 * H * .2, x = i * slot - off;
-        ctx.fillStyle = C["--city2"]; ctx.fillRect(x, ground - h, slot - 3, h);
-        ctx.fillStyle = C["--win"];
-        for (let y = ground - h + 6; y < ground - 6; y += 10) for (let wx = x + 5; wx < x + slot - 8; wx += 8) if (hash((base + i) * 31 + y * 7 + wx) % 3 === 0) ctx.fillRect(wx, y, 3, 4);
+        const hv = hash(base + i), h = (H * .08) + (hv % 1000) / 1000 * H * .16, x = i * slot - off;
+        ctx.fillStyle = P.city2; ctx.fillRect(x, ground - h, slot - 3, h);
+        ctx.fillStyle = P.win;
+        for (let y = ground - h + 6; y < ground - 6; y += 11) for (let wx = x + 5; wx < x + slot - 8; wx += 8) if (hash((base + i) * 31 + y * 7 + wx) % 3 === 0) ctx.fillRect(wx, y, 3, 4);
       }
-      const k = (ground - 10) / 205;
+      const k = s * .95;
       if (prev) drawLandmark(prev.code, prev.x, ground, k);
       drawLandmark(cur.code, cur.x, ground, k);
-      ctx.fillStyle = C["--pave"]; ctx.fillRect(0, ground, W, roadTop - ground);
+      ctx.fillStyle = P.pave; ctx.fillRect(0, ground, W, roadTop - ground);
     }
-    // Schilder
-    signs.forEach(s => {
-      const sw = Math.max(96, s.w || 0), sx = s.x, sy = roadTop - 60;
-      ctx.fillStyle = C["--rail"]; ctx.fillRect(sx + 10, sy + 30, 3, 30); ctx.fillRect(sx + sw - 13, sy + 30, 3, 30);
-      ctx.fillStyle = s.kind === "bau" ? "#f2b705" : C["--sign"]; ctx.fillRect(sx, sy, sw, 34);
-      ctx.strokeStyle = s.kind === "bau" ? "#16181a" : "#fff"; ctx.lineWidth = 1.5; ctx.strokeRect(sx + 2.5, sy + 2.5, sw - 5, 29);
-      ctx.fillStyle = s.kind === "bau" ? "#16181a" : "#fff"; ctx.textBaseline = "middle";
-      ctx.font = "800 13px 'Barlow Semi Condensed', 'Arial Narrow', sans-serif"; const w1 = ctx.measureText(s.t1).width; ctx.fillText(s.t1, sx + 8, sy + 12);
-      ctx.font = "600 11px 'Barlow', Arial, sans-serif"; const w2 = ctx.measureText(s.t2).width; ctx.fillText(s.t2, sx + 8, sy + 25);
-      s.w = Math.max(w1, w2) + 18;
+    signs.forEach(sg => {
+      const sw = Math.max(96, sg.w || 0), sx = sg.x, sy = roadTop - 62;
+      ctx.fillStyle = P.rail; ctx.fillRect(sx + 10, sy + 30, 3, 32); ctx.fillRect(sx + sw - 13, sy + 30, 3, 32);
+      ctx.fillStyle = sg.kind === "bau" ? "#f2b705" : P.sign; ctx.fillRect(sx, sy, sw, 34);
+      ctx.strokeStyle = sg.kind === "bau" ? "#16181a" : "#fff"; ctx.lineWidth = 1.5; ctx.strokeRect(sx + 2.5, sy + 2.5, sw - 5, 29);
+      ctx.fillStyle = sg.kind === "bau" ? "#16181a" : "#fff"; ctx.textBaseline = "middle";
+      ctx.font = "800 13px 'Barlow Semi Condensed', 'Arial Narrow', sans-serif"; const w1 = ctx.measureText(sg.t1).width; ctx.fillText(sg.t1, sx + 8, sy + 12);
+      ctx.font = "600 11px 'Barlow', Arial, sans-serif"; const w2 = ctx.measureText(sg.t2).width; ctx.fillText(sg.t2, sx + 8, sy + 25);
+      sg.w = Math.max(w1, w2) + 18;
     });
-    ctx.fillStyle = C["--rail"];
+    ctx.fillStyle = P.rail;
     if (!city) { ctx.fillRect(0, roadTop - 9, W, 4); for (let x = -mod(scroll, 46); x < W; x += 46) ctx.fillRect(x, roadTop - 9, 3, 9); }
-    else { for (let x = -mod(scroll, 140); x < W; x += 140) { ctx.fillRect(x, roadTop - 44, 3, 40); ctx.fillRect(x, roadTop - 44, 14, 3); ctx.fillStyle = "#ffe79a"; ctx.fillRect(x + 10, roadTop - 41, 6, 3); ctx.fillStyle = C["--rail"]; } }
-    ctx.fillStyle = C["--road"]; ctx.fillRect(0, roadTop, W, H - roadTop);
-    ctx.fillStyle = C["--lane"];
-    ctx.fillRect(0, roadTop + 3, W, 2); ctx.fillRect(0, H - 5, W, 2);
-    for (let x = -mod(scroll, 70); x < W; x += 70) ctx.fillRect(x, laneY - 1.5, 36, 3);
-    if (speed > 170) {
-      ctx.strokeStyle = "rgba(255,255,255," + Math.min(.5, (speed - 170) / 260) + ")"; ctx.lineWidth = 1.5;
-      for (let i = 0; i < 9; i++) { const y = 20 + mod(i * 53, H - 40), x = mod(W - (scroll * 2.4 + i * 137), W + 120) - 60; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 50 + speed / 6, y); ctx.stroke(); }
+    else {
+      for (let x = -mod(scroll, 150); x < W; x += 150) {
+        ctx.fillStyle = P.rail; ctx.fillRect(x, roadTop - 52, 3, 48); ctx.fillRect(x, roadTop - 52, 14, 3);
+        ctx.fillStyle = "#ffe79a"; ctx.fillRect(x + 10, roadTop - 49, 6, 3);
+        if (P.night > .4) { const gl = ctx.createRadialGradient(x + 13, roadTop - 46, 2, x + 13, roadTop - 30, 40); gl.addColorStop(0, "rgba(255,226,140,.35)"); gl.addColorStop(1, "rgba(255,226,140,0)"); ctx.fillStyle = gl; ctx.fillRect(x - 30, roadTop - 60, 86, 70); }
+      }
     }
-    const s = Math.min(1, Math.max(.7, W / 640)), carX = Math.max(30, W * .16), carY = laneY - 4;
-    const shake = speed > 235 && !reduce ? (Math.random() - .5) * 1.6 : 0;
+    ctx.fillStyle = P.road; ctx.fillRect(0, roadTop, W, H - roadTop);
+    ctx.fillStyle = P.lane;
+    ctx.fillRect(0, roadTop + 3, W, 2); ctx.fillRect(0, H - 6, W, 2);
+    for (let x = -mod(scroll, 80); x < W; x += 80) ctx.fillRect(x, laneY - 1.5, 40, 3);
+    if (speed > 160) {
+      ctx.strokeStyle = "rgba(255,255,255," + Math.min(.5, (speed - 160) / 260) + ")"; ctx.lineWidth = 1.5;
+      for (let i = 0; i < 14; i++) { const y = 30 + mod(i * 67, H - 60), x = mod(W - (scroll * 2.4 + i * 151), W + 160) - 80; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 50 + speed / 5, y); ctx.stroke(); }
+    }
+    const carX = Math.max(24, W * .1), carY = laneY - 4;
     if (speed > 235) {
-      const len = 10 + Math.random() * 14 + (speed - 235) / 5;
-      ctx.fillStyle = "#ff9b1a"; ctx.beginPath(); ctx.moveTo(carX, carY - 22 * s + shake); ctx.lineTo(carX - len, carY - 19 * s); ctx.lineTo(carX, carY - 16 * s + shake); ctx.fill();
-      ctx.fillStyle = "#ffe066"; ctx.beginPath(); ctx.moveTo(carX, carY - 21 * s + shake); ctx.lineTo(carX - len * .55, carY - 19 * s); ctx.lineTo(carX, carY - 17 * s + shake); ctx.fill();
+      const len = (10 + Math.random() * 16 + (speed - 235) / 4) * s;
+      ctx.fillStyle = "#ff9b1a"; ctx.beginPath(); ctx.moveTo(carX, carY - 22 * s); ctx.lineTo(carX - len, carY - 19 * s); ctx.lineTo(carX, carY - 16 * s); ctx.fill();
+      ctx.fillStyle = "#ffe066"; ctx.beginPath(); ctx.moveTo(carX, carY - 21 * s); ctx.lineTo(carX - len * .55, carY - 19 * s); ctx.lineTo(carX, carY - 17 * s); ctx.fill();
     }
-    drawCar(carX, carY + shake, s, scroll / 11);
+    drawCar(carX, carY, s, scroll / 11);
     cones.forEach(c => {
       const y = laneY + 2 - c.lane * 8;
       ctx.fillStyle = "#ff6a00"; ctx.beginPath(); ctx.moveTo(c.x, y); ctx.lineTo(c.x + 7, y - 20); ctx.lineTo(c.x + 14, y); ctx.fill();
       ctx.fillStyle = "#fff"; ctx.fillRect(c.x + 3.5, y - 11, 7, 3);
       ctx.fillStyle = "#16181a"; ctx.fillRect(c.x - 2, y - 1, 18, 3);
+      if (P.night > .4 && (frameNo >> 4) % 2) { ctx.fillStyle = "#ffcf3a"; ctx.beginPath(); ctx.arc(c.x + 7, y - 22, 2.5, 0, 7); ctx.fill(); }
     });
+    confetti.forEach(p => { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore(); });
   }
   function frame(tm) {
     const dt = Math.min(.05, last ? (tm - last) / 1000 : 0); last = tm; frameNo++;
-    if (frameNo % 90 === 1) readColors();
+    if (frameNo % 1800 === 1) daylight();
     speed += (target - speed) * Math.min(1, dt * (target < speed ? 2.6 : 1.4));
     if (Math.abs(target - speed) < 1) speed = target;
-    const px = speed * 1.6 * dt * (reduce ? .4 : 1);
+    const px = speed * 1.8 * dt * (reduceMotion ? .4 : 1);
     scroll += px; blade += dt * (1.2 + speed / 200);
-    signs.forEach(s => s.x -= px); signs = signs.filter(s => s.x > -260);
+    signs.forEach(sg => sg.x -= px); signs = signs.filter(sg => sg.x > -260);
     cones.forEach(c => c.x -= px); cones = cones.filter(c => c.x > -40);
-    const goal = W * .64, e = Math.min(1, dt * 1.6);
+    confetti.forEach(p => { p.vy += 420 * dt; p.x += (p.vx - px / dt * .3) * dt; p.y += p.vy * dt; p.r += p.vr * dt; }); confetti = confetti.filter(p => p.y < H + 20);
+    const goal = W * (W > 1100 ? .7 : .64), e = Math.min(1, dt * 1.6);
     cur.x += (goal - cur.x) * e;
     if (prev) { prev.x += (-W * .6 - prev.x) * e; if (prev.x < -W * .5) prev = null; }
-    draw();
+    ctx.save();
+    if (shakeT > 0 && !reduceMotion) { shakeT -= dt; ctx.translate((Math.random() - .5) * 8 * shakeT / .5, (Math.random() - .5) * 6 * shakeT / .5); }
+    draw(dt);
+    ctx.restore();
     speedEl.textContent = Math.round(speed);
-    tachoEl.classList.toggle("hot", speed > 235);
+    speedBox.classList.toggle("hot", speed > 235);
+    const f = Math.min(1, speed / 300);
+    needle.style.transform = "rotate(" + (-90 + f * 180) + "deg)";
+    arc.setAttribute("stroke-dasharray", (f * 100).toFixed(1) + " 100");
     requestAnimationFrame(frame);
   }
   return {
-    start() { readColors(); resize(); cur.x = W * .64; window.addEventListener("resize", resize); requestAnimationFrame(frame); },
+    start() { daylight(); resize(); cur.x = W * .64; window.addEventListener("resize", resize); requestAnimationFrame(frame); },
     cruise(v) { target = v == null ? 100 : v; },
     boost(kmh) { target = kmh; },
-    place(code) { if (code === cur.code) return; if (cur.code) prev = cur; cur = {code, x: code ? W + 200 : W * .64}; },
+    place(code) { if (code === cur.code) return; if (cur.code) prev = cur; cur = {code, x: code ? W + 260 : W * .64}; },
     jam(t1, t2) {
       target = 0;
-      const cx = Math.max(30, W * .16) + 150 * Math.min(1, Math.max(.7, W / 640)) + 20;
+      const { s } = geo();
+      const cx = Math.max(24, W * .1) + 150 * s + 20;
       cones = [0, 1, 2, 3].map(i => ({x: cx + i * 34, lane: i % 2}));
-      signs = signs.filter(s => s.kind !== "bau" && (s.x > cx + 140 || s.x + (s.w || 130) < cx - 40));
+      signs = signs.filter(sg => sg.kind !== "bau" && (sg.x > cx + 160 || sg.x + (sg.w || 130) < cx - 40));
       signs.push({x: cx - 30, t1, t2, kind: "bau"});
     },
     sign(t1, t2) { const l = signs[signs.length - 1]; signs.push({x: Math.max(W + 20, l ? l.x + Math.max(96, l.w || 130) + 40 : 0), t1, t2}); },
     clearSigns() { signs = []; cones = []; },
+    celebrate(key) {
+      if (reduceMotion) return;
+      const { s, laneY } = geo(), n = key === "legend" ? 140 : 70, cols = key === "legend" ? ["#ffb21f", "#fff1a8", "#ff6a3d", "#ffffff", "#ffd84a"] : ["#a35ce8", "#d6b4ff", "#ffffff", "#7b3fd1", "#3d7ef0"];
+      const ox = Math.max(24, W * .1) + 60 * s, oy = laneY - 40 * s;
+      for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (Math.random() - .5) * 1.6, v = 300 + Math.random() * 420; confetti.push({x: ox, y: oy, vx: Math.cos(a) * v + 80, vy: Math.sin(a) * v, r: Math.random() * 6, vr: (Math.random() - .5) * 12, w: 4 + Math.random() * 5, h: 3 + Math.random() * 4, c: cols[i % cols.length]}); }
+      if (key === "legend") shakeT = .5;
+    },
     flash() { const f = $("flashbox"); f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); }
   };
 })();
@@ -1019,10 +1297,12 @@ const dayKey = m => m === "eu" ? EU_KEY : TODAY;
 /* ---------- Strecke & Odometer ---------- */
 function buildRoute() {
   const r = $("route"); r.textContent = "";
+  $("routebar").hidden = !S.mode;
+  if (!S.mode) return;
   const tr = document.createElement("div"); tr.className = "track"; r.appendChild(tr);
   const dn = document.createElement("div"); dn.className = "done"; dn.id = "routeDone"; r.appendChild(dn);
   let stops;
-  if (S.mode === "eu" && S.places) stops = S.places.map((p, i) => [cCity(CBY[p]), i / 6 * 100, i]);
+  if (S.mode === "eu" && S.places) stops = S.places.map((p, i) => [CBY[p].flag + " " + cCity(CBY[p]), i / 6 * 100, i]);
   else stops = CITIES.map((c, i) => [cityLabel(c[0]), c[1] / ROUTE_MAX * 100, c[1], (c[0] === "Göttingen" || c[0] === "Ingolstadt")]);
   stops.forEach((s, i) => {
     const dot = document.createElement("div"); dot.className = "stop"; dot.style.left = s[1] + "%"; dot.dataset.v = s[2]; r.appendChild(dot);
@@ -1036,12 +1316,12 @@ function buildRoute() {
 }
 let shownKm = 0, shownStop = 0;
 function setProgress(km, stopIdx) {
-  if (!$("routeDone")) return;
   shownKm = km; shownStop = stopIdx || 0;
+  if (!$("routeDone")) { $("odoKm").textContent = km + " km"; return; }
   let pct;
   if (S.mode === "eu") {
     pct = Math.min(100, (stopIdx || 0) / 6 * 100);
-    document.querySelectorAll("#route .stop").forEach(d => d.classList.toggle("reached", +d.dataset.v <= (stopIdx || 0) - (S.view === "result" ? 0 : 1) || (S.view === "result")));
+    document.querySelectorAll("#route .stop").forEach(d => d.classList.toggle("reached", S.view === "result" || +d.dataset.v <= (stopIdx || 0) - 1));
     const pi = S.view === "game" ? S.idx : S.view === "result" ? 6 : 0;
     const p = S.places && S.places[Math.min(6, pi)];
     $("odoKm").textContent = p ? cCity(CBY[p]) : km + " km";
@@ -1057,50 +1337,94 @@ function setProgress(km, stopIdx) {
   $("routeCar").style.left = pct + "%";
 }
 
-/* ---------- Gemeinsame Rangliste (db) ---------- */
-let db = null, user = null, myId = null, myDoc = null, players = [], boardTab = "de", writing = Promise.resolve(), canWrite = true, boardMsg = "loading";
+/* ---------- Rangliste: Claude-Datenbank, Supabase oder nur lokal ---------- */
+let backend = "local", db = null, user = null, myId = null, myDoc = null, players = [], boardTab = "de", writing = Promise.resolve(), canWrite = true, boardMsg = "loading";
 const profileNames = {};
+const sb = CFG.supabaseUrl && CFG.supabaseKey ? { url: CFG.supabaseUrl.replace(/\/$/, ""), key: CFG.supabaseKey } : null;
+const myName = () => (lsGet().nick || "").trim();
 
+function localPlayers() {
+  const h = lsGet().history || {};
+  return [{ id: "me", name: myName() || t("guest"), tage: h }];
+}
 function todayResult(mode) {
   const ls = lsGet(), key = dayKey(mode);
-  if (mode === "eu" ? (ls.euDay === TODAY && ls.euResults) : (ls.day === TODAY && ls.results)) return mode === "eu" ? ls.euResults : ls.results;
+  if (ls.history && ls.history[key] && ls.history[key].results) return ls.history[key].results;
   const mine = myDoc && myDoc.tage && myDoc.tage[key];
   return mine ? mine.antworten.map(a => ({qid: a.q, input: a.a, name: a.n || null, pts: a.p, p: a.pp ?? null})) : null;
 }
 function saveResult(mode, results) {
-  if (mode === "eu") lsPatch({euDay: TODAY, euResults: results}); else lsPatch({day: TODAY, results});
-  if (!db || !myId || !canWrite) return;
-  const total = results.reduce((s, r) => s + r.pts, 0);
-  const doc = Object.assign({}, myDoc || {});
-  doc.tage = Object.assign({}, doc.tage || {});
-  doc.tage[dayKey(mode)] = { punkte: total, antworten: results.map(r => ({q: r.qid, a: String(r.input).slice(0, 60), n: r.name, p: r.pts, pp: r.p})) };
-  myDoc = doc; writeMyDoc(doc);
+  const key = dayKey(mode), total = results.reduce((s, r) => s + r.pts, 0);
+  const antworten = results.map(r => ({q: r.qid, a: String(r.input).slice(0, 60), n: r.name, p: r.pts, pp: r.p}));
+  const h = lsGet().history || {};
+  h[key] = { punkte: total, km: KM(total), antworten, results };
+  lsPatch({history: h});
+  if (backend === "claude" && db && myId && canWrite) {
+    const doc = Object.assign({}, myDoc || {});
+    doc.tage = Object.assign({}, doc.tage || {});
+    doc.tage[key] = { punkte: total, antworten };
+    if (myName()) doc.name = myName();
+    myDoc = doc; writeMyDoc(doc);
+  } else if (backend === "supabase") {
+    sbPost(key, total, antworten).then(sbLoad);
+  } else { players = localPlayers(); renderBoard(); }
 }
 function writeMyDoc(doc) {
   writing = writing.then(() => db.doc("spieler/" + myId).set(doc)).catch(e => {
     if (e && e.code === "invalid_argument") { canWrite = false; renderBoard(); }
   });
 }
-async function initShared() {
-  if (!window.claude || typeof window.claude.use !== "function") { boardMsg = "offline"; renderBoard(); return; }
-  try { [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]); } catch (e) { db = null; }
-  if (!db) { boardMsg = "signin"; renderBoard(); return; }
-  try { myId = user ? await user.id() : null; } catch (e) { myId = null; }
-  try { if (user && typeof user.can === "function") { const c = await user.can("data.write"); if (c === false) canWrite = false; } } catch (e) {}
-  if (myId && canWrite) $("nickForm").hidden = false;
-  let loaded = false;
-  const tmo = setTimeout(() => { if (!loaded) { boardMsg = "unreach"; renderBoard(); } }, 10000);
-  db.collection("spieler").onSnapshot(snap => {
-    if (!snap.metadata.fromCache) { loaded = true; clearTimeout(tmo); }
-    boardMsg = null;
-    players = snap.docs.filter(d => d.exists).map(d => Object.assign({id: d.id}, d.data()));
-    const me = players.find(p => p.id === myId);
-    if (me && !(myDoc && snap.metadata.hasPendingWrites)) myDoc = me;
-    if (me && me.name && document.activeElement !== $("nickInput")) $("nickInput").value = me.name;
-    resolveNames(); renderBoard();
-    if (S.view === "start") renderStart();
+/* Supabase (für die öffentliche Version) */
+function sbHeaders(extra) { return Object.assign({ apikey: sb.key, Authorization: "Bearer " + sb.key, "Content-Type": "application/json" }, extra || {}); }
+async function sbPost(day, punkte, antworten) {
+  try {
+    await fetch(sb.url + "/rest/v1/runs?on_conflict=player_id,day", { method: "POST", headers: sbHeaders({ Prefer: "resolution=ignore-duplicates,return=minimal" }),
+      body: JSON.stringify({ player_id: playerId(), name: (myName() || t("guest") + "-" + playerId().slice(0, 4)).slice(0, 24), day, km: KM(punkte), detail: { punkte, antworten } }) });
+  } catch (e) {}
+}
+async function sbLoad() {
+  try {
+    const q = (s) => fetch(sb.url + "/rest/v1/runs?" + s, { headers: sbHeaders() }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+    const [today, all] = await Promise.all([
+      q("select=player_id,name,day,km,detail&day=in.(" + encodeURIComponent(TODAY + "," + EU_KEY) + ")&order=km.desc&limit=500"),
+      q("select=player_id,name,day,km&order=created_at.desc&limit=5000")
+    ]);
+    const map = {};
+    all.concat(today).forEach(r => {
+      const p = map[r.player_id] || (map[r.player_id] = { id: r.player_id, name: r.name, tage: {} });
+      p.tage[r.day] = Object.assign(p.tage[r.day] || {}, { km: r.km, punkte: r.detail ? r.detail.punkte : Math.round(r.km / 1.1) }, r.detail ? { antworten: r.detail.antworten } : {});
+    });
+    players = Object.values(map); boardMsg = null; renderBoard();
     if (S.view === "result") renderRows();
-  }, () => { clearTimeout(tmo); boardMsg = "unreach"; renderBoard(); });
+  } catch (e) { boardMsg = "unreach"; renderBoard(); }
+}
+async function initShared() {
+  if (window.claude && typeof window.claude.use === "function") {
+    try { [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]); } catch (e) { db = null; }
+    if (db) {
+      backend = "claude";
+      try { myId = user ? await user.id() : null; } catch (e) { myId = null; }
+      try { if (user && typeof user.can === "function") { const c = await user.can("data.write"); if (c === false) canWrite = false; } } catch (e) {}
+      if (!myId || !canWrite) $("nickForm").hidden = true;
+      let loaded = false;
+      const tmo = setTimeout(() => { if (!loaded) { boardMsg = "unreach"; renderBoard(); } }, 10000);
+      db.collection("spieler").onSnapshot(snap => {
+        if (!snap.metadata.fromCache) { loaded = true; clearTimeout(tmo); }
+        boardMsg = null;
+        players = snap.docs.filter(d => d.exists).map(d => Object.assign({id: d.id}, d.data()));
+        const me = players.find(p => p.id === myId);
+        if (me && !(myDoc && snap.metadata.hasPendingWrites)) myDoc = me;
+        if (me && me.name && document.activeElement !== $("nickInput") && !$("nickInput").value) $("nickInput").value = me.name;
+        resolveNames(); renderBoard();
+        if (S.view === "start") renderStart();
+        if (S.view === "result") renderRows();
+      }, () => { clearTimeout(tmo); boardMsg = "unreach"; renderBoard(); });
+      return;
+    }
+  }
+  if (sb) { backend = "supabase"; myId = playerId(); $("legal").hidden = false; sbLoad(); setInterval(sbLoad, 60000); return; }
+  backend = "local"; myId = "me"; boardMsg = null; players = localPlayers(); renderBoard();
+  if (location.protocol.startsWith("http")) $("legal").hidden = false;
 }
 async function resolveNames() {
   if (!user || typeof user.profiles !== "function") return;
@@ -1113,44 +1437,49 @@ async function resolveNames() {
   } catch (e) {}
 }
 const nameOf = p => (p.name && String(p.name).trim()) || profileNames[p.id] || "?";
+const entryKm = e => e.km != null ? e.km : KM(e.punkte || 0);
 function renderBoard() {
   const list = $("board"); list.textContent = "";
   const empty = $("boardEmpty");
   if (boardMsg && !players.length) { empty.hidden = false; empty.textContent = t(boardMsg); return; }
   const rows = players.map(p => {
     const tage = p.tage || {};
-    let pts = null, sub = "";
+    let km = null, sub = "";
     if (boardTab === "all") {
       const ks = Object.keys(tage);
-      if (ks.length) { pts = ks.reduce((s, k) => s + (tage[k].punkte || 0), 0); sub = ks.length === 1 ? t("run1") : t("runs", {n: ks.length}); }
+      if (ks.length) { km = ks.reduce((s, k) => s + entryKm(tage[k]), 0); sub = ks.length === 1 ? t("run1") : t("runs", {n: ks.length}); }
     } else {
       const d = tage[dayKey(boardTab)];
       if (d) {
-        pts = d.punkte;
-        if (boardTab === "de") sub = t("untilC", {c: cityLabel(lastCity(KM(pts))[0])});
-        else sub = t("countries", {n: (d.antworten || []).filter(a => a.p > 0).length});
+        km = entryKm(d);
+        if (boardTab === "de") sub = t("untilC", {c: cityLabel(lastCity(km)[0])});
+        else if (d.antworten) sub = t("countries", {n: d.antworten.filter(a => a.p > 0).length});
       }
     }
-    return {p, km: pts == null ? null : KM(pts), sub};
-  }).filter(r => r.km !== null).sort((a, b) => b.km - a.km);
+    return {p, km, sub};
+  }).filter(r => r.km !== null).sort((a, b) => b.km - a.km).slice(0, 100);
   rows.forEach((r, i) => {
     const li = document.createElement("li"); if (r.p.id === myId) li.className = "me";
+    li.style.animationDelay = Math.min(i, 12) * 30 + "ms";
     const rk = document.createElement("span"); rk.className = "rk"; rk.textContent = (i + 1) + ".";
     const nm = document.createElement("span"); nm.className = "nm";
-    const who = document.createElement("span"); who.className = "who"; who.textContent = nameOf(r.p); nm.appendChild(who);
+    const who = document.createElement("span"); who.className = "who"; who.textContent = r.p.id === myId && backend !== "claude" ? (myName() || nameOf(r.p)) : nameOf(r.p); nm.appendChild(who);
     const sm = document.createElement("small"); sm.textContent = r.sub; nm.appendChild(sm);
     const sc = document.createElement("span"); sc.className = "sc"; sc.textContent = r.km + " km";
     li.append(rk, nm, sc); list.appendChild(li);
   });
-  if (!rows.length) { empty.hidden = false; empty.textContent = boardTab === "all" ? t("emptyAll") : t("emptyToday"); }
+  empty.hidden = false;
+  if (!rows.length) empty.textContent = boardTab === "all" ? t("emptyAll") : t("emptyToday");
+  else if (backend === "local") empty.textContent = t("local");
   else empty.hidden = true;
-  if (!canWrite && db) { empty.hidden = false; empty.textContent = t("readonly"); }
+  if (backend === "claude" && !canWrite) { empty.hidden = false; empty.textContent = t("readonly"); }
 }
 function setTab(tab) {
   boardTab = tab;
   [["de","tabDe"],["eu","tabEu"],["all","tabAll"]].forEach(([k, id]) => $(id).setAttribute("aria-pressed", String(k === tab)));
   renderBoard();
 }
+function openBoard(open) { $("drawer").classList.toggle("open", open); $("scrim").classList.toggle("open", open); }
 
 /* ---------- Sprache & Modus ---------- */
 function applyLang() {
@@ -1160,8 +1489,7 @@ function applyLang() {
   $("langEn").setAttribute("aria-pressed", String(lang === "en"));
   $("answerInput").placeholder = t("ph"); $("answerInput").setAttribute("aria-label", t("ph"));
   $("nickInput").placeholder = t("nickPh"); $("nickInput").setAttribute("aria-label", t("nickPh"));
-  $("dateLabel").textContent = new Intl.DateTimeFormat(lang === "en" ? "en-GB" : "de-DE", {weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Berlin"}).format(new Date());
-  $("metaLine").textContent = S.mode === "eu" ? t("metaEu", {n: roundNo}) : S.mode === "de" ? t("metaDe", {n: roundNo}) : t("metaMode");
+  $("brandSub").textContent = S.mode ? t("sub_" + S.mode) + " · " + (lang === "en" ? "Day " : "Tag ") + roundNo : t("sub_none");
   $("scene").setAttribute("aria-label", S.mode === "eu" ? t("sceneEu") : t("sceneDe"));
   renderTiers();
 }
@@ -1173,13 +1501,11 @@ function setLang(l) {
 function setBrand() {
   const eu = S.mode === "eu";
   document.body.classList.toggle("mode-eu", eu);
-  const h = $("brandTitle"); h.textContent = "";
-  if (eu) { h.append("Euri"); const em = document.createElement("em"); em.textContent = "llion"; h.appendChild(em); }
-  else { h.append("Freie "); const em = document.createElement("em"); em.textContent = "Fahrt"; h.appendChild(em); }
   if (eu) $("lgDe").setAttribute("hidden", ""); else $("lgDe").removeAttribute("hidden");
   if (eu) $("lgEu").removeAttribute("hidden"); else $("lgEu").setAttribute("hidden", "");
-  document.title = eu ? "Eurillion" : "Freie Fahrt";
+  document.title = S.mode ? "Vollgas · " + (eu ? "Europa" : "Deutschland") : "Vollgas";
 }
+function enter() { const p = $("panel"); p.classList.remove("enter"); void p.offsetWidth; p.classList.add("enter"); p.scrollTop = 0; }
 function chooseMode(m) {
   S = { mode: m, view: "start", train: false, qids: DAILY[m].qids, places: DAILY[m].places, idx: 0, results: [], answered: false };
   lang = m === "eu" ? "en" : "de"; lsPatch({lang, mode: m});
@@ -1190,8 +1516,8 @@ function chooseMode(m) {
 function toModeSelect() {
   stopTimer();
   S = { mode: null, view: "mode", train: false, qids: [], places: null, idx: 0, results: [], answered: false };
-  setBrand(); applyLang(); Scene.place(null); Scene.cruise(60);
-  $("route").textContent = ""; $("odoKm").textContent = "0 km"; $("odoNext").textContent = "";
+  setBrand(); applyLang(); buildRoute(); Scene.place(null); Scene.cruise(60);
+  $("odoKm").textContent = "0 km"; $("odoNext").textContent = "";
   show("mode");
 }
 function rerender() {
@@ -1205,6 +1531,7 @@ function rerender() {
 function show(view) {
   S.view = view;
   ["Mode","Start","Game","Result"].forEach(v => { $("v" + v).hidden = view !== v.toLowerCase(); });
+  enter();
 }
 function renderTiers() {
   const ul = $("tierList"); ul.textContent = "";
@@ -1229,34 +1556,33 @@ function renderStart() {
   if (m === "eu") Scene.place(S.places[0]); else Scene.place(null);
   if (done) {
     const km = kmOf(done);
-    S.view = "start";
     setProgress(km, m === "eu" ? 6 : 0);
     $("startHint").textContent = m === "eu" ? t("doneEu", {km}) : t("doneDe", {km, c: cityLabel(lastCity(km)[0])});
-    const b1 = document.createElement("button"); b1.textContent = t("myRun");
+    const b1 = document.createElement("button"); b1.className = "cta"; b1.textContent = t("myRun");
     b1.onclick = () => { S.train = false; S.qids = DAILY[m].qids; S.places = DAILY[m].places; S.results = done; buildRoute(); showResult(true); };
     const b2 = document.createElement("button"); b2.className = "ghost"; b2.textContent = t("practice"); b2.onclick = startTraining;
     row.append(b1, b2);
   } else {
     setProgress(0, 0);
     $("startHint").textContent = (m === "eu" ? t("todayRoute") + S.places.map(p => cCity(CBY[p])).join(" → ") + ". " : "") + t("startHint");
-    const b = document.createElement("button"); b.textContent = t("start"); b.onclick = startDaily;
+    const b = document.createElement("button"); b.className = "cta"; b.textContent = t("start"); b.onclick = startDaily;
     row.append(b);
   }
   const sw = document.createElement("button"); sw.className = "ghost"; sw.textContent = t("switchMode"); sw.onclick = toModeSelect;
   row.append(sw);
 }
 function startDaily() {
-  Object.assign(S, { view: "game", train: false, qids: DAILY[S.mode].qids, places: DAILY[S.mode].places, idx: 0, results: [], answered: false });
+  Object.assign(S, { train: false, qids: DAILY[S.mode].qids, places: DAILY[S.mode].places, idx: 0, results: [], answered: false });
   buildRoute(); Scene.clearSigns(); show("game"); renderQuestion();
 }
 function startTraining() {
   const pk = S.mode === "eu" ? pickEu(Math.random) : pickDe(Math.random);
-  Object.assign(S, { view: "game", train: true, qids: pk.qids, places: pk.places, idx: 0, results: [], answered: false });
+  Object.assign(S, { train: true, qids: pk.qids, places: pk.places, idx: 0, results: [], answered: false });
   buildRoute(); Scene.clearSigns(); show("game"); renderQuestion();
 }
 function renderQuestionTexts() {
   const q = QBYID[S.qids[S.idx]];
-  const cat = S.mode === "eu" && S.places ? capFirst(cName(CBY[S.places[S.idx]])) : qCat(q);
+  const cat = S.mode === "eu" && S.places ? CBY[S.places[S.idx]].flag + " " + capFirst(cName(CBY[S.places[S.idx]])) : qCat(q);
   $("qCat").textContent = (S.train ? t("practice") + " · " : "") + cat + " · " + t("qOf", {n: S.idx + 1});
   $("qText").textContent = qText(q);
   $("nextBtn").textContent = S.idx === 6 ? t("arrive") : t("next");
@@ -1279,10 +1605,11 @@ function renderQuestion() {
 function startTimer() {
   stopTimer();
   deadline = Date.now() + SECONDS * 1000;
-  const bar = $("timerBar");
+  const bar = $("timerBar"), box = $("timer");
   const tick = () => {
     const left = Math.max(0, deadline - Date.now());
     bar.style.width = (left / (SECONDS * 10)) + "%";
+    box.classList.toggle("low", left < 8000);
     $("timeLeft").textContent = t("secs", {n: Math.ceil(left / 1000)});
     if (left <= 0) { stopTimer(); submit($("answerInput").value, true); }
   };
@@ -1296,8 +1623,6 @@ function submit(input, timedOut) {
   const a = match(q, input);
   const r = { qid: q.id, input: String(input || "").trim(), name: a ? a.name : null, p: a ? a.p : null, pts: a ? tierOf(a.p).pts : 0, timedOut: !!timedOut };
   S.results[S.idx] = r; S.answered = true;
-  const st = document.querySelector(".stage"), top = st.getBoundingClientRect().top;
-  if (top < 0 || top > window.innerHeight * .5) st.scrollIntoView({block: "start", behavior: "smooth"});
   renderVerdict(r, true);
 }
 function fmtP(p) { return (p >= 1 ? String(Math.round(p)) : String(p).replace(".", lang === "de" ? "," : ".")) + " %"; }
@@ -1311,16 +1636,20 @@ function renderVerdict(r, animate) {
     const x = tierByPts(r.pts) || tierOf(r.p);
     b.style.setProperty("--tc", x.css); b.classList.add("t-" + x.key);
     $("bTier").textContent = tName(x); $("bKm").textContent = "+" + KM(r.pts) + " km"; $("bKmh").textContent = x.kmh + " km/h";
-    $("vHead").textContent = (x.key === "legend" ? t("blitz") : "") + r.name + (norm(r.name) !== norm(r.input) && r.input ? t("recog", {x: r.input}) : "");
+    $("vHead").textContent = (x.key === "legend" ? t("blitz") : "") + r.name + (r.input && norm(r.name) !== norm(r.input) ? t("recog", {x: r.input}) : "");
     $("vSub").textContent = r.p != null ? t("est", {p: fmtP(r.p)}) : "";
-    if (animate) { Scene.boost(x.kmh); if (x.key === "legend") setTimeout(Scene.flash, 650); }
+    if (animate) {
+      Scene.boost(x.kmh);
+      if (x.key === "legend") { setTimeout(Scene.flash, 650); setTimeout(() => Scene.celebrate("legend"), 300); }
+      else if (x.key === "epic") setTimeout(() => Scene.celebrate("epic"), 300);
+    }
   } else {
     b.style.setProperty("--tc", "var(--muted)");
     $("bTier").textContent = r.input ? t("bWrong") : (r.timedOut ? t("bTime") : t("bPass")); $("bKm").textContent = "0 km"; $("bKmh").textContent = "0 km/h";
     $("vHead").textContent = r.input ? t("wrongHead", {x: r.input}) : (r.timedOut ? t("timeHead") : t("passHead"));
     const top = q.answers.slice().sort((x, y) => y.p - x.p)[0];
     $("vSub").textContent = t("topWas", {x: top.name});
-    if (animate) { if (r.input) Scene.jam(t("bau"), t("bauSub")); else Scene.cruise(0); }
+    if (animate) { if (r.input) { Scene.jam(t("bau"), t("bauSub")); const p = $("panel"); p.classList.remove("shake"); void p.offsetWidth; if (!reduceMotion) p.classList.add("shake"); } else Scene.cruise(0); }
   }
   if (animate) { void b.offsetWidth; b.classList.add("pop"); }
   setTimeout(() => setProgress(after, S.mode === "eu" ? S.idx + 1 : 0), animate ? 350 : 0);
@@ -1334,7 +1663,7 @@ function renderVerdict(r, animate) {
   setTimeout(() => $("nextBtn").focus({preventScroll: true}), 30);
 }
 function next() {
-  if (S.idx < 6) { S.idx++; S.answered = false; renderQuestion(); return; }
+  if (S.idx < 6) { S.idx++; S.answered = false; enter(); renderQuestion(); return; }
   if (!S.train) saveResult(S.mode, S.results);
   showResult(true);
 }
@@ -1346,16 +1675,21 @@ function showResult(animate) {
     Scene.cruise(eu ? 30 : (km >= ROUTE_MAX ? 0 : 40));
     if (eu) Scene.place(S.places[6]);
     else Scene.sign(km >= ROUTE_MAX ? cityLabel("München").toUpperCase() : cityLabel(c[0]).toUpperCase(), km >= ROUTE_MAX ? t("goalSign") : t("endHere"));
+    if (km >= 500) setTimeout(() => Scene.celebrate(km >= 650 ? "legend" : "epic"), 400);
   }
   $("resLabel").textContent = S.train ? t("resPractice") : t("resLabel", {n: roundNo});
-  $("resTotal").textContent = ""; $("resTotal").append(String(km));
-  const sm = document.createElement("small"); sm.textContent = t("ofKm"); $("resTotal").appendChild(sm);
+  const tot = $("resTotal"); tot.textContent = "";
+  const num = document.createElement("span"); tot.appendChild(num);
+  const sm = document.createElement("small"); sm.textContent = t("ofKm"); tot.appendChild(sm);
+  if (animate && !reduceMotion) { const t0 = performance.now(); const step = (now) => { const f = Math.min(1, (now - t0) / 1100); num.textContent = Math.round(km * (1 - Math.pow(1 - f, 3))); if (f < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
+  else num.textContent = km;
   if (eu) $("resWhere").textContent = t("euRes", {n: S.results.filter(r => r.pts > 0).length});
   else { const n = nextCity(km); $("resWhere").textContent = km >= ROUTE_MAX ? t("allWay") : t("reached", {c: cityLabel(c[0])}) + (n ? t("missing", {c: cityLabel(n[0]), km: n[1] - km}) : ""); }
   renderRows();
   const marks = S.results.map((r, i) => (eu ? CBY[S.places[i]].flag : "") + (r.pts === 0 ? "🚧" : tierByPts(r.pts).emoji)).join(eu ? " " : "");
-  const head = eu ? "🇪🇺 Eurillion · " + (S.train ? t("practice") : (lang === "en" ? "Day " : "Tag ") + roundNo) : "🚗 Freie Fahrt · " + (S.train ? t("practice") : (lang === "en" ? "Day " : "Tag ") + roundNo);
-  $("shareText").textContent = head + "\n" + marks + "\n" + km + " km" + (eu ? "" : " · " + (lang === "en" ? "to " : "bis ") + cityLabel(km >= ROUTE_MAX ? "München" : c[0]));
+  const head = "🏎️ Vollgas " + (eu ? (lang === "en" ? "Europe" : "Europa") : (lang === "en" ? "Germany" : "Deutschland")) + " · " + (S.train ? t("practice") : (lang === "en" ? "Day " : "Tag ") + roundNo);
+  const url = CFG.publicUrl ? "\n" + CFG.publicUrl : "";
+  $("shareText").textContent = head + "\n" + marks + "\n" + km + " km" + (eu ? "" : " · " + (lang === "en" ? "to " : "bis ") + cityLabel(km >= ROUTE_MAX ? "München" : c[0])) + url;
   $("copyToast").textContent = "";
 }
 function renderRows() {
@@ -1366,12 +1700,12 @@ function renderRows() {
     const tr = document.createElement("tr");
     const td1 = document.createElement("td"); td1.textContent = qText(q);
     const td2 = document.createElement("td"); td2.textContent = r.name || (r.input ? "„" + r.input + "“ 🚧" : "–");
-    if (!S.train) {
+    if (!S.train && backend !== "local") {
       const key = dayKey(S.mode);
-      const others = players.filter(p => p.id !== myId && p.tage && p.tage[key]).map(p => {
-        const a = (p.tage[key].antworten || [])[i];
+      const others = players.filter(p => p.id !== myId && p.tage && p.tage[key] && p.tage[key].antworten).map(p => {
+        const a = p.tage[key].antworten[i];
         return a && a.q === r.qid ? nameOf(p) + ": " + (a.n || "🚧") + " (" + KM(a.p) + " km)" : null;
-      }).filter(Boolean);
+      }).filter(Boolean).slice(0, 12);
       if (others.length) { const d = document.createElement("div"); d.className = "friends"; d.textContent = others.join(" · "); td2.appendChild(d); }
     }
     const td3 = document.createElement("td");
@@ -1394,6 +1728,10 @@ $("passBtn").onclick = () => { $("answerInput").value = ""; submit("", false); }
 $("nextBtn").onclick = next;
 $("trainBtn").onclick = startTraining;
 $("switchBtn2").onclick = toModeSelect;
+$("boardBtn").onclick = () => openBoard(true);
+$("closeBoard").onclick = () => openBoard(false);
+$("scrim").onclick = () => openBoard(false);
+document.addEventListener("keydown", e => { if (e.key === "Escape") openBoard(false); });
 $("copyBtn").onclick = () => {
   const text = $("shareText").textContent;
   const ok = () => { $("copyToast").textContent = t("copied"); };
@@ -1406,10 +1744,14 @@ $("tabAll").onclick = () => setTab("all");
 $("nickForm").addEventListener("submit", e => {
   e.preventDefault();
   const v = $("nickInput").value.trim().slice(0, 24);
-  if (!db || !myId || !v) return;
-  const doc = Object.assign({}, myDoc || {}, {name: v});
-  if (!doc.tage) doc.tage = {};
-  myDoc = doc; writeMyDoc(doc);
+  if (!v) return;
+  lsPatch({nick: v});
+  if (backend === "claude" && db && myId && canWrite) {
+    const doc = Object.assign({}, myDoc || {}, {name: v});
+    if (!doc.tage) doc.tage = {};
+    myDoc = doc; writeMyDoc(doc);
+  } else if (backend === "local") players = localPlayers();
+  renderBoard();
   $("nickToast").textContent = t("savedAs", {x: v});
 });
 
@@ -1420,7 +1762,9 @@ $("nickForm").addEventListener("submit", e => {
 })();
 const saved0 = lsGet();
 lang = saved0.lang === "en" ? "en" : "de";
+if (saved0.nick) $("nickInput").value = saved0.nick;
 Scene.start();
+window.__vollgas = { match, QBYID };
 
 function boot(saved) {
   if (saved && saved.S && saved.day === TODAY && saved.S.mode) {
@@ -1428,7 +1772,7 @@ function boot(saved) {
     setBrand(); applyLang(); buildRoute(); setTab(S.mode); show(S.view);
     if (S.view === "game") renderQuestion(); else if (S.view === "result") showResult(true); else renderStart();
   } else {
-    setBrand(); applyLang(); show("mode"); Scene.cruise(60); Scene.sign("A7 · HAMBURG", (lang === "en" ? "Munich" : "München") + " 770 km");
+    setBrand(); applyLang(); buildRoute(); show("mode"); Scene.cruise(60); Scene.sign("A7 · HAMBURG", (lang === "en" ? "Munich" : "München") + " 770 km");
     renderBoard();
   }
   initShared();

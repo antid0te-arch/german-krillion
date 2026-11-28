@@ -1,0 +1,137 @@
+<canvas id="scene" role="img" aria-label=""></canvas>
+<div class="flashbox" id="flashbox"></div>
+
+<div class="ui">
+  <div class="topbar">
+    <div class="brand glass">
+      <svg class="logo" viewBox="0 0 100 100" aria-hidden="true">
+        <defs><clipPath id="lc"><rect width="100" height="100" rx="20"/></clipPath></defs>
+        <g clip-path="url(#lc)" id="lgDe"><rect width="100" height="34" fill="#16181a"/><rect y="33" width="100" height="34" fill="#d0251c"/><rect y="66" width="100" height="34" fill="#f2b705"/></g>
+        <g clip-path="url(#lc)" id="lgEu" hidden><rect width="100" height="100" fill="#1f3f99"/><g fill="#f2c200" id="lgStars"></g></g>
+        <g stroke="#fff" stroke-width="3.5" stroke-linecap="round"><path d="M6 46h16M2 55h18M8 64h12"/></g>
+        <g transform="translate(20 72) scale(.66)" stroke="#16181a" stroke-width="3" stroke-linejoin="round">
+          <path d="M0 -12L0 -26Q2 -30 10 -31L30 -32L44 -46Q48 -49 56 -49L80 -49Q86 -49 90 -44L100 -32L112 -30Q118 -29 118 -22L118 -12Z" fill="#fff"/>
+          <path d="M47 -44L56 -46L79 -46L88 -33L37 -33Z" fill="#16181a"/>
+          <circle cx="24" cy="-10" r="11" fill="#16181a"/><circle cx="94" cy="-10" r="11" fill="#16181a"/>
+          <circle cx="24" cy="-10" r="5" fill="#f2b705" stroke="none"/><circle cx="94" cy="-10" r="5" fill="#f2b705" stroke="none"/>
+        </g>
+      </svg>
+      <div><h1>Voll<em>gas</em></h1><small id="brandSub"></small></div>
+    </div>
+    <div class="hud glass" aria-hidden="true">
+      <svg class="gauge" viewBox="0 0 100 56">
+        <path d="M8 50 A42 42 0 0 1 92 50" fill="none" stroke="var(--line)" stroke-width="7" stroke-linecap="round"/>
+        <path id="gaugeArc" d="M8 50 A42 42 0 0 1 92 50" fill="none" stroke="var(--red)" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/>
+        <g class="needle" id="needle"><line x1="50" y1="50" x2="50" y2="14" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/></g>
+        <circle cx="50" cy="50" r="5" fill="var(--ink)"/>
+      </svg>
+      <div class="speed" id="speedBox"><b id="speedNum">0</b><br><span>km/h</span></div>
+      <div class="odo"><b id="odoKm">0 km</b><br><span id="odoNext"></span></div>
+    </div>
+    <div class="tools glass">
+      <div class="seg" role="group" aria-label="Sprache / Language">
+        <button type="button" id="langDe" aria-pressed="true">DE</button>
+        <button type="button" id="langEn" aria-pressed="false">EN</button>
+      </div>
+      <button type="button" class="small" id="boardBtn" data-i="boardBtn"></button>
+    </div>
+  </div>
+
+  <div class="routebar glass" id="routebar" hidden><div class="route" id="route" aria-hidden="true"></div></div>
+
+  <div class="stagewrap">
+    <main class="panel glass" id="panel">
+      <section id="vMode">
+        <span class="label" data-i="chooseLabel"></span>
+        <h2 data-i="chooseHead"></h2>
+        <p class="hint" data-i="chooseIntro"></p>
+        <div class="modes">
+          <button type="button" class="modecard" id="pickDe">
+            <span class="mt"><span class="mflag de"></span><span data-i="modeDeTitle"></span></span>
+            <span class="ms" data-i="modeDeSub"></span>
+            <span class="ml" data-i="modeDeLang"></span>
+          </button>
+          <button type="button" class="modecard" id="pickEu">
+            <span class="mt"><span class="mflag eu"></span><span data-i="modeEuTitle"></span></span>
+            <span class="ms" data-i="modeEuSub"></span>
+            <span class="ml" data-i="modeEuLang"></span>
+          </button>
+        </div>
+        <p class="foot" data-i="footer"></p>
+      </section>
+
+      <section id="vStart" hidden>
+        <span class="label" data-i="howLabel"></span>
+        <h2 id="startHead"></h2>
+        <p id="startIntro"></p>
+        <ul class="tiers" id="tierList"></ul>
+        <div class="row" id="startRow"></div>
+        <p class="hint" id="startHint" style="margin-top:14px"></p>
+      </section>
+
+      <section id="vGame" hidden>
+        <div class="qhead">
+          <span class="label" id="qCat"></span>
+          <div class="dots" id="dots" aria-hidden="true"></div>
+        </div>
+        <div class="question" id="qText"></div>
+        <div id="askBox">
+          <div class="timer" id="timer" aria-hidden="true"><div id="timerBar"></div></div>
+          <form class="answerform" id="answerForm" autocomplete="off">
+            <input type="text" id="answerInput" maxlength="60" autocapitalize="off" spellcheck="false">
+            <button type="submit" class="cta" data-i="go"></button>
+          </form>
+          <div class="row" style="margin-top:10px"><button type="button" class="ghost small" id="passBtn" data-i="pass"></button><span class="hint" id="timeLeft"></span></div>
+        </div>
+        <div id="verdictBox" hidden>
+          <div class="verdict">
+            <div class="badge" id="badge"><div class="bt" id="bTier"></div><div class="bk" id="bKm"></div><div class="bs" id="bKmh"></div></div>
+            <div>
+              <h2 id="vHead"></h2>
+              <p class="hint" id="vSub"></p>
+            </div>
+          </div>
+          <span class="label" data-i="rarer"></span>
+          <ul class="chips" id="rareChips"></ul>
+          <button type="button" class="cta" id="nextBtn"></button>
+        </div>
+      </section>
+
+      <section id="vResult" hidden>
+        <span class="label" id="resLabel"></span>
+        <div class="total" id="resTotal"></div>
+        <p class="hint" id="resWhere"></p>
+        <div class="tablewrap"><table>
+          <thead><tr><th data-i="thQ"></th><th data-i="thA"></th><th data-i="thR"></th><th class="n">km</th></tr></thead>
+          <tbody id="resRows"></tbody>
+        </table></div>
+        <div class="share" id="shareText"></div>
+        <div class="row">
+          <button type="button" class="cta" id="copyBtn" data-i="copy"></button>
+          <button type="button" class="ghost" id="trainBtn" data-i="practice"></button>
+          <button type="button" class="ghost" id="switchBtn2" data-i="switchMode"></button>
+        </div>
+        <div class="toast" id="copyToast" role="status"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer glass" id="drawer" aria-label="Rangliste">
+  <div class="dhead"><span class="label" data-i="boardLabel"></span><button type="button" class="ghost small close" id="closeBoard" data-i="close"></button></div>
+  <h2 data-i="boardHead"></h2>
+  <div class="seg tabs" role="group">
+    <button type="button" id="tabDe" aria-pressed="true" data-i="tabDe"></button>
+    <button type="button" id="tabEu" aria-pressed="false" data-i="tabEu"></button>
+    <button type="button" id="tabAll" aria-pressed="false" data-i="tabAll"></button>
+  </div>
+  <ul class="board" id="board"></ul>
+  <div class="empty" id="boardEmpty"></div>
+  <form class="nick" id="nickForm">
+    <input type="text" id="nickInput" maxlength="24">
+    <button type="submit" class="small" data-i="save"></button>
+  </form>
+  <div class="toast" id="nickToast" role="status"></div>
+  <div class="legal" id="legal" hidden><a href="impressum.html" data-i="impressum"></a><a href="datenschutz.html" data-i="privacy"></a></div>
+</aside>
