@@ -5,5 +5,5 @@
 window.VOLLGAS_CONFIG = {
   supabaseUrl: "",   // z. B. "https://abcdefgh.supabase.co"
   supabaseKey: "",   // "anon public" key aus Project Settings → API
-  publicUrl: ""      // eure Adresse, erscheint im Teilen-Text, z. B. "https://name.github.io/vollgas"
+  publicUrl: "https://antid0te-arch.github.io/german-krillion/"      // eure Adresse, erscheint im Teilen-Text, z. B. "https://name.github.io/vollgas"
 };
