@@ -1,0 +1,1224 @@
+(function () {
+"use strict";
+const CFG = (typeof window.VOLLGAS_CONFIG === "object" && window.VOLLGAS_CONFIG) || {};
+const ALL_RAW = RAW.concat(typeof RAW_NEU !== "undefined" ? RAW_NEU : []);
+const ALL_EU = EURAW.concat(typeof EURAW_NEU !== "undefined" ? EURAW_NEU : []);
+const RETIRED = ["amt", "wiesn", "jugend", "firmen", "erfind"];
+
+/* ---------- Texte ---------- */
+const I18N = {
+de: {
+  sub_de: "Deutschland", sub_eu: "Europa", sub_none: "Das Quiz für seltene Antworten",
+  chooseLabel: "Spielmodus", chooseHead: "Wohin geht die Fahrt?",
+  chooseIntro: "Jeden Tag 7 Fragen. Richtig ist gut, selten ist besser: Je weniger Leute deine Antwort geben würden, desto mehr Gas gibst du.",
+  modeDeTitle: "Deutschland", modeDeSub: "Über die Autobahn von Hamburg nach München. 48 Kategorien rund um Deutschland.",
+  modeDeLang: "Startet auf Deutsch", modeEuTitle: "Europa",
+  modeEuSub: "Roadtrip durch 17 europäische Hauptstädte. Jede Frage spielt in einem anderen Land, und du fährst durch dessen Hauptstadt.",
+  modeEuLang: "Startet auf Englisch",
+  howLabel: "So geht's",
+  deHead: "Seltene Antworten geben Vollgas.",
+  deIntro: "Mit 7 Antworten fährst du von Hamburg Richtung München. Pro Frage hast du 30 Sekunden und beliebig viele Versuche: Falsche Antworten kosten nichts, probier einfach die nächste. Halb geschrieben reicht oft: Wir erkennen auch Anfänge und kleine Tippfehler. Je seltener deine richtige Antwort, desto höher die Stufe. Falsche Antwort? Baustelle.",
+  euHead: "Sieben Länder, sieben Hauptstädte.",
+  euIntro: "Jede Frage spielt in einem anderen Land, und du fährst durch dessen Hauptstadt: Berlin, Paris, Lissabon, Prag … Falsch geraten? Einfach weiter probieren, bis die Zeit um ist. Je seltener deine richtige Antwort, desto höher die Stufe und desto mehr Gas gibst du.",
+  start: "Losfahren", myRun: "Meine Fahrt", practice: "Probefahrt", switchMode: "Modus wechseln",
+  doneDe: "Heute bist du schon gefahren: {km} km, bis {c}. Morgen gibt's neue Fragen.",
+  doneEu: "Deine Tour für heute ist gefahren: {km} km. Morgen gibt's eine neue Route.",
+  startHint: "Die Tagesfahrt zählt für die Rangliste und geht nur einmal am Tag. Probefahrten gehen immer.",
+  todayRoute: "Heutige Route: ",
+  qOf: "Frage {n} von 7", ph: "Deine Antwort …", go: "Gas geben", pass: "Passen", secs: "{n} Sekunden",
+  rarer: "Noch seltener wären gewesen", next: "Nächste Frage", arrive: "Ankommen",
+  blitz: "Geblitzt! ", recog: " (erkannt aus „{x}“)", est: "Geschätzt nennen das etwa {p} der Spieler.",
+  tryAgain: "„{x}“ steht nicht auf der Liste. Versuch’s nochmal!", already: "„{x}“ hast du schon probiert.", triedLbl: "Probiert: ",
+  wrongHead: "Baustelle! „{x}“ steht nicht auf unserer Liste.", timeHead: "Zeit abgelaufen, Motor aus.", passHead: "Kurz auf den Rastplatz.",
+  topWas: "Die häufigste Antwort wäre „{x}“ gewesen.", bWrong: "Baustelle", bTime: "Zeit um", bPass: "Rastplatz",
+  noRarer: "Nichts. Seltener geht's nicht.",
+  resLabel: "Deine Fahrt · Tag {n}", resPractice: "Probefahrt (zählt nicht)", ofKm: " von 770 km",
+  reached: "Du bist bis {c} gekommen.", missing: " Bis {c} hätten noch {km} km gefehlt.", allWay: "Du bist bis München durchgefahren. Respekt.",
+  euRes: "Du hast in {n} von 7 Ländern gepunktet.",
+  thQ: "Frage", thA: "Deine Antwort", thR: "Stufe",
+  copy: "Ergebnis kopieren", copied: "Kopiert. Ab damit in den Gruppenchat.", copySel: "Text markiert. Jetzt mit Strg+C oder lange drücken kopieren.",
+  boardBtn: "Rangliste", boardLabel: "Rangliste", boardHead: "Wer kam am weitesten?", close: "Schließen",
+  tabDe: "Deutschland", tabEu: "Europa", tabAll: "Gesamt",
+  emptyToday: "Heute ist hier noch niemand losgefahren. Fahr vor!", emptyAll: "Noch keine Fahrten.",
+  untilC: " · bis {c}", countries: " · {n}/7 Länder", runs: " · {n} Fahrten", run1: " · 1 Fahrt",
+  nickPh: "Dein Name", save: "Speichern", savedAs: "Gespeichert als „{x}“.",
+  readonly: "Du kannst zuschauen, aber nicht eintragen. Bitte die Person, die dir den Link geschickt hat, um Mitspiel-Rechte.",
+  local: "Nur auf diesem Gerät: Hier siehst du deine eigenen Fahrten.",
+  signin: "Melde dich an, um in der Rangliste mitzufahren. Spielen kannst du trotzdem.",
+  loading: "Rangliste wird geladen …", unreach: "Die Rangliste ist gerade nicht erreichbar.",
+  footer: "Die Seltenheitswerte sind geschätzt. Gezählt werden nur Antworten aus unserer Liste. Bitte nicht im echten Straßenverkehr nachmachen.",
+  toCity: "noch {km} km bis {c}", goal: "Ziel erreicht: München",
+  bau: "BAUSTELLE", bauSub: "Antwort ungültig", endHere: "Endstation für heute", goalSign: "Ziel erreicht!",
+  pct: "{p} der Spieler", pctMin: "ab {a}", pctRange: "{a} bis {b}", pctMax: "unter {a}",
+  sceneDe: "Animation: dein Auto fährt über die Autobahn Richtung München", sceneEu: "Animation: dein Auto fährt durch europäische Hauptstädte",
+  install: "App installieren", iosHead: "Vollgas auf den Home-Bildschirm", iosStep1: "Tippe unten in Safari auf das Teilen-Symbol (Quadrat mit Pfeil nach oben).", iosStep2: "Wähle „Zum Home-Bildschirm“.", iosStep3: "Tippe auf „Hinzufügen“. Vollgas startet dann wie eine App, ohne Browserleiste.", back: "Zurück", installed: "Installiert!",
+  sign1: "A7 · Frage {n}", impressum: "Impressum", privacy: "Datenschutz", guest: "Gast"
+},
+en: {
+  sub_de: "Germany", sub_eu: "Europe", sub_none: "The quiz for rare answers",
+  chooseLabel: "Game mode", chooseHead: "Where are you driving today?",
+  chooseIntro: "7 questions a day. Right is good, rare is better: the fewer people would give your answer, the faster you go.",
+  modeDeTitle: "Germany", modeDeSub: "On the Autobahn from Hamburg to Munich. 48 categories all about Germany.",
+  modeDeLang: "Starts in German", modeEuTitle: "Europe",
+  modeEuSub: "A road trip through 17 European capitals. Every question is set in a different country and you drive through its capital.",
+  modeEuLang: "Starts in English",
+  howLabel: "How it works",
+  deHead: "Rare answers mean full throttle.",
+  deIntro: "Drive from Hamburg towards Munich with 7 answers. You get 30 seconds per question and as many tries as you like: wrong answers cost nothing, just try the next one. Half a word is often enough: we recognise beginnings and small typos. The rarer your correct answer, the higher its rarity. Wrong answer? Roadworks.",
+  euHead: "Seven countries, seven capitals.",
+  euIntro: "Each question is set in a different country and you drive through its capital: Berlin, Paris, Lisbon, Prague … Wrong guess? Keep trying until time runs out. The rarer your correct answer, the higher its rarity and the faster you go.",
+  start: "Hit the road", myRun: "My run", practice: "Test drive", switchMode: "Switch mode",
+  doneDe: "You already drove today: {km} km, as far as {c}. New questions tomorrow.",
+  doneEu: "You finished today's tour: {km} km. A new route tomorrow.",
+  startHint: "The daily run counts for the leaderboard and can be played once a day. Test drives are unlimited.",
+  todayRoute: "Today's route: ",
+  qOf: "Question {n} of 7", ph: "Your answer …", go: "Step on it", pass: "Pass", secs: "{n} seconds",
+  rarer: "Even rarer answers", next: "Next question", arrive: "Arrive",
+  blitz: "Speed camera! ", recog: " (from “{x}”)", est: "Roughly {p} of players would say this.",
+  tryAgain: "“{x}” isn't on the list. Try again!", already: "You already tried “{x}”.", triedLbl: "Tried: ",
+  wrongHead: "Roadworks! “{x}” is not on our list.", timeHead: "Time's up, engine off.", passHead: "Quick stop at the rest area.",
+  topWas: "The most common answer was “{x}”.", bWrong: "Roadworks", bTime: "Time's up", bPass: "Rest stop",
+  noRarer: "Nothing. You can't get any rarer.",
+  resLabel: "Your run · Day {n}", resPractice: "Test drive (doesn't count)", ofKm: " of 770 km",
+  reached: "You made it to {c}.", missing: " {km} km short of {c}.", allWay: "You drove all the way to Munich. Respect.",
+  euRes: "You scored in {n} of 7 countries.",
+  thQ: "Question", thA: "Your answer", thR: "Rarity",
+  copy: "Copy result", copied: "Copied. Drop it in the group chat.", copySel: "Text selected. Copy it with Ctrl+C or a long press.",
+  boardBtn: "Leaderboard", boardLabel: "Leaderboard", boardHead: "Who got the furthest?", close: "Close",
+  tabDe: "Germany", tabEu: "Europe", tabAll: "All time",
+  emptyToday: "Nobody has driven here today. Lead the way!", emptyAll: "No runs yet.",
+  untilC: " · to {c}", countries: " · {n}/7 countries", runs: " · {n} runs", run1: " · 1 run",
+  nickPh: "Your name", save: "Save", savedAs: "Saved as “{x}”.",
+  readonly: "You can watch but not post scores. Ask whoever sent you the link for player access.",
+  local: "This device only: you see your own runs here.",
+  signin: "Sign in to join the leaderboard. You can still play.",
+  loading: "Loading leaderboard …", unreach: "The leaderboard can't be reached right now.",
+  footer: "Rarity values are estimates. Only answers on our list count. Please don't try this on real roads.",
+  toCity: "{km} km to {c}", goal: "Destination: Munich",
+  bau: "ROADWORKS", bauSub: "Answer not valid", endHere: "End of the road today", goalSign: "You made it!",
+  pct: "{p} of players", pctMin: "{a} or more", pctRange: "{a} to {b}", pctMax: "under {a}",
+  sceneDe: "Animation: your car drives along the Autobahn towards Munich", sceneEu: "Animation: your car drives through European capitals",
+  install: "Install app", iosHead: "Add Vollgas to your home screen", iosStep1: "In Safari, tap the Share icon (square with an arrow pointing up).", iosStep2: "Choose “Add to Home Screen”.", iosStep3: "Tap “Add”. Vollgas then opens like an app, without the browser bar.", back: "Back", installed: "Installed!",
+  sign1: "A7 · Question {n}", impressum: "Legal notice", privacy: "Privacy", guest: "Guest"
+}};
+const TIER_NAMES = { de: ["Gewöhnlich","Selten","Sehr selten","Episch","Legendär"], en: ["Common","Rare","Very rare","Epic","Legendary"] };
+const CAT_EN = {"Städte":"Cities","Politik & Länder":"Politics & states","Autobahn":"Autobahn","Landschaft":"Landscape","Reisen":"Travel","Essen":"Food","Trinken":"Drinks","Feiertage":"Holidays","Fußball":"Football","Kultur":"Culture","Musik":"Music","Spieleabend":"Game night","Technik":"Technology","Sprache":"Language","Leute":"People","Amtsstube":"Bureaucracy","Fernsehen":"TV","Sport":"Sport","Wirtschaft":"Business","Natur":"Nature"};
+const Q_EN = {
+  staedte:"Name a German city with over 100,000 inhabitants.", landeshst:"Name a German state capital.", laender:"Name a German federal state.",
+  kanzler:"Name a German chancellor.", autos:"Name a German car brand (past or present).", "flüsse":"Name a river in Germany.",
+  inseln:"Name a German island.", berge:"Name a mountain in Germany.", sehens:"Name a sight or landmark in Germany.",
+  wurst:"Name a German sausage.", gerichte:"Name a typical German dish.", bier:"Name a German beer brand.",
+  suess:"Name a German sweet or candy brand.", weihn:"Name a German Christmas treat.",
+  vereine:"Name a club that has played in the Bundesliga.", kompon:"Name a German composer.", bands:"Name a German band.",
+  grimm:"Name a character from the Brothers Grimm fairy tales.", spiele:"Name a board or card game from Germany.",
+  woerter:"Name a German word that is also used in English.", namen:"Name one of the 100 most common German surnames.",
+  kennz:"Name a German licence plate code (e.g. HH).", nachbarn:"Name a country that borders Germany.", parteien:"Name a party that sits or sat in the Bundestag.",
+  brot:"Name a German type of bread or bread roll.", kaese:"Name a cheese from Germany.", tv:"Name a German TV show or series.",
+  sport:"Name a German athlete.", brauch:"Name a German holiday or tradition.",
+  dichter:"Name a German-language writer.", wald:"Name an animal that lives in German forests.",
+  wm2014:"Name a player from Germany's 2014 World Cup winning squad.", praes:"Name a German Federal President.",
+  hamburg:"Name a district of Hamburg.", berlin:"Name a Berlin borough or neighbourhood.", ringbahn:"Name a station on Berlin's Ringbahn.",
+  bayern:"Name a town or city in Bavaria.", nrw:"Name a town or city in North Rhine-Westphalia.", ostsee:"Name a place on Germany's Baltic coast.",
+  rammstein:"Name a Rammstein song.", ritter:"Name a Ritter Sport flavour.", haribo:"Name a Haribo product.",
+  tatort:"Name a city or region where a 'Tatort' episode is set.", dax:"Name a company that is or was in the DAX.",
+  bierreim:"Name a German word that rhymes with „Bier“.", schnee:"Name a German word that starts with „Schnee“.",
+  doener:"Name something that goes in or on a döner kebab.", karneval:"Name a word from German carnival."
+};
+const EXTRA_ALIASES = {
+  staedte: {"München":"Munich","Köln":"Cologne","Nürnberg":"Nuremberg","Hannover":"Hanover","Braunschweig":"Brunswick"},
+  landeshst: {"München":"Munich","Hannover":"Hanover"},
+  laender: {"Bayern":"Bavaria","Sachsen":"Saxony","Hessen":"Hesse","Niedersachsen":"Lower Saxony","Thüringen":"Thuringia","Nordrhein-Westfalen":"North Rhine-Westphalia","Rheinland-Pfalz":"Rhineland-Palatinate","Sachsen-Anhalt":"Saxony-Anhalt","Mecklenburg-Vorpommern":"Mecklenburg-Western Pomerania"},
+  nachbarn: {"Frankreich":"France","Österreich":"Austria","Schweiz":"Switzerland","Polen":"Poland","Niederlande":"Netherlands|The Netherlands","Dänemark":"Denmark","Belgien":"Belgium","Tschechien":"Czech Republic|Czechia","Luxemburg":"Luxembourg"},
+  "flüsse": {"Donau":"Danube","Rhein":"Rhine","Mosel":"Moselle"},
+  sehens: {"Kölner Dom":"Cologne Cathedral","Brandenburger Tor":"Brandenburg Gate","Berliner Mauer":"Berlin Wall"},
+  gerichte: {"Brezel":"Pretzel","Knödel":"Dumplings","Kartoffelsalat":"Potato salad","Schweinshaxe":"Pork knuckle","Kartoffelpuffer":"Potato pancakes"},
+  vereine: {"Bayern München":"Bayern Munich"},
+  bayern: {"München":"Munich","Nürnberg":"Nuremberg"}, nrw: {"Köln":"Cologne"},
+  "fr-stadt": {"Straßburg":"Strasbourg","Dünkirchen":"Dunkirk"},
+  "fr-essen": {"Escargots":"Snails","Froschschenkel":"Frog legs|Frogs legs","Zwiebelsuppe":"Onion soup|French onion soup"},
+  "it-stadt": {"Rom":"Rome","Mailand":"Milan","Venedig":"Venice","Neapel":"Naples","Florenz":"Florence","Genua":"Genoa","Syrakus":"Syracuse"},
+  "it-essen": {"Gelato":"Ice cream"}, "it-fussball": {"Inter Mailand":"Inter Milan","AS Rom":"AS Roma"},
+  "es-essen": {"Serranoschinken":"Ham|Serrano ham"},
+  "pt-stadt": {"Lissabon":"Lisbon"}, "pt-essen": {"Sardinen":"Sardines","Bacalhau":"Cod|Salt cod","Portwein":"Port wine"},
+  "pt-fussball": {"Sporting Lissabon":"Sporting Lisbon|Sporting CP"},
+  "nl-stadt": {"Den Haag":"The Hague|Hague"}, "nl-essen": {"Pommes":"Fries|French fries","Hering":"Herring","Pannenkoeken":"Pancakes","Drop":"Liquorice|Licorice"},
+  "at-stadt": {"Wien":"Vienna"}, "at-essen": {"Apfelstrudel":"Apple strudel","Gulasch":"Goulash","Knödel":"Dumplings"},
+  "ch-stadt": {"Genf":"Geneva","Luzern":"Lucerne"}, "ch-essen": {"Käsefondue":"Cheese fondue","Schweizer Schokolade":"Swiss chocolate"},
+  "be-stadt": {"Brüssel":"Brussels","Brügge":"Bruges","Antwerpen":"Antwerp","Gent":"Ghent","Ostende":"Ostend"},
+  "be-essen": {"Pommes":"Fries|French fries|Chips","Waffeln":"Waffles","Pralinen":"Chocolate|Pralines","Muscheln":"Mussels"},
+  "be-fussball": {"FC Brügge":"Club Brugge|Bruges","Standard Lüttich":"Standard Liege"},
+  "gr-stadt": {"Athen":"Athens","Korfu":"Corfu","Rhodos":"Rhodes","Korinth":"Corinth","Piräus":"Piraeus"},
+  "gr-essen": {"Bauernsalat":"Greek salad","Oliven":"Olives"}, "gr-fussball": {"Olympiakos Piräus":"Olympiacos","AEK Athen":"AEK Athens"},
+  "pl-stadt": {"Warschau":"Warsaw","Krakau":"Krakow|Cracow"}, "pl-essen": {"Pierogi":"Dumplings","Wodka":"Vodka"},
+  "pl-fussball": {"Legia Warschau":"Legia Warsaw","Lech Posen":"Lech Poznan","Wisła Krakau":"Wisla Krakow"},
+  "cz-essen": {"Knödel":"Dumplings","Gulasch":"Goulash","Pilsner":"Beer|Pilsner Urquell"},
+  "dk-essen": {"Plundergebäck":"Danish|Pastry","Frikadeller":"Meatballs","Kanelsnegl":"Cinnamon roll|Cinnamon bun"},
+  "se-essen": {"Köttbullar":"Meatballs|Swedish meatballs","Zimtschnecke":"Cinnamon bun|Cinnamon roll","Knäckebrot":"Crispbread"},
+  "hu-essen": {"Gulasch":"Goulash","Paprikahuhn":"Chicken paprikash"},
+  "ie-essen": {"Irish Stew":"Stew","Whiskey":"Whisky"}
+};
+const COUNTRIES = [
+  {code:"de", de:"Deutschland", en:"Germany", cityDe:"Berlin", cityEn:"Berlin", flag:"🇩🇪", qs:["staedte","gerichte","vereine","berlin","sehens"]},
+  {code:"fr", de:"Frankreich", en:"France", inDe:"in Frankreich", ausDe:"aus Frankreich", cityDe:"Paris", cityEn:"Paris", flag:"🇫🇷"},
+  {code:"gb", de:"Großbritannien", en:"the United Kingdom", short:"UK", inDe:"in Großbritannien", ausDe:"aus Großbritannien", cityDe:"London", cityEn:"London", flag:"🇬🇧"},
+  {code:"it", de:"Italien", en:"Italy", inDe:"in Italien", ausDe:"aus Italien", cityDe:"Rom", cityEn:"Rome", flag:"🇮🇹"},
+  {code:"es", de:"Spanien", en:"Spain", inDe:"in Spanien", ausDe:"aus Spanien", cityDe:"Madrid", cityEn:"Madrid", flag:"🇪🇸"},
+  {code:"pt", de:"Portugal", en:"Portugal", inDe:"in Portugal", ausDe:"aus Portugal", cityDe:"Lissabon", cityEn:"Lisbon", flag:"🇵🇹"},
+  {code:"nl", de:"Niederlande", en:"the Netherlands", short:"Netherlands", inDe:"in den Niederlanden", ausDe:"aus den Niederlanden", cityDe:"Amsterdam", cityEn:"Amsterdam", flag:"🇳🇱"},
+  {code:"at", de:"Österreich", en:"Austria", inDe:"in Österreich", ausDe:"aus Österreich", cityDe:"Wien", cityEn:"Vienna", flag:"🇦🇹"},
+  {code:"ch", de:"Schweiz", en:"Switzerland", inDe:"in der Schweiz", ausDe:"aus der Schweiz", cityDe:"Bern", cityEn:"Bern", flag:"🇨🇭"},
+  {code:"be", de:"Belgien", en:"Belgium", inDe:"in Belgien", ausDe:"aus Belgien", cityDe:"Brüssel", cityEn:"Brussels", flag:"🇧🇪"},
+  {code:"gr", de:"Griechenland", en:"Greece", inDe:"in Griechenland", ausDe:"aus Griechenland", cityDe:"Athen", cityEn:"Athens", flag:"🇬🇷"},
+  {code:"pl", de:"Polen", en:"Poland", inDe:"in Polen", ausDe:"aus Polen", cityDe:"Warschau", cityEn:"Warsaw", flag:"🇵🇱"},
+  {code:"cz", de:"Tschechien", en:"Czechia", inDe:"in Tschechien", ausDe:"aus Tschechien", cityDe:"Prag", cityEn:"Prague", flag:"🇨🇿"},
+  {code:"dk", de:"Dänemark", en:"Denmark", inDe:"in Dänemark", ausDe:"aus Dänemark", cityDe:"Kopenhagen", cityEn:"Copenhagen", flag:"🇩🇰"},
+  {code:"se", de:"Schweden", en:"Sweden", inDe:"in Schweden", ausDe:"aus Schweden", cityDe:"Stockholm", cityEn:"Stockholm", flag:"🇸🇪"},
+  {code:"hu", de:"Ungarn", en:"Hungary", inDe:"in Ungarn", ausDe:"aus Ungarn", cityDe:"Budapest", cityEn:"Budapest", flag:"🇭🇺"},
+  {code:"ie", de:"Irland", en:"Ireland", inDe:"in Irland", ausDe:"aus Irland", cityDe:"Dublin", cityEn:"Dublin", flag:"🇮🇪"}
+];
+COUNTRIES.forEach(c => { if (!c.qs) c.qs = [c.code + "-stadt", c.code + "-essen", c.code + "-fussball"]; });
+const CBY = Object.fromEntries(COUNTRIES.map(c => [c.code, c]));
+const countryOfQ = {};
+COUNTRIES.forEach(c => c.qs.forEach(id => { if (c.code !== "de") countryOfQ[id] = c.code; }));
+
+let lang = "de";
+function t(key, vars) {
+  let s = (I18N[lang] && I18N[lang][key]) || I18N.de[key] || key;
+  if (vars) Object.keys(vars).forEach(k => { s = s.split("{" + k + "}").join(vars[k]); });
+  return s;
+}
+const cName = c => lang === "en" ? (c.short || c.en).replace(/^the /, "") : c.de;
+const cCity = c => lang === "en" ? c.cityEn : c.cityDe;
+const capFirst = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+/* ---------- Stufen ---------- */
+const TIERS = [
+  {key:"common", min:8,   pts:10,  kmh:100, emoji:"⬜"},
+  {key:"rare",   min:2,   pts:30,  kmh:150, emoji:"🟩"},
+  {key:"vrare",  min:.5,  pts:55,  kmh:200, emoji:"🟦"},
+  {key:"epic",   min:.15, pts:80,  kmh:250, emoji:"🟪"},
+  {key:"legend", min:0,   pts:100, kmh:300, emoji:"🟨"}
+];
+TIERS.forEach((x, i) => { x.i = i; x.css = "var(--t-" + x.key + ")"; });
+const TIER_RGB = {common: "#9aa3ab", rare: "#2fb35c", vrare: "#3d7ef0", epic: "#a35ce8", legend: "#ffb21f"};
+const tierOf = p => TIERS.find(x => p >= x.min);
+const tierByPts = pts => { let r = null; TIERS.forEach(x => { if (pts >= x.pts) r = x; }); return r; };
+const tName = x => TIER_NAMES[lang][x.i];
+const KM = pts => Math.round(pts * 1.1);
+const SECONDS = 30;
+const CITIES = [["Hamburg",0],["Hannover",150],["Göttingen",265],["Kassel",310],["Fulda",415],["Würzburg",515],["Nürnberg",620],["Ingolstadt",705],["München",770]];
+const ROUTE_MAX = 770;
+const cityLabel = n => lang === "en" ? ({"München":"Munich","Hannover":"Hanover","Nürnberg":"Nuremberg"}[n] || n) : n;
+const lastCity = km => CITIES.filter(c => c[1] <= km).pop();
+const nextCity = km => CITIES.find(c => c[1] > km);
+
+/* ---------- Normalisierung & Abgleich ---------- */
+function norm(s) {
+  return String(s).toLowerCase()
+    .replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss")
+    .replace(/ł/g,"l").replace(/ø/g,"o").replace(/æ/g,"ae").replace(/œ/g,"oe").replace(/å/g,"a")
+    .normalize("NFD").replace(/[̀-ͯ]/g,"")
+    .replace(/^(der|die|das|den|dem|ein|eine|the|a|an)\s+/,"")
+    .replace(/[^a-z0-9]/g,"");
+}
+// Variante ohne Umlaut-Auflösung, damit "Munchen" auch "München" trifft
+function norm2(s) { return norm(String(s).replace(/ä/g,"a").replace(/ö/g,"o").replace(/ü/g,"u").replace(/Ä/g,"A").replace(/Ö/g,"O").replace(/Ü/g,"U")); }
+function lev(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return 99;
+  let prev = Array.from({length: b.length + 1}, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i]; let best = i;
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (cur[j] < best) best = cur[j];
+    }
+    if (best > max) return 99;
+    prev = cur;
+  }
+  return prev[b.length];
+}
+const QUESTIONS = ALL_RAW.concat(ALL_EU).map(([id, text, cat, list]) => {
+  const seen = new Set();
+  const answers = [];
+  list.split(",").forEach(entry => {
+    const i = entry.lastIndexOf(":");
+    const names = entry.slice(0, i).split("|").map(s => s.trim()).filter(Boolean);
+    if (!names.length || seen.has(names[0])) return;
+    seen.add(names[0]);
+    const keys = new Set();
+    names.forEach(n => { keys.add(norm(n)); keys.add(norm2(n)); });
+    const words = new Set();
+    names.forEach(n => n.split(/[\s\-/]+/).forEach(w => { const k = norm(w); if (k.length >= 5) words.add(k); }));
+    answers.push({ name: names[0], keys: Array.from(keys).filter(Boolean), words: Array.from(words), p: parseFloat(entry.slice(i + 1)) });
+  });
+  return { id, text, cat, answers };
+});
+const QBYID = Object.fromEntries(QUESTIONS.map(q => [q.id, q]));
+Object.keys(EXTRA_ALIASES).forEach(id => {
+  const q = QBYID[id]; if (!q) return;
+  Object.keys(EXTRA_ALIASES[id]).forEach(name => {
+    const a = q.answers.find(x => x.name === name || x.name.startsWith(name));
+    if (a) EXTRA_ALIASES[id][name].split("|").forEach(al => a.keys.push(norm(al)));
+  });
+});
+const DE_IDS = ALL_RAW.map(r => r[0]).filter(id => !RETIRED.includes(id));
+function qText(q) {
+  const cc = countryOfQ[q.id];
+  if (cc) {
+    const c = CBY[cc], type = q.id.split("-")[1];
+    if (lang === "en") return {stadt: "Name a city or town in " + c.en + ".", essen: "Name a dish, food or drink from " + c.en + ".", fussball: "Name a football club from " + c.en + "."}[type];
+    return {stadt: "Nenne eine Stadt " + c.inDe + ".", essen: "Nenne ein Essen oder Getränk " + c.ausDe + ".", fussball: "Nenne einen Fußballverein " + c.ausDe + "."}[type];
+  }
+  return lang === "en" ? (Q_EN[q.id] || q.text) : q.text;
+}
+function qCat(q) {
+  const cc = countryOfQ[q.id];
+  if (cc) return capFirst(cName(CBY[cc]));
+  return lang === "en" ? (CAT_EN[q.cat] || q.cat) : q.cat;
+}
+/* Erkennung: exakt → ganzes Wort → Anfang (halb geschrieben) → Tippfehler. Bei Mehrdeutigkeit gewinnt die häufigere Antwort. */
+function match(q, input) {
+  const n = norm(input), n2 = norm2(input);
+  if (!n) return null;
+  const best = list => list.length ? list.sort((a, b) => b.p - a.p)[0] : null;
+  let hit = q.answers.filter(a => a.keys.includes(n) || a.keys.includes(n2));
+  if (hit.length) return best(hit);
+  if (n.length >= 4) {
+    hit = q.answers.filter(a => a.words.includes(n));
+    if (hit.length) return best(hit);
+    hit = q.answers.filter(a => a.keys.some(k => k.length > n.length && k.startsWith(n) && n.length >= Math.max(4, Math.ceil(k.length * .45))));
+    if (hit.length) return best(hit);
+  }
+  if (n.length < 4) return null;
+  const allowed = k => k.length >= 13 ? 3 : k.length >= 8 ? 2 : 1;
+  let found = [], bestD = 99;
+  for (const a of q.answers) for (const k of a.keys.concat(a.words)) {
+    if (k.length < 4) continue;
+    const d = Math.min(lev(n, k, allowed(k)), lev(n2, k, allowed(k)));
+    if (d <= allowed(k)) { if (d < bestD) { bestD = d; found = [a]; } else if (d === bestD && !found.includes(a)) found.push(a); }
+  }
+  return best(found);
+}
+
+/* ---------- Datum & Tagesauswahl ---------- */
+function berlinParts(d = new Date()) {
+  const f = new Intl.DateTimeFormat("en-CA", {timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false}).formatToParts(d);
+  const g = k => (f.find(x => x.type === k) || {}).value;
+  return { date: g("year") + "-" + g("month") + "-" + g("day"), hour: (+g("hour") % 24) + (+g("minute")) / 60 };
+}
+const TODAY = berlinParts().date;
+const EU_KEY = "eu-" + TODAY;
+const EPOCH = Date.UTC(2026, 10, 23);
+const roundNo = Math.floor((Date.parse(TODAY + "T00:00:00Z") - EPOCH) / 864e5) + 1;
+function seeded(str) {
+  let h = 1779033703 ^ str.length;
+  for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; }
+  return function () { h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; };
+}
+function shuffle(arr, rand) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const pickDe = rand => ({ qids: shuffle(DE_IDS, rand).slice(0, 7), places: null });
+function pickEu(rand) {
+  const cs = shuffle(COUNTRIES, rand).slice(0, 7);
+  return { qids: cs.map(c => c.qs[Math.floor(rand() * c.qs.length)]), places: cs.map(c => c.code) };
+}
+const DAILY = { de: pickDe(seeded("vollgas-de-" + TODAY)), eu: pickEu(seeded("vollgas-eu-" + TODAY)) };
+
+const LS_KEY = "vollgas-v2";
+function lsGet() { try { return JSON.parse(localStorage.getItem(LS_KEY)) || {}; } catch (e) { return {}; } }
+function lsPatch(v) { try { localStorage.setItem(LS_KEY, JSON.stringify(Object.assign(lsGet(), v))); } catch (e) {} }
+function playerId() {
+  let id = lsGet().pid;
+  if (!id) { id = (crypto && crypto.randomUUID) ? crypto.randomUUID() : "p" + Math.random().toString(36).slice(2) + Date.now().toString(36); lsPatch({pid: id}); }
+  return id;
+}
+
+const $ = id => document.getElementById(id);
+const reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- Szene (ganzer Bildschirm) ---------- */
+const Scene = (function () {
+  const cv = $("scene"), ctx = cv.getContext("2d");
+  let W = 800, H = 600, speed = 0, target = 60, scroll = 0, last = 0, blade = 0, frameNo = 0, shakeT = 0;
+  let signs = [], cones = [], confetti = [], clouds = [], stars = [], birds = [];
+  let cur = {code: null, x: 0}, prev = null;
+  let P = {}, L = 1, D = 0;
+  const speedEl = $("speedNum"), speedBox = $("speedBox"), needle = $("needle"), arc = $("gaugeArc");
+  const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  const mix = (a, b, f) => { const x = hex(a), y = hex(b); return "rgb(" + x.map((v, i) => Math.round(v + (y[i] - v) * f)).join(",") + ")"; };
+  const mixHex = (a, b, f) => { const x = hex(a), y = hex(b); return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * f).toString(16).padStart(2, "0")).join(""); };
+  function daylight() {
+    const h = berlinParts().hour;
+    L = h < 5.5 ? 0 : h < 8 ? (h - 5.5) / 2.5 : h < 18 ? 1 : h < 20.5 ? 1 - (h - 18) / 2.5 : 0;
+    D = Math.max(0, 1 - Math.abs(h - 19.2) / 1.5) + Math.max(0, 1 - Math.abs(h - 7) / 1.3);
+    const top = mixHex("#0a1330", "#4f9fe0", L), bot0 = mixHex("#25325a", "#cfe7f6", L);
+    P = {
+      top: mixHex(top, "#3a3f86", Math.min(1, D) * .5), bottom: mixHex(bot0, "#f6a466", Math.min(1, D) * .75),
+      hill2: mixHex("#1c2e27", "#a9c79a", L), hill: mixHex("#172a1f", "#7fae6a", L), grass: mixHex("#142619", "#6c9c58", L),
+      city2: mixHex("#1a2340", "#a9b7c5", L), city: mixHex("#33415f", "#4c5c70", L), road: mixHex("#1f2327", "#4a4f55", L),
+      rail: mixHex("#555c63", "#b8bec4", L), pave: mixHex("#2a2f34", "#b9bdb8", L), lane: "#ecebe2",
+      win: L < .5 ? "#f6d77e" : "rgba(255,255,255,.4)", sign: "#1d4f9c", night: 1 - L
+    };
+  }
+  function resize() {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = Math.max(320, window.innerWidth); H = Math.max(400, window.innerHeight);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (!stars.length) for (let i = 0; i < 90; i++) stars.push({x: Math.random(), y: Math.random() * .55, r: Math.random() * 1.3 + .3, tw: Math.random() * 6});
+    if (!clouds.length) for (let i = 0; i < 6; i++) clouds.push({x: Math.random() * W, y: 40 + Math.random() * H * .3, s: .6 + Math.random() * .9, v: 4 + Math.random() * 8});
+  }
+  const mod = (a, n) => ((a % n) + n) % n;
+  const hash = n => { n = Math.imul(n ^ 0x9e3779b9, 0x85ebca6b); n ^= n >>> 13; n = Math.imul(n, 0xc2b2ae35); return ((n ^ (n >>> 16)) >>> 0); };
+  const geo = () => { const roadH = Math.max(90, Math.min(H * .18, 190)), roadTop = H - roadH, s = Math.max(.7, Math.min(1.5, H / 650, W / 430)); return { roadTop, roadH, laneY: roadTop + roadH * .5, horizon: roadTop - Math.min(H * .2, 160), s }; };
+
+  function drawCar(x, y, s, wheelA) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+    const bob = speed > 0 && !reduceMotion ? Math.sin(scroll / 9) * .8 : 0;
+    ctx.translate(0, bob);
+    if (P.night > .4) { // Scheinwerferkegel
+      const g = ctx.createLinearGradient(118, -24, 330, -10); g.addColorStop(0, "rgba(255,240,180," + (.45 * P.night) + ")"); g.addColorStop(1, "rgba(255,240,180,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(116, -26); ctx.lineTo(330, -48); ctx.lineTo(330, 14); ctx.lineTo(116, -20); ctx.closePath(); ctx.fill();
+    }
+    ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.beginPath(); ctx.ellipse(60, 1 - bob, 62, 5, 0, 0, 7); ctx.fill();
+    ctx.lineJoin = "round"; ctx.lineWidth = 2.5; ctx.strokeStyle = "#16181a";
+    ctx.beginPath();
+    ctx.moveTo(0,-12); ctx.lineTo(0,-26); ctx.quadraticCurveTo(2,-30,10,-31); ctx.lineTo(30,-32); ctx.lineTo(44,-46);
+    ctx.quadraticCurveTo(48,-49,56,-49); ctx.lineTo(80,-49); ctx.quadraticCurveTo(86,-49,90,-44); ctx.lineTo(100,-32);
+    ctx.lineTo(112,-30); ctx.quadraticCurveTo(118,-29,118,-22); ctx.lineTo(118,-12); ctx.closePath();
+    ctx.fillStyle = "#f6f6f2"; ctx.fill(); ctx.stroke();
+    const eu = S && S.mode === "eu";
+    ctx.fillStyle = eu ? "#1f3f99" : "#16181a"; ctx.fillRect(0, -21, 118, 4);
+    ctx.fillStyle = eu ? "#f2c200" : "#d0251c"; ctx.fillRect(0, -17, 118, 3);
+    ctx.fillStyle = eu ? "#1f3f99" : "#f2b705"; ctx.fillRect(0, -14, 118, 2);
+    ctx.beginPath(); ctx.moveTo(47,-44); ctx.lineTo(56,-46); ctx.lineTo(79,-46); ctx.lineTo(88,-33); ctx.lineTo(37,-33); ctx.closePath();
+    ctx.fillStyle = "#1d2a36"; ctx.fill();
+    ctx.fillStyle = "rgba(255,255,255,.25)"; ctx.beginPath(); ctx.moveTo(66,-45); ctx.lineTo(72,-45); ctx.lineTo(64,-34); ctx.lineTo(58,-34); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#f6f6f2"; ctx.fillRect(62, -47, 3, 14);
+    ctx.fillStyle = P.night > .4 ? "#fff6c8" : "#ffe79a"; ctx.fillRect(113, -27, 5, 4);
+    ctx.fillStyle = "#d0251c"; ctx.fillRect(0, -27, 3, 4);
+    [24, 94].forEach(cx => {
+      ctx.beginPath(); ctx.arc(cx, -10 - bob, 11, 0, 7); ctx.fillStyle = "#16181a"; ctx.fill();
+      ctx.beginPath(); ctx.arc(cx, -10 - bob, 6, 0, 7); ctx.fillStyle = "#c9ced3"; ctx.fill();
+      ctx.strokeStyle = "#6d747b"; ctx.lineWidth = 1.6;
+      for (let k = 0; k < 3; k++) { const a = wheelA + k * 2.094; ctx.beginPath(); ctx.moveTo(cx, -10 - bob); ctx.lineTo(cx + Math.cos(a) * 6, -10 - bob + Math.sin(a) * 6); ctx.stroke(); }
+    });
+    ctx.restore();
+  }
+  function drawTurbine(x, base, h, a) {
+    ctx.strokeStyle = P.night > .5 ? "rgba(190,200,215,.6)" : "rgba(240,242,244,.9)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(x, base); ctx.lineTo(x, base - h); ctx.stroke();
+    ctx.lineWidth = 1.6;
+    for (let k = 0; k < 3; k++) { const b = a + k * 2.094; ctx.beginPath(); ctx.moveTo(x, base - h); ctx.lineTo(x + Math.cos(b) * h * .55, base - h + Math.sin(b) * h * .55); ctx.stroke(); }
+    if (P.night > .5 && Math.floor(blade * 2) % 2) { ctx.fillStyle = "#ff4a3a"; ctx.beginPath(); ctx.arc(x, base - h, 2, 0, 7); ctx.fill(); }
+  }
+
+  /* Wahrzeichen: lokale Einheiten, Ursprung = Mitte unten, y nach oben negativ */
+  function R(x, y, w, h) { ctx.fillRect(x, y, w, h); }
+  function tri(a, b, c, d, e, f) { ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.lineTo(e, f); ctx.closePath(); ctx.fill(); }
+  function circ(x, y, r) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+  function line(pts, w) { ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]); ctx.stroke(); }
+  function arch(x, w, h, sky) { const f = ctx.fillStyle; ctx.fillStyle = sky; ctx.fillRect(x - w / 2, -h + w / 2, w, h - w / 2); ctx.beginPath(); ctx.arc(x, -h + w / 2, w / 2, Math.PI, 0); ctx.fill(); ctx.fillStyle = f; }
+  function windows(x0, x1, y0, y1, stepX, stepY) { const f = ctx.fillStyle; ctx.fillStyle = P.win; for (let y = y0; y < y1; y += stepY) for (let x = x0; x < x1; x += stepX) if (P.night < .5 || hash(x * 13 + y * 7) % 3 !== 0) R(x, y, 3, 5); ctx.fillStyle = f; }
+  const LM = {
+    de(c, sky) {
+      ctx.save(); ctx.scale(1.4, 1.4);
+      R(-64, -6, 128, 6); for (let i = 0; i < 6; i++) R(-58 + i * 22, -48, 8, 42);
+      R(-62, -58, 124, 10); R(-42, -66, 84, 8);
+      R(-14, -72, 28, 6); tri(-14, -72, -8, -84, -2, -72); tri(2, -72, 8, -84, 14, -72); R(-2, -90, 4, 18);
+      ctx.restore();
+      R(125, -150, 7, 150); circ(128.5, -116, 13); R(127.5, -196, 2, 46); R(123, -134, 11, 4);
+      if (P.night > .4) { ctx.fillStyle = "#ff4a3a"; circ(128.5, -196, 2); }
+    },
+    fr(c, sky) {
+      ctx.beginPath(); ctx.moveTo(-44, 0); ctx.quadraticCurveTo(-16, -58, -7, -150); ctx.lineTo(-3, -192); ctx.lineTo(3, -192); ctx.lineTo(7, -150);
+      ctx.quadraticCurveTo(16, -58, 44, 0); ctx.lineTo(29, 0); ctx.quadraticCurveTo(0, -42, -29, 0); ctx.closePath(); ctx.fill();
+      R(-27, -64, 54, 5); R(-14, -118, 28, 4); R(-1, -205, 2, 14);
+      if (P.night > .4) { ctx.fillStyle = "rgba(255,215,120,.85)"; for (let i = 0; i < 26; i++) { const y = -10 - i * 7.2; const w = 40 * Math.pow(1 - i / 28, 1.6); if (hash(i + frameNo / 8 | 0) % 4 === 0) { circ(-w, y, 1.4); circ(w, y, 1.4); } } }
+    },
+    gb(c, sky) {
+      R(-130, -42, 72, 42); for (let i = 0; i < 4; i++) R(-128 + i * 20, -56, 7, 14);
+      R(-56, -128, 26, 128); tri(-58, -128, -43, -166, -28, -128); R(-44.5, -178, 3, 12);
+      const f = ctx.fillStyle; ctx.fillStyle = P.night > .4 ? "#fff1b8" : sky; circ(-43, -110, 8); ctx.fillStyle = f;
+      ctx.strokeStyle = c; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(55, -66, 54, 0, 7); ctx.stroke();
+      for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6 + blade * .05; line([55, -66, 55 + Math.cos(a) * 54, -66 + Math.sin(a) * 54], 1); }
+      for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8 + blade * .05; circ(55 + Math.cos(a) * 54, -66 + Math.sin(a) * 54, 3); }
+      line([55, -66, 33, 0], 4); line([55, -66, 77, 0], 4);
+    },
+    it(c, sky) {
+      ctx.beginPath(); ctx.moveTo(-100, 0); ctx.lineTo(-100, -64); ctx.quadraticCurveTo(-10, -76, 52, -68); ctx.lineTo(66, -54); ctx.lineTo(80, -46); ctx.lineTo(100, -30); ctx.lineTo(100, 0); ctx.closePath(); ctx.fill();
+      const archCol = P.night > .4 ? "#f2c879" : sky;
+      for (let r = 0; r < 3; r++) for (let x = -92; x <= 92; x += 15) {
+        const top = -14 - r * 19;
+        if ((r === 2 && x > 44) || (r === 1 && x > 70) || (r === 0 && x > 92)) continue;
+        ctx.save(); ctx.translate(0, top + 14); arch(x, 8, 14, archCol); ctx.restore();
+      }
+      R(-102, -66, 154, 3);
+    },
+    es(c, sky) {
+      R(-78, -54, 156, 54); R(-34, -66, 68, 12); tri(-34, -66, 0, -84, 34, -66); R(-8, -92, 16, 8);
+      [-38, 0, 38].forEach(x => arch(x, 20, 34, sky)); [-64, 64].forEach(x => arch(x, 12, 24, sky));
+      R(-80, -58, 160, 4);
+    },
+    pt(c, sky) {
+      ctx.fillStyle = "#c4432f"; ctx.strokeStyle = "#c4432f";
+      R(-180, -34, 360, 5); R(-66, -116, 9, 116); R(57, -116, 9, 116); R(-66, -92, 9, 4); R(57, -92, 9, 4);
+      ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-180, -36); ctx.quadraticCurveTo(-110, -60, -62, -114); ctx.moveTo(-62, -114); ctx.quadraticCurveTo(0, -38, 62, -114); ctx.moveTo(62, -114); ctx.quadraticCurveTo(110, -60, 180, -36); ctx.stroke();
+      ctx.lineWidth = 1; for (let x = -54; x <= 54; x += 9) { const y = -76 - 38 * (x / 62) * (x / 62); line([x, y, x, -34], 1); }
+      if (P.night > .4) { ctx.fillStyle = "#ffe08a"; for (let x = -170; x <= 170; x += 20) circ(x, -36, 1.6); }
+      ctx.fillStyle = c;
+    },
+    nl(c, sky) {
+      const hs = [62, 54, 72, 58, 68, 50];
+      hs.forEach((h, i) => {
+        const x = -130 + i * 23; R(x, -h, 21, h); R(x + 3, -h - 7, 15, 7); R(x + 6, -h - 13, 9, 6);
+        const f = ctx.fillStyle; ctx.fillStyle = P.night > .4 ? P.win : sky; for (let r = 0; r < 3; r++) { R(x + 4, -h + 8 + r * 15, 4, 7); R(x + 13, -h + 8 + r * 15, 4, 7); } ctx.fillStyle = f;
+      });
+      ctx.beginPath(); ctx.moveTo(70, 0); ctx.lineTo(75, -58); ctx.lineTo(89, -58); ctx.lineTo(94, 0); ctx.closePath(); ctx.fill();
+      tri(72, -58, 82, -70, 92, -58);
+      ctx.strokeStyle = c; for (let i = 0; i < 4; i++) { const a = blade * .8 + i * Math.PI / 2; line([82, -62, 82 + Math.cos(a) * 44, -62 + Math.sin(a) * 44], 5); }
+    },
+    at(c, sky) {
+      R(-120, -42, 62, 42); tri(-122, -42, -89, -66, -56, -42); R(-70, -86, 18, 86); tri(-72, -86, -61, -160, -50, -86);
+      ctx.strokeStyle = c; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(55, -66, 48, 0, 7); ctx.stroke();
+      for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8 + blade * .04; line([55, -66, 55 + Math.cos(a) * 48, -66 + Math.sin(a) * 48], 1); }
+      for (let i = 0; i < 15; i++) { const a = i * 2 * Math.PI / 15 + blade * .04; if (P.night > .4) ctx.fillStyle = "#f6d77e"; R(55 + Math.cos(a) * 48 - 3, -66 + Math.sin(a) * 48, 6, 5); ctx.fillStyle = c; }
+      line([55, -66, 30, 0], 4); line([55, -66, 80, 0], 4);
+    },
+    ch(c, sky) {
+      ctx.globalAlpha = .55;
+      ctx.beginPath(); ctx.moveTo(-200, 0); ctx.lineTo(-150, -72); ctx.lineTo(-120, -48); ctx.lineTo(-70, -110); ctx.lineTo(-30, -62); ctx.lineTo(10, -94); ctx.lineTo(60, -42); ctx.lineTo(115, -100); ctx.lineTo(175, 0); ctx.closePath(); ctx.fill();
+      ctx.globalAlpha = 1; ctx.fillStyle = P.night > .5 ? "#9aa6bd" : "#f4f6f8";
+      tri(-160, -57, -150, -72, -140, -57); tri(-82, -95, -70, -110, -57, -95); tri(1, -84, 10, -94, 19, -84); tri(104, -88, 115, -100, 126, -88);
+      ctx.fillStyle = c; R(6, -84, 30, 84); tri(3, -84, 21, -114, 39, -84); arch(21, 14, 24, sky);
+      const f = ctx.fillStyle; ctx.fillStyle = P.night > .4 ? "#fff1b8" : sky; circ(21, -66, 7); ctx.fillStyle = f;
+    },
+    be(c, sky) {
+      const Pt = [[0,-160],[-52,-126],[52,-126],[0,-92],[-52,-58],[52,-58],[0,-26],[-24,-110],[24,-74]];
+      ctx.strokeStyle = c;
+      [[0,1],[0,2],[1,4],[2,5],[4,6],[5,6],[0,3],[1,3],[2,3],[4,3],[5,3],[6,3],[7,3],[8,3]].forEach(([a, b]) => line([Pt[a][0], Pt[a][1], Pt[b][0], Pt[b][1]], 4));
+      line([0, -26, -26, 0], 3); line([0, -26, 26, 0], 3); line([0, -26, 0, 0], 3);
+      Pt.forEach(([x, y]) => circ(x, y, 12));
+      const f = ctx.fillStyle; ctx.fillStyle = P.night > .4 ? "rgba(255,240,190,.8)" : "rgba(255,255,255,.35)"; Pt.forEach(([x, y], i) => { if (P.night < .4 || (i + (frameNo / 20 | 0)) % 3) circ(x - 4, y - 4, 3.5); }); ctx.fillStyle = f;
+    },
+    gr(c, sky) {
+      ctx.globalAlpha = .6; ctx.beginPath(); ctx.moveTo(-170, 0); ctx.quadraticCurveTo(-125, -50, -72, -58); ctx.lineTo(88, -58); ctx.quadraticCurveTo(130, -48, 170, 0); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+      if (P.night > .4) ctx.fillStyle = "#c9a35e";
+      R(-58, -66, 116, 8); for (let i = 0; i < 8; i++) R(-54 + i * 14.6, -98, 6, 32); R(-60, -106, 120, 8); tri(-62, -106, 0, -122, 62, -106);
+      ctx.fillStyle = c;
+    },
+    pl(c, sky) {
+      R(-64, -38, 128, 38); R(-42, -78, 84, 40); R(-27, -116, 54, 38); R(-17, -144, 34, 28); R(-10, -162, 20, 18); tri(-8, -162, 0, -204, 8, -162);
+      R(-62, -60, 14, 22); R(48, -60, 14, 22);
+      windows(-20, 20, -110, -30, 9, 12);
+    },
+    cz(c, sky) { // Teynkirche + Karlsbrücke
+      R(-150, -34, 170, 6); [-130, -90, -50, -10].forEach(x => arch(x, 26, 28, sky));
+      ctx.fillStyle = c; R(-150, -34, 6, 34); R(14, -34, 6, 34);
+      [[40, 0], [84, 0]].forEach(([x]) => { R(x, -120, 26, 120); tri(x - 4, -120, x + 13, -175, x + 30, -120); [-6, 30].forEach(dx => tri(x + dx, -120, x + dx + 3, -138, x + dx + 6, -120)); tri(x + 7, -150, x + 13, -184, x + 19, -150); });
+      R(60, -60, 30, 60); tri(56, -60, 75, -92, 94, -60);
+      windows(44, 64, -110, -20, 9, 14); windows(88, 108, -110, -20, 9, 14);
+    },
+    dk(c, sky) { // Nyhavn + Kleine Meerjungfrau
+      const cols = ["#d9573b", "#e8b23a", "#3c78b5", "#e07a3f", "#5a9a6a", "#c94a5a"];
+      [58, 66, 52, 70, 60, 56].forEach((h, i) => {
+        const x = -150 + i * 26; ctx.fillStyle = P.night > .5 ? mixHex(cols[i], "#1a2340", .6) : cols[i]; R(x, -h, 24, h); tri(x, -h, x + 12, -h - 14, x + 24, -h);
+        const f = ctx.fillStyle; ctx.fillStyle = P.night > .4 ? P.win : "rgba(255,255,255,.75)"; for (let r = 0; r < 3; r++) { R(x + 4, -h + 8 + r * 15, 5, 7); R(x + 15, -h + 8 + r * 15, 5, 7); } ctx.fillStyle = f;
+      });
+      ctx.fillStyle = c; R(-20, -6, 4, 6); R(-12, -70, 3, 64); tri(-12, -70, -12, -40, 14, -46);
+      ctx.beginPath(); ctx.ellipse(90, -6, 30, 10, 0, Math.PI, 0); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(82, -14); ctx.quadraticCurveTo(78, -30, 86, -38); ctx.quadraticCurveTo(92, -30, 96, -16); ctx.closePath(); ctx.fill(); circ(86, -42, 5);
+      ctx.beginPath(); ctx.moveTo(94, -16); ctx.quadraticCurveTo(110, -12, 112, -20); ctx.lineTo(108, -14); ctx.fill();
+    },
+    se(c, sky) { // Stadshuset
+      R(-130, -46, 150, 46); for (let x = -124; x < 16; x += 14) { const f = ctx.fillStyle; ctx.fillStyle = P.night > .4 ? P.win : sky; R(x, -36, 5, 10); ctx.fillStyle = f; }
+      R(20, -150, 34, 150); R(16, -156, 42, 8); R(30, -176, 14, 20);
+      ctx.fillStyle = "#e7b53a"; [[30, -186], [37, -192], [44, -186]].forEach(([x, y]) => { tri(x - 4, y + 6, x, y - 4, x + 4, y + 6); });
+      ctx.fillStyle = c; windows(26, 50, -140, -60, 8, 14);
+      ctx.globalAlpha = .45; R(-140, -8, 220, 8); ctx.globalAlpha = 1;
+    },
+    hu(c, sky) { // Parlament
+      R(-150, -44, 300, 44); for (let x = -146; x < 150; x += 20) tri(x, -44, x + 4, -60, x + 8, -44);
+      R(-30, -80, 60, 36); ctx.beginPath(); ctx.ellipse(0, -80, 30, 34, 0, Math.PI, 0); ctx.fill(); R(-3, -130, 6, 20); tri(-4, -128, 0, -150, 4, -128);
+      [-120, -70, 70, 120].forEach(x => { R(x - 6, -84, 12, 40); tri(x - 7, -84, x, -110, x + 7, -84); });
+      windows(-140, 140, -36, -8, 10, 12);
+      if (P.night > .3) { ctx.globalAlpha = .25; ctx.fillStyle = "#ffd27a"; R(-150, -6, 300, 6); ctx.globalAlpha = 1; }
+    },
+    ie(c, sky) { // Ha'penny Bridge + Spire
+      ctx.strokeStyle = c; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(-120, -10); ctx.quadraticCurveTo(-40, -58, 40, -10); ctx.stroke();
+      ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-120, -20); ctx.quadraticCurveTo(-40, -66, 40, -20); ctx.stroke();
+      for (let x = -110; x <= 30; x += 12) { const tt = (x + 120) / 160; const y = -10 - 48 * 4 * tt * (1 - tt) * .5 - 24 * 4 * tt * (1 - tt) * .5; line([x, y, x, y - 8], 1.5); }
+      if (P.night > .4) { ctx.fillStyle = "#ffe08a"; [-100, -60, -20, 20].forEach(x => circ(x, -50 + Math.abs(x + 40) * .35, 2.4)); }
+      ctx.fillStyle = c; tri(96, 0, 100, -210, 104, 0);
+      [-150, -134].forEach((x, i) => { R(x, -60 - i * 10, 14, 60 + i * 10); });
+      R(120, -70, 40, 70); windows(124, 156, -62, -10, 9, 12);
+    }
+  };
+  const HMAX = {de:196, fr:205, gb:178, it:76, es:92, pt:116, nl:85, at:160, ch:114, be:172, gr:122, pl:204, cz:184, dk:84, se:192, hu:150, ie:210};
+  function drawLandmark(code, x, base, k) {
+    if (!code || !LM[code]) return;
+    k = Math.min((base - 140) / HMAX[code], k * 1.8);
+    if (k <= 0) return;
+    ctx.save(); ctx.translate(x, base); ctx.scale(k, k);
+    ctx.fillStyle = P.city; ctx.strokeStyle = P.city; ctx.lineCap = "round";
+    LM[code](P.city, P.bottom);
+    ctx.restore();
+  }
+  function cloud(x, y, s) {
+    ctx.beginPath(); ctx.ellipse(x, y, 46 * s, 16 * s, 0, 0, 7); ctx.ellipse(x - 26 * s, y + 4 * s, 26 * s, 12 * s, 0, 0, 7); ctx.ellipse(x + 24 * s, y - 6 * s, 30 * s, 16 * s, 0, 0, 7); ctx.fill();
+  }
+  function draw(dt) {
+    const g0 = geo(), { roadTop, laneY, horizon, s } = g0;
+    const city = !!cur.code;
+    const g = ctx.createLinearGradient(0, 0, 0, roadTop);
+    g.addColorStop(0, P.top); g.addColorStop(1, P.bottom);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, roadTop + 2);
+    if (P.night > .2) { stars.forEach(st => { ctx.globalAlpha = P.night * (.5 + .5 * Math.sin(blade * .7 + st.tw)); ctx.fillStyle = "#fff"; ctx.fillRect(st.x * W, st.y * H, st.r, st.r); }); ctx.globalAlpha = 1; }
+    const sunY = H * (.12 + (1 - L) * .3);
+    if (L > .1) { ctx.fillStyle = D > .3 ? "#ffcf7a" : "#ffe9a0"; ctx.globalAlpha = Math.min(1, L * 1.4); ctx.beginPath(); ctx.arc(W * .3, sunY, 26, 0, 7); ctx.fill(); ctx.globalAlpha = .18 * L; ctx.beginPath(); ctx.arc(W * .3, sunY, 46, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
+    if (P.night > .4) { ctx.fillStyle = "#f2efe2"; ctx.beginPath(); ctx.arc(W * .78, H * .14, 18, 0, 7); ctx.fill(); ctx.fillStyle = P.top; ctx.beginPath(); ctx.arc(W * .78 + 8, H * .14 - 5, 16, 0, 7); ctx.fill(); }
+    ctx.fillStyle = P.night > .5 ? "rgba(200,210,230,.12)" : D > .4 ? "rgba(255,225,205,.75)" : "rgba(255,255,255,.85)";
+    clouds.forEach(c => { c.x -= (c.v + speed * .05) * dt; if (c.x < -150) { c.x = W + 150; c.y = 40 + Math.random() * H * .3; } cloud(c.x, c.y, c.s); });
+    if (L > .5) { ctx.strokeStyle = "rgba(30,30,40,.55)"; ctx.lineWidth = 1.5; birds.forEach(b => { b.x += b.v * dt; const f = Math.sin(blade * 6 + b.p) * 4; ctx.beginPath(); ctx.moveTo(b.x - 6, b.y - f); ctx.lineTo(b.x, b.y); ctx.lineTo(b.x + 6, b.y - f); ctx.stroke(); }); birds = birds.filter(b => b.x < W + 20); if (!birds.length && Math.random() < .003) { const y = 60 + Math.random() * H * .2; for (let i = 0; i < 5; i++) birds.push({x: -20 - i * 16, y: y + (i % 2) * 10 + i * 3, v: 40 + Math.random() * 8, p: i}); } }
+    if (!city) {
+      ctx.fillStyle = P.hill2; ctx.beginPath(); ctx.moveTo(0, horizon + 2);
+      for (let x = 0; x <= W + 8; x += 8) { const u = x + scroll * .06; ctx.lineTo(x, horizon - 22 - 14 * Math.sin(u / 90) - 8 * Math.sin(u / 31)); }
+      ctx.lineTo(W, horizon + 2); ctx.fill();
+      const span = 240;
+      for (let i = -1; i < W / span + 2; i++) {
+        const off = mod(scroll * .18, span), x = i * span - off + 60, idx = Math.floor((scroll * .18) / span) + i;
+        drawTurbine(x, horizon - 6, (40 + (mod(idx * 37, 3)) * 8) * s, blade + idx);
+      }
+      ctx.fillStyle = P.hill; ctx.beginPath(); ctx.moveTo(0, roadTop);
+      for (let x = 0; x <= W + 8; x += 8) { const u = x + scroll * .35; ctx.lineTo(x, horizon + 8 - 9 * Math.sin(u / 70) - 5 * Math.sin(u / 21)); }
+      ctx.lineTo(W, roadTop); ctx.fill();
+      ctx.fillStyle = P.grass; ctx.fillRect(0, horizon + 14, W, roadTop - horizon - 14);
+      for (let x = -mod(scroll * .7, 90); x < W; x += 90) { const hv = hash(Math.floor((scroll * .7 + x) / 90)); if (hv % 3 === 0) { ctx.fillStyle = mixHex("#14301c", "#4f7e3f", L); ctx.beginPath(); ctx.arc(x, roadTop - 22 * s, 12 * s, 0, 7); ctx.fill(); ctx.fillRect(x - 2, roadTop - 14 * s, 4, 10 * s); } }
+    } else {
+      const ground = roadTop - 10, slot = 38;
+      const off = mod(scroll * .12, slot), base = Math.floor((scroll * .12) / slot);
+      for (let i = -1; i < W / slot + 2; i++) {
+        const hv = hash(base + i), h = (H * .08) + (hv % 1000) / 1000 * H * .16, x = i * slot - off;
+        ctx.fillStyle = P.city2; ctx.fillRect(x, ground - h, slot - 3, h);
+        ctx.fillStyle = P.win;
+        for (let y = ground - h + 6; y < ground - 6; y += 11) for (let wx = x + 5; wx < x + slot - 8; wx += 8) if (hash((base + i) * 31 + y * 7 + wx) % 3 === 0) ctx.fillRect(wx, y, 3, 4);
+      }
+      const k = s * .95;
+      if (prev) drawLandmark(prev.code, prev.x, ground, k);
+      drawLandmark(cur.code, cur.x, ground, k);
+      ctx.fillStyle = P.pave; ctx.fillRect(0, ground, W, roadTop - ground);
+    }
+    signs.forEach(sg => {
+      const sw = Math.max(96, sg.w || 0), sx = sg.x, sy = roadTop - 62;
+      ctx.fillStyle = P.rail; ctx.fillRect(sx + 10, sy + 30, 3, 32); ctx.fillRect(sx + sw - 13, sy + 30, 3, 32);
+      ctx.fillStyle = sg.kind === "bau" ? "#f2b705" : P.sign; ctx.fillRect(sx, sy, sw, 34);
+      ctx.strokeStyle = sg.kind === "bau" ? "#16181a" : "#fff"; ctx.lineWidth = 1.5; ctx.strokeRect(sx + 2.5, sy + 2.5, sw - 5, 29);
+      ctx.fillStyle = sg.kind === "bau" ? "#16181a" : "#fff"; ctx.textBaseline = "middle";
+      ctx.font = "800 13px 'Barlow Semi Condensed', 'Arial Narrow', sans-serif"; const w1 = ctx.measureText(sg.t1).width; ctx.fillText(sg.t1, sx + 8, sy + 12);
+      ctx.font = "600 11px 'Barlow', Arial, sans-serif"; const w2 = ctx.measureText(sg.t2).width; ctx.fillText(sg.t2, sx + 8, sy + 25);
+      sg.w = Math.max(w1, w2) + 18;
+    });
+    ctx.fillStyle = P.rail;
+    if (!city) { ctx.fillRect(0, roadTop - 9, W, 4); for (let x = -mod(scroll, 46); x < W; x += 46) ctx.fillRect(x, roadTop - 9, 3, 9); }
+    else {
+      for (let x = -mod(scroll, 150); x < W; x += 150) {
+        ctx.fillStyle = P.rail; ctx.fillRect(x, roadTop - 52, 3, 48); ctx.fillRect(x, roadTop - 52, 14, 3);
+        ctx.fillStyle = "#ffe79a"; ctx.fillRect(x + 10, roadTop - 49, 6, 3);
+        if (P.night > .4) { const gl = ctx.createRadialGradient(x + 13, roadTop - 46, 2, x + 13, roadTop - 30, 40); gl.addColorStop(0, "rgba(255,226,140,.35)"); gl.addColorStop(1, "rgba(255,226,140,0)"); ctx.fillStyle = gl; ctx.fillRect(x - 30, roadTop - 60, 86, 70); }
+      }
+    }
+    ctx.fillStyle = P.road; ctx.fillRect(0, roadTop, W, H - roadTop);
+    ctx.fillStyle = P.lane;
+    ctx.fillRect(0, roadTop + 3, W, 2); ctx.fillRect(0, H - 6, W, 2);
+    for (let x = -mod(scroll, 80); x < W; x += 80) ctx.fillRect(x, laneY - 1.5, 40, 3);
+    if (speed > 160) {
+      ctx.strokeStyle = "rgba(255,255,255," + Math.min(.5, (speed - 160) / 260) + ")"; ctx.lineWidth = 1.5;
+      for (let i = 0; i < 14; i++) { const y = 30 + mod(i * 67, H - 60), x = mod(W - (scroll * 2.4 + i * 151), W + 160) - 80; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 50 + speed / 5, y); ctx.stroke(); }
+    }
+    const carX = Math.max(24, W * .1), carY = laneY - 4;
+    if (speed > 235) {
+      const len = (10 + Math.random() * 16 + (speed - 235) / 4) * s;
+      ctx.fillStyle = "#ff9b1a"; ctx.beginPath(); ctx.moveTo(carX, carY - 22 * s); ctx.lineTo(carX - len, carY - 19 * s); ctx.lineTo(carX, carY - 16 * s); ctx.fill();
+      ctx.fillStyle = "#ffe066"; ctx.beginPath(); ctx.moveTo(carX, carY - 21 * s); ctx.lineTo(carX - len * .55, carY - 19 * s); ctx.lineTo(carX, carY - 17 * s); ctx.fill();
+    }
+    drawCar(carX, carY, s, scroll / 11);
+    cones.forEach(c => {
+      const y = laneY + 2 - c.lane * 8;
+      ctx.fillStyle = "#ff6a00"; ctx.beginPath(); ctx.moveTo(c.x, y); ctx.lineTo(c.x + 7, y - 20); ctx.lineTo(c.x + 14, y); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.fillRect(c.x + 3.5, y - 11, 7, 3);
+      ctx.fillStyle = "#16181a"; ctx.fillRect(c.x - 2, y - 1, 18, 3);
+      if (P.night > .4 && (frameNo >> 4) % 2) { ctx.fillStyle = "#ffcf3a"; ctx.beginPath(); ctx.arc(c.x + 7, y - 22, 2.5, 0, 7); ctx.fill(); }
+    });
+    confetti.forEach(p => { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore(); });
+  }
+  function frame(tm) {
+    const dt = Math.min(.05, last ? (tm - last) / 1000 : 0); last = tm; frameNo++;
+    if (frameNo % 1800 === 1) daylight();
+    speed += (target - speed) * Math.min(1, dt * (target < speed ? 2.6 : 1.4));
+    if (Math.abs(target - speed) < 1) speed = target;
+    const px = speed * 1.8 * dt * (reduceMotion ? .4 : 1);
+    scroll += px; blade += dt * (1.2 + speed / 200);
+    signs.forEach(sg => sg.x -= px); signs = signs.filter(sg => sg.x > -260);
+    cones.forEach(c => c.x -= px); cones = cones.filter(c => c.x > -40);
+    confetti.forEach(p => { p.vy += 420 * dt; p.x += (p.vx - px / dt * .3) * dt; p.y += p.vy * dt; p.r += p.vr * dt; }); confetti = confetti.filter(p => p.y < H + 20);
+    const goal = W * (W > 1100 ? .7 : .64), e = Math.min(1, dt * 1.6);
+    cur.x += (goal - cur.x) * e;
+    if (prev) { prev.x += (-W * .6 - prev.x) * e; if (prev.x < -W * .5) prev = null; }
+    ctx.save();
+    if (shakeT > 0 && !reduceMotion) { shakeT -= dt; ctx.translate((Math.random() - .5) * 8 * shakeT / .5, (Math.random() - .5) * 6 * shakeT / .5); }
+    draw(dt);
+    ctx.restore();
+    speedEl.textContent = Math.round(speed);
+    speedBox.classList.toggle("hot", speed > 235);
+    const f = Math.min(1, speed / 300);
+    needle.style.transform = "rotate(" + (-90 + f * 180) + "deg)";
+    arc.setAttribute("stroke-dasharray", (f * 100).toFixed(1) + " 100");
+    requestAnimationFrame(frame);
+  }
+  return {
+    start() { daylight(); resize(); cur.x = W * .64; window.addEventListener("resize", resize); requestAnimationFrame(frame); },
+    cruise(v) { target = v == null ? 100 : v; },
+    boost(kmh) { target = kmh; },
+    place(code) { if (code === cur.code) return; if (cur.code) prev = cur; cur = {code, x: code ? W + 260 : W * .64}; },
+    jam(t1, t2) {
+      target = 0;
+      const { s } = geo();
+      const cx = Math.max(24, W * .1) + 150 * s + 20;
+      cones = [0, 1, 2, 3].map(i => ({x: cx + i * 34, lane: i % 2}));
+      signs = signs.filter(sg => sg.kind !== "bau" && (sg.x > cx + 160 || sg.x + (sg.w || 130) < cx - 40));
+      signs.push({x: cx - 30, t1, t2, kind: "bau"});
+    },
+    sign(t1, t2) { const l = signs[signs.length - 1]; signs.push({x: Math.max(W + 20, l ? l.x + Math.max(96, l.w || 130) + 40 : 0), t1, t2}); },
+    clearSigns() { signs = []; cones = []; },
+    celebrate(key) {
+      if (reduceMotion) return;
+      const { s, laneY } = geo(), n = key === "legend" ? 140 : 70, cols = key === "legend" ? ["#ffb21f", "#fff1a8", "#ff6a3d", "#ffffff", "#ffd84a"] : ["#a35ce8", "#d6b4ff", "#ffffff", "#7b3fd1", "#3d7ef0"];
+      const ox = Math.max(24, W * .1) + 60 * s, oy = laneY - 40 * s;
+      for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (Math.random() - .5) * 1.6, v = 300 + Math.random() * 420; confetti.push({x: ox, y: oy, vx: Math.cos(a) * v + 80, vy: Math.sin(a) * v, r: Math.random() * 6, vr: (Math.random() - .5) * 12, w: 4 + Math.random() * 5, h: 3 + Math.random() * 4, c: cols[i % cols.length]}); }
+      if (key === "legend") shakeT = .5;
+    },
+    flash() { const f = $("flashbox"); f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); }
+  };
+})();
+
+/* ---------- Zustand ---------- */
+let S = { mode: null, view: "mode", train: false, qids: [], places: null, idx: 0, results: [], answered: false };
+let timer = null, deadline = 0;
+const kmOf = rs => rs.reduce((s, r) => s + KM(r.pts), 0);
+const dayKey = m => m === "eu" ? EU_KEY : TODAY;
+
+/* ---------- Strecke & Odometer ---------- */
+function buildRoute() {
+  const r = $("route"); r.textContent = "";
+  $("routebar").hidden = !S.mode;
+  if (!S.mode) return;
+  const tr = document.createElement("div"); tr.className = "track"; r.appendChild(tr);
+  const dn = document.createElement("div"); dn.className = "done"; dn.id = "routeDone"; r.appendChild(dn);
+  let stops;
+  if (S.mode === "eu" && S.places) stops = S.places.map((p, i) => [CBY[p].flag + " " + cCity(CBY[p]), i / 6 * 100, i]);
+  else stops = CITIES.map((c, i) => [cityLabel(c[0]), c[1] / ROUTE_MAX * 100, c[1], (c[0] === "Göttingen" || c[0] === "Ingolstadt")]);
+  stops.forEach((s, i) => {
+    const dot = document.createElement("div"); dot.className = "stop"; dot.style.left = s[1] + "%"; dot.dataset.v = s[2]; r.appendChild(dot);
+    const lb = document.createElement("div"); lb.className = "city " + (i === 0 ? "first" : i === stops.length - 1 ? "last" : s[3] ? "mid minor" : "mid");
+    lb.style.left = s[1] + "%"; lb.textContent = s[0]; r.appendChild(lb);
+  });
+  const car = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  car.setAttribute("viewBox", "0 -50 120 52"); car.setAttribute("class", "car"); car.id = "routeCar";
+  car.innerHTML = '<path d="M0 -12L0 -26Q2 -30 10 -31L30 -32L44 -46Q48 -49 56 -49L80 -49Q86 -49 90 -44L100 -32L112 -30Q118 -29 118 -22L118 -12Z" fill="#f6f6f2" stroke="#16181a" stroke-width="5"/><circle cx="24" cy="-10" r="11" fill="#16181a"/><circle cx="94" cy="-10" r="11" fill="#16181a"/>';
+  r.appendChild(car);
+}
+let shownKm = 0, shownStop = 0;
+function setProgress(km, stopIdx) {
+  shownKm = km; shownStop = stopIdx || 0;
+  if (!$("routeDone")) { $("odoKm").textContent = km + " km"; return; }
+  let pct;
+  if (S.mode === "eu") {
+    pct = Math.min(100, (stopIdx || 0) / 6 * 100);
+    document.querySelectorAll("#route .stop").forEach(d => d.classList.toggle("reached", S.view === "result" || +d.dataset.v <= (stopIdx || 0) - 1));
+    const pi = S.view === "game" ? S.idx : S.view === "result" ? 6 : 0;
+    const p = S.places && S.places[Math.min(6, pi)];
+    $("odoKm").textContent = p ? cCity(CBY[p]) : km + " km";
+    $("odoNext").textContent = p ? capFirst(cName(CBY[p])) + " · " + km + " km" : "";
+  } else {
+    pct = Math.min(100, km / ROUTE_MAX * 100);
+    document.querySelectorAll("#route .stop").forEach(d => d.classList.toggle("reached", +d.dataset.v <= km));
+    $("odoKm").textContent = km + " km";
+    const n = nextCity(km);
+    $("odoNext").textContent = n ? t("toCity", {km: n[1] - km, c: cityLabel(n[0])}) : t("goal");
+  }
+  $("routeDone").style.width = pct + "%";
+  $("routeCar").style.left = pct + "%";
+}
+
+/* ---------- Rangliste: Claude-Datenbank, Supabase oder nur lokal ---------- */
+let backend = "local", db = null, user = null, myId = null, myDoc = null, players = [], boardTab = "de", writing = Promise.resolve(), canWrite = true, boardMsg = "loading";
+const profileNames = {};
+const sb = CFG.supabaseUrl && CFG.supabaseKey ? { url: CFG.supabaseUrl.replace(/\/$/, ""), key: CFG.supabaseKey } : null;
+const myName = () => (lsGet().nick || "").trim();
+
+function localPlayers() {
+  const h = lsGet().history || {};
+  return [{ id: "me", name: myName() || t("guest"), tage: h }];
+}
+function todayResult(mode) {
+  const ls = lsGet(), key = dayKey(mode);
+  if (ls.history && ls.history[key] && ls.history[key].results) return ls.history[key].results;
+  const mine = myDoc && myDoc.tage && myDoc.tage[key];
+  return mine ? mine.antworten.map(a => ({qid: a.q, input: a.a, name: a.n || null, pts: a.p, p: a.pp ?? null})) : null;
+}
+function saveResult(mode, results) {
+  const key = dayKey(mode), total = results.reduce((s, r) => s + r.pts, 0);
+  const antworten = results.map(r => ({q: r.qid, a: String(r.input).slice(0, 60), n: r.name, p: r.pts, pp: r.p}));
+  const h = lsGet().history || {};
+  h[key] = { punkte: total, km: KM(total), antworten, results };
+  lsPatch({history: h});
+  if (backend === "claude" && db && myId && canWrite) {
+    const doc = Object.assign({}, myDoc || {});
+    doc.tage = Object.assign({}, doc.tage || {});
+    doc.tage[key] = { punkte: total, antworten };
+    if (myName()) doc.name = myName();
+    myDoc = doc; writeMyDoc(doc);
+  } else if (backend === "supabase") {
+    sbPost(key, total, antworten).then(sbLoad);
+  } else { players = localPlayers(); renderBoard(); }
+}
+function writeMyDoc(doc) {
+  writing = writing.then(() => db.doc("spieler/" + myId).set(doc)).catch(e => {
+    if (e && e.code === "invalid_argument") { canWrite = false; renderBoard(); }
+  });
+}
+/* Supabase (für die öffentliche Version) */
+function sbHeaders(extra) { return Object.assign({ apikey: sb.key, Authorization: "Bearer " + sb.key, "Content-Type": "application/json" }, extra || {}); }
+async function sbPost(day, punkte, antworten) {
+  try {
+    await fetch(sb.url + "/rest/v1/runs?on_conflict=player_id,day", { method: "POST", headers: sbHeaders({ Prefer: "resolution=ignore-duplicates,return=minimal" }),
+      body: JSON.stringify({ player_id: playerId(), name: (myName() || t("guest") + "-" + playerId().slice(0, 4)).slice(0, 24), day, km: KM(punkte), detail: { punkte, antworten } }) });
+  } catch (e) {}
+}
+async function sbLoad() {
+  try {
+    const q = (s) => fetch(sb.url + "/rest/v1/runs?" + s, { headers: sbHeaders() }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+    const [today, all] = await Promise.all([
+      q("select=player_id,name,day,km,detail&day=in.(" + encodeURIComponent(TODAY + "," + EU_KEY) + ")&order=km.desc&limit=500"),
+      q("select=player_id,name,day,km&order=created_at.desc&limit=5000")
+    ]);
+    const map = {};
+    all.concat(today).forEach(r => {
+      const p = map[r.player_id] || (map[r.player_id] = { id: r.player_id, name: r.name, tage: {} });
+      p.tage[r.day] = Object.assign(p.tage[r.day] || {}, { km: r.km, punkte: r.detail ? r.detail.punkte : Math.round(r.km / 1.1) }, r.detail ? { antworten: r.detail.antworten } : {});
+    });
+    players = Object.values(map); boardMsg = null; renderBoard();
+    if (S.view === "result") renderRows();
+  } catch (e) { boardMsg = "unreach"; renderBoard(); }
+}
+async function initShared() {
+  if (window.claude && typeof window.claude.use === "function") {
+    try { [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]); } catch (e) { db = null; }
+    if (db) {
+      backend = "claude";
+      try { myId = user ? await user.id() : null; } catch (e) { myId = null; }
+      try { if (user && typeof user.can === "function") { const c = await user.can("data.write"); if (c === false) canWrite = false; } } catch (e) {}
+      if (!myId || !canWrite) $("nickForm").hidden = true;
+      let loaded = false;
+      const tmo = setTimeout(() => { if (!loaded) { boardMsg = "unreach"; renderBoard(); } }, 10000);
+      db.collection("spieler").onSnapshot(snap => {
+        if (!snap.metadata.fromCache) { loaded = true; clearTimeout(tmo); }
+        boardMsg = null;
+        players = snap.docs.filter(d => d.exists).map(d => Object.assign({id: d.id}, d.data()));
+        const me = players.find(p => p.id === myId);
+        if (me && !(myDoc && snap.metadata.hasPendingWrites)) myDoc = me;
+        if (me && me.name && document.activeElement !== $("nickInput") && !$("nickInput").value) $("nickInput").value = me.name;
+        resolveNames(); renderBoard();
+        if (S.view === "start") renderStart();
+        if (S.view === "result") renderRows();
+      }, () => { clearTimeout(tmo); boardMsg = "unreach"; renderBoard(); });
+      return;
+    }
+  }
+  if (sb) { backend = "supabase"; myId = playerId(); $("legal").hidden = false; sbLoad(); setInterval(sbLoad, 60000); return; }
+  backend = "local"; myId = "me"; boardMsg = null; players = localPlayers(); renderBoard();
+  if (location.protocol.startsWith("http")) $("legal").hidden = false;
+}
+async function resolveNames() {
+  if (!user || typeof user.profiles !== "function") return;
+  const need = players.filter(p => !p.name && !(p.id in profileNames)).map(p => p.id);
+  if (!need.length) return;
+  try {
+    const ps = await user.profiles(need);
+    need.forEach(id => { profileNames[id] = (ps[id] && ps[id].name) || ""; });
+    renderBoard(); if (S.view === "result") renderRows();
+  } catch (e) {}
+}
+const nameOf = p => (p.name && String(p.name).trim()) || profileNames[p.id] || "?";
+const entryKm = e => e.km != null ? e.km : KM(e.punkte || 0);
+function renderBoard() {
+  const list = $("board"); list.textContent = "";
+  const empty = $("boardEmpty");
+  if (boardMsg && !players.length) { empty.hidden = false; empty.textContent = t(boardMsg); return; }
+  const rows = players.map(p => {
+    const tage = p.tage || {};
+    let km = null, sub = "";
+    if (boardTab === "all") {
+      const ks = Object.keys(tage);
+      if (ks.length) { km = ks.reduce((s, k) => s + entryKm(tage[k]), 0); sub = ks.length === 1 ? t("run1") : t("runs", {n: ks.length}); }
+    } else {
+      const d = tage[dayKey(boardTab)];
+      if (d) {
+        km = entryKm(d);
+        if (boardTab === "de") sub = t("untilC", {c: cityLabel(lastCity(km)[0])});
+        else if (d.antworten) sub = t("countries", {n: d.antworten.filter(a => a.p > 0).length});
+      }
+    }
+    return {p, km, sub};
+  }).filter(r => r.km !== null).sort((a, b) => b.km - a.km).slice(0, 100);
+  rows.forEach((r, i) => {
+    const li = document.createElement("li"); if (r.p.id === myId) li.className = "me";
+    li.style.animationDelay = Math.min(i, 12) * 30 + "ms";
+    const rk = document.createElement("span"); rk.className = "rk"; rk.textContent = (i + 1) + ".";
+    const nm = document.createElement("span"); nm.className = "nm";
+    const who = document.createElement("span"); who.className = "who"; who.textContent = r.p.id === myId && backend !== "claude" ? (myName() || nameOf(r.p)) : nameOf(r.p); nm.appendChild(who);
+    const sm = document.createElement("small"); sm.textContent = r.sub; nm.appendChild(sm);
+    const sc = document.createElement("span"); sc.className = "sc"; sc.textContent = r.km + " km";
+    li.append(rk, nm, sc); list.appendChild(li);
+  });
+  empty.hidden = false;
+  if (!rows.length) empty.textContent = boardTab === "all" ? t("emptyAll") : t("emptyToday");
+  else if (backend === "local") empty.textContent = t("local");
+  else empty.hidden = true;
+  if (backend === "claude" && !canWrite) { empty.hidden = false; empty.textContent = t("readonly"); }
+}
+function setTab(tab) {
+  boardTab = tab;
+  [["de","tabDe"],["eu","tabEu"],["all","tabAll"]].forEach(([k, id]) => $(id).setAttribute("aria-pressed", String(k === tab)));
+  renderBoard();
+}
+function openBoard(open) { $("drawer").classList.toggle("open", open); $("scrim").classList.toggle("open", open); }
+
+/* ---------- Sprache & Modus ---------- */
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i]").forEach(el => { el.textContent = t(el.dataset.i); });
+  $("langDe").setAttribute("aria-pressed", String(lang === "de"));
+  $("langEn").setAttribute("aria-pressed", String(lang === "en"));
+  $("answerInput").placeholder = t("ph"); $("answerInput").setAttribute("aria-label", t("ph"));
+  $("nickInput").placeholder = t("nickPh"); $("nickInput").setAttribute("aria-label", t("nickPh"));
+  $("brandSub").textContent = S.mode ? t("sub_" + S.mode) + " · " + (lang === "en" ? "Day " : "Tag ") + roundNo : t("sub_none");
+  $("scene").setAttribute("aria-label", S.mode === "eu" ? t("sceneEu") : t("sceneDe"));
+  renderTiers();
+}
+function setLang(l) {
+  lang = l; lsPatch({lang: l}); applyLang();
+  if (S.mode) { buildRoute(); setProgress(shownKm, shownStop); }
+  rerender();
+}
+function setBrand() {
+  const eu = S.mode === "eu";
+  document.body.classList.toggle("mode-eu", eu);
+  if (eu) $("lgDe").setAttribute("hidden", ""); else $("lgDe").removeAttribute("hidden");
+  if (eu) $("lgEu").removeAttribute("hidden"); else $("lgEu").setAttribute("hidden", "");
+  document.title = S.mode ? "Vollgas · " + (eu ? "Europa" : "Deutschland") : "Vollgas";
+}
+function enter() { const p = $("panel"); p.classList.remove("enter"); void p.offsetWidth; p.classList.add("enter"); p.scrollTop = 0; }
+function chooseMode(m) {
+  S = { mode: m, view: "start", train: false, qids: DAILY[m].qids, places: DAILY[m].places, idx: 0, results: [], answered: false };
+  lang = m === "eu" ? "en" : "de"; lsPatch({lang, mode: m});
+  setBrand(); applyLang(); buildRoute(); setTab(m);
+  Scene.clearSigns();
+  show("start"); renderStart();
+}
+function toModeSelect() {
+  stopTimer();
+  S = { mode: null, view: "mode", train: false, qids: [], places: null, idx: 0, results: [], answered: false };
+  setBrand(); applyLang(); buildRoute(); Scene.place(null); Scene.cruise(60);
+  $("odoKm").textContent = "0 km"; $("odoNext").textContent = "";
+  show("mode");
+}
+function rerender() {
+  if (S.view === "start") renderStart();
+  else if (S.view === "game") { renderQuestionTexts(); if (S.answered) renderVerdict(S.results[S.idx], false); }
+  else if (S.view === "result") showResult(false);
+  renderBoard();
+}
+
+/* ---------- Ansichten ---------- */
+function show(view) {
+  S.view = view;
+  ["Mode","Start","Game","Result","Install"].forEach(v => { $("v" + v).hidden = view !== v.toLowerCase(); });
+  enter();
+}
+function renderTiers() {
+  const ul = $("tierList"); ul.textContent = "";
+  const f = n => (n >= 1 ? String(n) : String(n).replace(".", lang === "de" ? "," : ".")) + " %";
+  TIERS.forEach((x, i) => {
+    const li = document.createElement("li"); li.style.setProperty("--tc", x.css);
+    const dot = document.createElement("span"); dot.className = "dot";
+    const tn = document.createElement("span"); tn.className = "tn"; tn.textContent = tName(x);
+    const tp = document.createElement("span"); tp.className = "tp";
+    const range = i === 0 ? t("pctMin", {a: f(x.min)}) : i === TIERS.length - 1 ? t("pctMax", {a: f(TIERS[i - 1].min)}) : t("pctRange", {a: f(x.min), b: f(TIERS[i - 1].min)});
+    tp.textContent = t("pct", {p: range});
+    const tk = document.createElement("span"); tk.className = "tk"; tk.textContent = "+" + KM(x.pts) + " km · " + x.kmh + " km/h";
+    li.append(dot, tn, tp, tk); ul.appendChild(li);
+  });
+}
+function renderStart() {
+  const m = S.mode, row = $("startRow"); row.textContent = "";
+  $("startHead").textContent = m === "eu" ? t("euHead") : t("deHead");
+  $("startIntro").textContent = m === "eu" ? t("euIntro") : t("deIntro");
+  const done = todayResult(m);
+  Scene.cruise(60);
+  if (m === "eu") Scene.place(S.places[0]); else Scene.place(null);
+  if (done) {
+    const km = kmOf(done);
+    setProgress(km, m === "eu" ? 6 : 0);
+    $("startHint").textContent = m === "eu" ? t("doneEu", {km}) : t("doneDe", {km, c: cityLabel(lastCity(km)[0])});
+    const b1 = document.createElement("button"); b1.className = "cta"; b1.textContent = t("myRun");
+    b1.onclick = () => { S.train = false; S.qids = DAILY[m].qids; S.places = DAILY[m].places; S.results = done; buildRoute(); showResult(true); };
+    const b2 = document.createElement("button"); b2.className = "ghost"; b2.textContent = t("practice"); b2.onclick = startTraining;
+    row.append(b1, b2);
+  } else {
+    setProgress(0, 0);
+    $("startHint").textContent = (m === "eu" ? t("todayRoute") + S.places.map(p => cCity(CBY[p])).join(" → ") + ". " : "") + t("startHint");
+    const b = document.createElement("button"); b.className = "cta"; b.textContent = t("start"); b.onclick = startDaily;
+    row.append(b);
+  }
+  const sw = document.createElement("button"); sw.className = "ghost"; sw.textContent = t("switchMode"); sw.onclick = toModeSelect;
+  row.append(sw);
+}
+function startDaily() {
+  Object.assign(S, { train: false, qids: DAILY[S.mode].qids, places: DAILY[S.mode].places, idx: 0, results: [], answered: false });
+  buildRoute(); Scene.clearSigns(); show("game"); renderQuestion();
+}
+function startTraining() {
+  const pk = S.mode === "eu" ? pickEu(Math.random) : pickDe(Math.random);
+  Object.assign(S, { train: true, qids: pk.qids, places: pk.places, idx: 0, results: [], answered: false });
+  buildRoute(); Scene.clearSigns(); show("game"); renderQuestion();
+}
+function renderQuestionTexts() {
+  const q = QBYID[S.qids[S.idx]];
+  const cat = S.mode === "eu" && S.places ? CBY[S.places[S.idx]].flag + " " + capFirst(cName(CBY[S.places[S.idx]])) : qCat(q);
+  $("qCat").textContent = (S.train ? t("practice") + " · " : "") + cat + " · " + t("qOf", {n: S.idx + 1});
+  $("qText").textContent = qText(q);
+  $("nextBtn").textContent = S.idx === 6 ? t("arrive") : t("next");
+}
+function renderQuestion() {
+  renderQuestionTexts();
+  const dots = $("dots"); dots.textContent = "";
+  for (let i = 0; i < 7; i++) { const d = document.createElement("i"); if (i < S.idx) d.className = "done"; else if (i === S.idx) d.className = "now"; dots.appendChild(d); }
+  const kmBefore = kmOf(S.results.slice(0, S.idx));
+  setProgress(S.answered ? kmBefore + KM(S.results[S.idx].pts) : kmBefore, S.idx);
+  if (S.mode === "eu") Scene.place(S.places[S.idx]);
+  if (S.answered) { renderVerdict(S.results[S.idx], false); return; }
+  Scene.cruise(S.mode === "eu" ? 70 : 100);
+  if (S.mode !== "eu") { const n = nextCity(shownKm); Scene.sign(t("sign1", {n: S.idx + 1}), n ? cityLabel(n[0]) + " " + (n[1] - shownKm) + " km" : cityLabel("München")); }
+  $("askBox").hidden = false; $("verdictBox").hidden = true;
+  S.tries = []; $("tryMsg").textContent = "";
+  const inp = $("answerInput"); inp.value = "";
+  setTimeout(() => inp.focus({preventScroll: true}), 30);
+  startTimer();
+}
+function startTimer() {
+  stopTimer();
+  deadline = Date.now() + SECONDS * 1000;
+  const bar = $("timerBar"), box = $("timer");
+  const tick = () => {
+    const left = Math.max(0, deadline - Date.now());
+    bar.style.width = (left / (SECONDS * 10)) + "%";
+    box.classList.toggle("low", left < 8000);
+    $("timeLeft").textContent = t("secs", {n: Math.ceil(left / 1000)});
+    if (left <= 0) { stopTimer(); submit($("answerInput").value, true); }
+  };
+  tick(); timer = setInterval(tick, 200);
+}
+function stopTimer() { if (timer) clearInterval(timer); timer = null; }
+function submit(input, timedOut) {
+  if (S.answered || S.view !== "game") return;
+  const q = QBYID[S.qids[S.idx]];
+  const a = match(q, input);
+  const typed = String(input || "").trim();
+  S.tries = S.tries || [];
+  if (!a && typed && !timedOut) { wrongTry(typed); return; }
+  const r = { qid: q.id, input: typed || (S.tries.length ? S.tries[S.tries.length - 1] : ""), name: a ? a.name : null, p: a ? a.p : null, pts: a ? tierOf(a.p).pts : 0, timedOut: !!timedOut, tries: S.tries.slice() };
+  stopTimer();
+  S.results[S.idx] = r; S.answered = true;
+  renderVerdict(r, true);
+}
+function wrongTry(typed) {
+  const inp = $("answerInput"), k = norm(typed);
+  const dup = S.tries.some(x => norm(x) === k);
+  if (!dup) S.tries.push(typed);
+  $("tryMsg").textContent = dup ? t("already", {x: typed}) : t("tryAgain", {x: typed});
+  inp.value = ""; inp.focus({preventScroll: true});
+  inp.classList.remove("shake"); void inp.offsetWidth; if (!reduceMotion) inp.classList.add("shake");
+  Scene.cruise(25);
+  setTimeout(() => { if (!S.answered && S.view === "game") Scene.cruise(S.mode === "eu" ? 70 : 100); }, 800);
+}
+function fmtP(p) { return (p >= 1 ? String(Math.round(p)) : String(p).replace(".", lang === "de" ? "," : ".")) + " %"; }
+function renderVerdict(r, animate) {
+  const q = QBYID[r.qid];
+  $("askBox").hidden = true; $("verdictBox").hidden = false;
+  const before = kmOf(S.results.slice(0, S.idx)), after = before + KM(r.pts);
+  const b = $("badge");
+  b.className = "badge";
+  if (r.name) {
+    const x = tierByPts(r.pts) || tierOf(r.p);
+    b.style.setProperty("--tc", x.css); b.classList.add("t-" + x.key);
+    $("bTier").textContent = tName(x); $("bKm").textContent = "+" + KM(r.pts) + " km"; $("bKmh").textContent = x.kmh + " km/h";
+    $("vHead").textContent = (x.key === "legend" ? t("blitz") : "") + r.name + (r.input && norm(r.name) !== norm(r.input) ? t("recog", {x: r.input}) : "");
+    $("vSub").textContent = r.p != null ? t("est", {p: fmtP(r.p)}) : "";
+    if (animate) {
+      Scene.boost(x.kmh);
+      if (x.key === "legend") { setTimeout(Scene.flash, 650); setTimeout(() => Scene.celebrate("legend"), 300); }
+      else if (x.key === "epic") setTimeout(() => Scene.celebrate("epic"), 300);
+    }
+  } else {
+    b.style.setProperty("--tc", "var(--muted)");
+    $("bTier").textContent = r.timedOut ? t("bTime") : (r.tries && r.tries.length ? t("bPass") : (r.input ? t("bWrong") : t("bPass"))); $("bKm").textContent = "0 km"; $("bKmh").textContent = "0 km/h";
+    $("vHead").textContent = r.timedOut ? t("timeHead") : (r.input && !(r.tries && r.tries.length) ? t("wrongHead", {x: r.input}) : t("passHead"));
+    const top = q.answers.slice().sort((x, y) => y.p - x.p)[0];
+    $("vSub").textContent = (r.tries && r.tries.length ? t("triedLbl") + r.tries.join(", ") + ". " : "") + t("topWas", {x: top.name});
+    if (animate) { if (r.input && (r.timedOut || !(r.tries && r.tries.length))) { Scene.jam(t("bau"), t("bauSub")); const p = $("panel"); p.classList.remove("shake"); void p.offsetWidth; if (!reduceMotion) p.classList.add("shake"); } else Scene.cruise(0); }
+  }
+  if (animate) { void b.offsetWidth; b.classList.add("pop"); }
+  setTimeout(() => setProgress(after, S.mode === "eu" ? S.idx + 1 : 0), animate ? 350 : 0);
+  if (animate || !S.rare || S.rare.idx !== S.idx) {
+    S.rare = { idx: S.idx, list: q.answers.filter(a => r.p == null || a.p < r.p).sort(() => Math.random() - .5).slice(0, 6).sort((x, y) => x.p - y.p).map(a => [a.name, a.p]) };
+  }
+  const chips = $("rareChips"); chips.textContent = "";
+  if (!S.rare.list.length) { const li = document.createElement("li"); li.textContent = t("noRarer"); chips.appendChild(li); }
+  S.rare.list.forEach(([name, p]) => { const x = tierOf(p); const li = document.createElement("li"); li.style.setProperty("--tc", x.css); li.textContent = name; const s = document.createElement("small"); s.textContent = tName(x); li.appendChild(s); chips.appendChild(li); });
+  $("nextBtn").textContent = S.idx === 6 ? t("arrive") : t("next");
+  setTimeout(() => $("nextBtn").focus({preventScroll: true}), 30);
+}
+function next() {
+  if (S.idx < 6) { S.idx++; S.answered = false; enter(); renderQuestion(); return; }
+  if (!S.train) saveResult(S.mode, S.results);
+  showResult(true);
+}
+function showResult(animate) {
+  show("result");
+  const km = kmOf(S.results), c = lastCity(km), eu = S.mode === "eu";
+  setProgress(km, 6);
+  if (animate) {
+    Scene.cruise(eu ? 30 : (km >= ROUTE_MAX ? 0 : 40));
+    if (eu) Scene.place(S.places[6]);
+    else Scene.sign(km >= ROUTE_MAX ? cityLabel("München").toUpperCase() : cityLabel(c[0]).toUpperCase(), km >= ROUTE_MAX ? t("goalSign") : t("endHere"));
+    if (km >= 500) setTimeout(() => Scene.celebrate(km >= 650 ? "legend" : "epic"), 400);
+  }
+  $("resLabel").textContent = S.train ? t("resPractice") : t("resLabel", {n: roundNo});
+  const tot = $("resTotal"); tot.textContent = "";
+  const num = document.createElement("span"); tot.appendChild(num);
+  const sm = document.createElement("small"); sm.textContent = t("ofKm"); tot.appendChild(sm);
+  if (animate && !reduceMotion) { const t0 = performance.now(); const step = (now) => { const f = Math.min(1, (now - t0) / 1100); num.textContent = Math.round(km * (1 - Math.pow(1 - f, 3))); if (f < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
+  else num.textContent = km;
+  if (eu) $("resWhere").textContent = t("euRes", {n: S.results.filter(r => r.pts > 0).length});
+  else { const n = nextCity(km); $("resWhere").textContent = km >= ROUTE_MAX ? t("allWay") : t("reached", {c: cityLabel(c[0])}) + (n ? t("missing", {c: cityLabel(n[0]), km: n[1] - km}) : ""); }
+  renderRows();
+  const marks = S.results.map((r, i) => (eu ? CBY[S.places[i]].flag : "") + (r.pts === 0 ? "🚧" : tierByPts(r.pts).emoji)).join(eu ? " " : "");
+  const head = "🏎️ Vollgas " + (eu ? (lang === "en" ? "Europe" : "Europa") : (lang === "en" ? "Germany" : "Deutschland")) + " · " + (S.train ? t("practice") : (lang === "en" ? "Day " : "Tag ") + roundNo);
+  const url = CFG.publicUrl ? "\n" + CFG.publicUrl : "";
+  $("shareText").textContent = head + "\n" + marks + "\n" + km + " km" + (eu ? "" : " · " + (lang === "en" ? "to " : "bis ") + cityLabel(km >= ROUTE_MAX ? "München" : c[0])) + url;
+  $("copyToast").textContent = "";
+}
+function renderRows() {
+  if (S.view !== "result") return;
+  const tb = $("resRows"); tb.textContent = "";
+  S.results.forEach((r, i) => {
+    const q = QBYID[r.qid];
+    const tr = document.createElement("tr");
+    const td1 = document.createElement("td"); td1.textContent = qText(q);
+    const td2 = document.createElement("td"); td2.textContent = r.name || (r.input ? "„" + r.input + "“ 🚧" : "–");
+    if (!S.train && backend !== "local") {
+      const key = dayKey(S.mode);
+      const others = players.filter(p => p.id !== myId && p.tage && p.tage[key] && p.tage[key].antworten).map(p => {
+        const a = p.tage[key].antworten[i];
+        return a && a.q === r.qid ? nameOf(p) + ": " + (a.n || "🚧") + " (" + KM(a.p) + " km)" : null;
+      }).filter(Boolean).slice(0, 12);
+      if (others.length) { const d = document.createElement("div"); d.className = "friends"; d.textContent = others.join(" · "); td2.appendChild(d); }
+    }
+    const td3 = document.createElement("td");
+    const pill = document.createElement("span"); pill.className = "pill";
+    const x = r.pts > 0 ? tierByPts(r.pts) : null;
+    if (x) { pill.style.setProperty("--tc", x.css); pill.textContent = tName(x); } else { pill.classList.add("none"); pill.textContent = "–"; }
+    td3.appendChild(pill);
+    const td4 = document.createElement("td"); td4.className = "n"; td4.textContent = KM(r.pts);
+    tr.append(td1, td2, td3, td4); tb.appendChild(tr);
+  });
+}
+
+/* ---------- Ereignisse ---------- */
+$("pickDe").onclick = () => chooseMode("de");
+$("pickEu").onclick = () => chooseMode("eu");
+$("langDe").onclick = () => setLang("de");
+$("langEn").onclick = () => setLang("en");
+$("answerForm").addEventListener("submit", e => { e.preventDefault(); submit($("answerInput").value, false); });
+$("passBtn").onclick = () => { $("answerInput").value = ""; submit("", false); };
+$("nextBtn").onclick = next;
+$("trainBtn").onclick = startTraining;
+$("switchBtn2").onclick = toModeSelect;
+$("boardBtn").onclick = () => openBoard(true);
+$("closeBoard").onclick = () => openBoard(false);
+$("scrim").onclick = () => openBoard(false);
+document.addEventListener("keydown", e => { if (e.key === "Escape") openBoard(false); });
+$("copyBtn").onclick = () => {
+  const text = $("shareText").textContent;
+  const ok = () => { $("copyToast").textContent = t("copied"); };
+  const fallback = () => { const r = document.createRange(); r.selectNodeContents($("shareText")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $("copyToast").textContent = t("copySel"); };
+  try { navigator.clipboard.writeText(text).then(ok, fallback); } catch (e) { fallback(); }
+};
+$("tabDe").onclick = () => setTab("de");
+$("tabEu").onclick = () => setTab("eu");
+$("tabAll").onclick = () => setTab("all");
+$("nickForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const v = $("nickInput").value.trim().slice(0, 24);
+  if (!v) return;
+  lsPatch({nick: v});
+  if (backend === "claude" && db && myId && canWrite) {
+    const doc = Object.assign({}, myDoc || {}, {name: v});
+    if (!doc.tage) doc.tage = {};
+    myDoc = doc; writeMyDoc(doc);
+  } else if (backend === "local") players = localPlayers();
+  renderBoard();
+  $("nickToast").textContent = t("savedAs", {x: v});
+});
+
+/* ---------- Als App installieren (nur auf der eigenen Webseite) ---------- */
+let installEvt = null, viewBeforeInstall = "mode";
+const standalone = () => (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const ownSite = !window.claude && (location.protocol === "https:" || location.hostname === "localhost");
+if (ownSite && "serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; if (!standalone()) $("installBtn").hidden = false; });
+window.addEventListener("appinstalled", () => { installEvt = null; $("installBtn").hidden = true; });
+if (ownSite && isIOS && !standalone()) $("installBtn").hidden = false;
+$("installBtn").onclick = async () => {
+  if (installEvt) { installEvt.prompt(); const c = await installEvt.userChoice.catch(() => null); if (c && c.outcome === "accepted") $("installBtn").hidden = true; installEvt = null; return; }
+  viewBeforeInstall = S.view; stopTimer(); show("install");
+};
+$("installBack").onclick = () => { show(viewBeforeInstall === "install" ? "mode" : viewBeforeInstall); if (S.view === "game" && !S.answered) startTimer(); };
+
+/* ---------- Start ---------- */
+(function stars() {
+  const g = $("lgStars");
+  for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; const c = document.createElementNS("http://www.w3.org/2000/svg", "circle"); c.setAttribute("cx", (50 + Math.cos(a) * 30).toFixed(1)); c.setAttribute("cy", (36 + Math.sin(a) * 22).toFixed(1)); c.setAttribute("r", "3.2"); g.appendChild(c); }
+})();
+const saved0 = lsGet();
+lang = saved0.lang === "en" ? "en" : "de";
+if (saved0.nick) $("nickInput").value = saved0.nick;
+Scene.start();
+window.__vollgas = { match, QBYID };
+
+function boot(saved) {
+  if (saved && saved.S && saved.day === TODAY && saved.S.mode) {
+    S = saved.S; lang = saved.lang || lang;
+    setBrand(); applyLang(); buildRoute(); setTab(S.mode); show(S.view);
+    if (S.view === "game") renderQuestion(); else if (S.view === "result") showResult(true); else renderStart();
+  } else {
+    setBrand(); applyLang(); buildRoute(); show("mode"); Scene.cruise(60); Scene.sign("A7 · HAMBURG", (lang === "en" ? "Munich" : "München") + " 770 km");
+    renderBoard();
+  }
+  initShared();
+}
+const hot = window.claude && window.claude.hot;
+if (hot && typeof hot.snapshot === "function") hot.snapshot(() => ({S, day: TODAY, lang}));
+if (hot && typeof hot.ready === "function") hot.ready(boot); else boot(hot && hot.data ? hot.data : {});
+})();

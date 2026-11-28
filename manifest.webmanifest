@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "Vollgas – das Quiz für seltene Antworten",
+  "short_name": "Vollgas",
+  "description": "Tägliches Quiz: Je seltener deine richtige Antwort, desto mehr Gas gibst du.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1430",
+  "theme_color": "#16181a",
+  "lang": "de",
+  "categories": ["games", "education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
