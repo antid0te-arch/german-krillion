@@ -33,6 +33,7 @@
         <button type="button" id="langDe" aria-pressed="true">DE</button>
         <button type="button" id="langEn" aria-pressed="false">EN</button>
       </div>
+      <button type="button" class="small cta" id="installBtn" data-i="install" hidden></button>
       <button type="button" class="small" id="boardBtn" data-i="boardBtn"></button>
     </div>
   </div>
@@ -113,6 +114,13 @@
           <button type="button" class="ghost" id="switchBtn2" data-i="switchMode"></button>
         </div>
         <div class="toast" id="copyToast" role="status"></div>
+      </section>
+
+      <section id="vInstall" hidden>
+        <span class="label" data-i="install"></span>
+        <h2 data-i="iosHead"></h2>
+        <ol class="steps"><li data-i="iosStep1"></li><li data-i="iosStep2"></li><li data-i="iosStep3"></li></ol>
+        <button type="button" class="ghost" id="installBack" data-i="back"></button>
       </section>
     </main>
   </div>

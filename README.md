@@ -26,10 +26,12 @@ Format `"Antwort|Alias|Alias:geschätzte Prozent"`, dann `python3 build.py`.
 
 ## Veröffentlichen
 
-1. **Webseite (GitHub Pages):** Den Branch in `main` mergen. Dann im Repo unter
-   *Settings → Pages → Build and deployment* „Deploy from a branch“, Branch `main`, Ordner `/ (root)` wählen.
-   Nach ein bis zwei Minuten läuft das Spiel unter `https://<benutzername>.github.io/german-krillion/`.
+1. **Webseite (GitHub Pages):** Im Repo unter *Settings → Pages → Build and deployment* „Deploy from a branch“
+   wählen, als Branch `claude/amazing-pascal-g1qlzv` (oder nach dem Mergen `main`) und Ordner `/ (root)`, dann *Save*.
+   Nach ein bis zwei Minuten läuft das Spiel unter `https://<benutzername>.github.io/<repo-name>/`.
    Bei einem kostenlosen GitHub-Konto muss das Repo dafür öffentlich sein.
+   **Als App installieren:** Die Webseite ist eine installierbare Web-App (Manifest, Symbole, Offline-Speicher).
+   In Chrome/Edge/Android erscheint im Spiel der Knopf „App installieren“, auf dem iPhone über Safari → Teilen → „Zum Home-Bildschirm“.
 2. **Öffentliche Rangliste (optional):** Kostenloses Projekt auf supabase.com anlegen, im *SQL Editor*
    den Inhalt von `supabase/setup.sql` ausführen, dann in `config.js` die Projekt-URL und den
    „anon public“-Schlüssel eintragen. Ohne das zeigt die Rangliste nur die eigenen Fahrten auf dem Gerät.

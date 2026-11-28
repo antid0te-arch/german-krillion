@@ -19,10 +19,17 @@ page = ('<!doctype html>\n<html lang="de">\n<head>\n<meta charset="utf-8">\n'
         '<title>Vollgas – das Quiz für seltene Antworten</title>\n'
         '<meta name="description" content="Tägliches Quiz: Je seltener deine richtige Antwort, desto mehr Gas gibst du. Deutschland- und Europa-Modus.">\n'
         '<meta name="theme-color" content="#16181a">\n<link rel="manifest" href="manifest.webmanifest">\n'
-        '<link rel="icon" href="icon.svg" type="image/svg+xml">\n<link rel="apple-touch-icon" href="icon.svg">\n'
+        '<link rel="icon" href="icon.svg" type="image/svg+xml">\n<link rel="icon" href="icons/icon-192.png" sizes="192x192">\n<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">\n'
+        '<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n'
+        '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n<meta name="apple-mobile-web-app-title" content="Vollgas">\n'
         '<meta property="og:title" content="Vollgas – das Quiz für seltene Antworten">\n'
         '<meta property="og:description" content="Je seltener deine richtige Antwort, desto mehr Gas gibst du.">\n'
         + FONTS + "\n<style>\n" + style + "</style>\n</head>\n<body>\n" + body + "\n"
         + scripts('<script src="config.js"></script>\n') + "</body>\n</html>\n")
 (R / "index.html").write_text(page, encoding="utf8")
-print("gebaut: vollgas.html, index.html")
+import hashlib
+sw = (R / "sw.js").read_text(encoding="utf8")
+import re
+sw = re.sub(r'const VERSION = "vollgas-[^"]*";', 'const VERSION = "vollgas-' + hashlib.sha1(page.encode()).hexdigest()[:10] + '";', sw)
+(R / "sw.js").write_text(sw, encoding="utf8")
+print("gebaut: vollgas.html, index.html, sw.js")
