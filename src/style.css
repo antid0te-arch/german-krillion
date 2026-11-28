@@ -160,6 +160,10 @@ input[type=text]:focus { border-color: var(--ink); }
 .answerform { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
 @media (max-width: 480px) { .answerform { grid-template-columns: minmax(0, 1fr); } }
 .shake { animation: shake .4s; }
+.tryagain { min-height: 1.5em; margin: 8px 0 0; font-weight: 600; color: var(--red); font-size: .95rem; }
+.tryagain:empty { margin: 0; min-height: 0; }
+.tried { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.tried span { text-decoration: line-through; color: var(--muted); font-size: .85rem; }
 @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
 
 /* Ergebnis-Abzeichen */

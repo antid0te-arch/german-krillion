@@ -176,6 +176,10 @@ input[type=text]:focus { border-color: var(--ink); }
 .answerform { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
 @media (max-width: 480px) { .answerform { grid-template-columns: minmax(0, 1fr); } }
 .shake { animation: shake .4s; }
+.tryagain { min-height: 1.5em; margin: 8px 0 0; font-weight: 600; color: var(--red); font-size: .95rem; }
+.tryagain:empty { margin: 0; min-height: 0; }
+.tried { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.tried span { text-decoration: line-through; color: var(--muted); font-size: .85rem; }
 @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
 
 /* Ergebnis-Abzeichen */
@@ -329,6 +333,7 @@ td.n, th.n { text-align: right; white-space: nowrap; }
             <input type="text" id="answerInput" maxlength="60" autocapitalize="off" spellcheck="false">
             <button type="submit" class="cta" data-i="go"></button>
           </form>
+          <p class="tryagain" id="tryMsg" role="status" aria-live="polite"></p>
           <div class="row" style="margin-top:10px"><button type="button" class="ghost small" id="passBtn" data-i="pass"></button><span class="hint" id="timeLeft"></span></div>
         </div>
         <div id="verdictBox" hidden>
@@ -623,9 +628,9 @@ de: {
   modeEuLang: "Startet auf Englisch",
   howLabel: "So geht's",
   deHead: "Seltene Antworten geben Vollgas.",
-  deIntro: "Mit 7 Antworten fährst du von Hamburg Richtung München. Pro Frage hast du eine Antwort und 30 Sekunden. Halb geschrieben reicht oft: Wir erkennen auch Anfänge und kleine Tippfehler. Je seltener deine richtige Antwort, desto höher die Stufe. Falsche Antwort? Baustelle.",
+  deIntro: "Mit 7 Antworten fährst du von Hamburg Richtung München. Pro Frage hast du 30 Sekunden und beliebig viele Versuche: Falsche Antworten kosten nichts, probier einfach die nächste. Halb geschrieben reicht oft: Wir erkennen auch Anfänge und kleine Tippfehler. Je seltener deine richtige Antwort, desto höher die Stufe. Falsche Antwort? Baustelle.",
   euHead: "Sieben Länder, sieben Hauptstädte.",
-  euIntro: "Jede Frage spielt in einem anderen Land, und du fährst durch dessen Hauptstadt: Berlin, Paris, Lissabon, Prag … Je seltener deine richtige Antwort, desto höher die Stufe und desto mehr Gas gibst du.",
+  euIntro: "Jede Frage spielt in einem anderen Land, und du fährst durch dessen Hauptstadt: Berlin, Paris, Lissabon, Prag … Falsch geraten? Einfach weiter probieren, bis die Zeit um ist. Je seltener deine richtige Antwort, desto höher die Stufe und desto mehr Gas gibst du.",
   start: "Losfahren", myRun: "Meine Fahrt", practice: "Probefahrt", switchMode: "Modus wechseln",
   doneDe: "Heute bist du schon gefahren: {km} km, bis {c}. Morgen gibt's neue Fragen.",
   doneEu: "Deine Tour für heute ist gefahren: {km} km. Morgen gibt's eine neue Route.",
@@ -634,6 +639,7 @@ de: {
   qOf: "Frage {n} von 7", ph: "Deine Antwort …", go: "Gas geben", pass: "Passen", secs: "{n} Sekunden",
   rarer: "Noch seltener wären gewesen", next: "Nächste Frage", arrive: "Ankommen",
   blitz: "Geblitzt! ", recog: " (erkannt aus „{x}“)", est: "Geschätzt nennen das etwa {p} der Spieler.",
+  tryAgain: "„{x}“ steht nicht auf der Liste. Versuch’s nochmal!", already: "„{x}“ hast du schon probiert.", triedLbl: "Probiert: ",
   wrongHead: "Baustelle! „{x}“ steht nicht auf unserer Liste.", timeHead: "Zeit abgelaufen, Motor aus.", passHead: "Kurz auf den Rastplatz.",
   topWas: "Die häufigste Antwort wäre „{x}“ gewesen.", bWrong: "Baustelle", bTime: "Zeit um", bPass: "Rastplatz",
   noRarer: "Nichts. Seltener geht's nicht.",
@@ -668,9 +674,9 @@ en: {
   modeEuLang: "Starts in English",
   howLabel: "How it works",
   deHead: "Rare answers mean full throttle.",
-  deIntro: "Drive from Hamburg towards Munich with 7 answers. One answer and 30 seconds per question. Half a word is often enough: we recognise beginnings and small typos. The rarer your correct answer, the higher its rarity. Wrong answer? Roadworks.",
+  deIntro: "Drive from Hamburg towards Munich with 7 answers. You get 30 seconds per question and as many tries as you like: wrong answers cost nothing, just try the next one. Half a word is often enough: we recognise beginnings and small typos. The rarer your correct answer, the higher its rarity. Wrong answer? Roadworks.",
   euHead: "Seven countries, seven capitals.",
-  euIntro: "Each question is set in a different country and you drive through its capital: Berlin, Paris, Lisbon, Prague … The rarer your correct answer, the higher its rarity and the faster you go.",
+  euIntro: "Each question is set in a different country and you drive through its capital: Berlin, Paris, Lisbon, Prague … Wrong guess? Keep trying until time runs out. The rarer your correct answer, the higher its rarity and the faster you go.",
   start: "Hit the road", myRun: "My run", practice: "Test drive", switchMode: "Switch mode",
   doneDe: "You already drove today: {km} km, as far as {c}. New questions tomorrow.",
   doneEu: "You finished today's tour: {km} km. A new route tomorrow.",
@@ -679,6 +685,7 @@ en: {
   qOf: "Question {n} of 7", ph: "Your answer …", go: "Step on it", pass: "Pass", secs: "{n} seconds",
   rarer: "Even rarer answers", next: "Next question", arrive: "Arrive",
   blitz: "Speed camera! ", recog: " (from “{x}”)", est: "Roughly {p} of players would say this.",
+  tryAgain: "“{x}” isn't on the list. Try again!", already: "You already tried “{x}”.", triedLbl: "Tried: ",
   wrongHead: "Roadworks! “{x}” is not on our list.", timeHead: "Time's up, engine off.", passHead: "Quick stop at the rest area.",
   topWas: "The most common answer was “{x}”.", bWrong: "Roadworks", bTime: "Time's up", bPass: "Rest stop",
   noRarer: "Nothing. You can't get any rarer.",
@@ -1612,6 +1619,7 @@ function renderQuestion() {
   Scene.cruise(S.mode === "eu" ? 70 : 100);
   if (S.mode !== "eu") { const n = nextCity(shownKm); Scene.sign(t("sign1", {n: S.idx + 1}), n ? cityLabel(n[0]) + " " + (n[1] - shownKm) + " km" : cityLabel("München")); }
   $("askBox").hidden = false; $("verdictBox").hidden = true;
+  S.tries = []; $("tryMsg").textContent = "";
   const inp = $("answerInput"); inp.value = "";
   setTimeout(() => inp.focus({preventScroll: true}), 30);
   startTimer();
@@ -1632,12 +1640,25 @@ function startTimer() {
 function stopTimer() { if (timer) clearInterval(timer); timer = null; }
 function submit(input, timedOut) {
   if (S.answered || S.view !== "game") return;
-  stopTimer();
   const q = QBYID[S.qids[S.idx]];
   const a = match(q, input);
-  const r = { qid: q.id, input: String(input || "").trim(), name: a ? a.name : null, p: a ? a.p : null, pts: a ? tierOf(a.p).pts : 0, timedOut: !!timedOut };
+  const typed = String(input || "").trim();
+  S.tries = S.tries || [];
+  if (!a && typed && !timedOut) { wrongTry(typed); return; }
+  const r = { qid: q.id, input: typed || (S.tries.length ? S.tries[S.tries.length - 1] : ""), name: a ? a.name : null, p: a ? a.p : null, pts: a ? tierOf(a.p).pts : 0, timedOut: !!timedOut, tries: S.tries.slice() };
+  stopTimer();
   S.results[S.idx] = r; S.answered = true;
   renderVerdict(r, true);
+}
+function wrongTry(typed) {
+  const inp = $("answerInput"), k = norm(typed);
+  const dup = S.tries.some(x => norm(x) === k);
+  if (!dup) S.tries.push(typed);
+  $("tryMsg").textContent = dup ? t("already", {x: typed}) : t("tryAgain", {x: typed});
+  inp.value = ""; inp.focus({preventScroll: true});
+  inp.classList.remove("shake"); void inp.offsetWidth; if (!reduceMotion) inp.classList.add("shake");
+  Scene.cruise(25);
+  setTimeout(() => { if (!S.answered && S.view === "game") Scene.cruise(S.mode === "eu" ? 70 : 100); }, 800);
 }
 function fmtP(p) { return (p >= 1 ? String(Math.round(p)) : String(p).replace(".", lang === "de" ? "," : ".")) + " %"; }
 function renderVerdict(r, animate) {
@@ -1659,11 +1680,11 @@ function renderVerdict(r, animate) {
     }
   } else {
     b.style.setProperty("--tc", "var(--muted)");
-    $("bTier").textContent = r.input ? t("bWrong") : (r.timedOut ? t("bTime") : t("bPass")); $("bKm").textContent = "0 km"; $("bKmh").textContent = "0 km/h";
-    $("vHead").textContent = r.input ? t("wrongHead", {x: r.input}) : (r.timedOut ? t("timeHead") : t("passHead"));
+    $("bTier").textContent = r.timedOut ? t("bTime") : (r.tries && r.tries.length ? t("bPass") : (r.input ? t("bWrong") : t("bPass"))); $("bKm").textContent = "0 km"; $("bKmh").textContent = "0 km/h";
+    $("vHead").textContent = r.timedOut ? t("timeHead") : (r.input && !(r.tries && r.tries.length) ? t("wrongHead", {x: r.input}) : t("passHead"));
     const top = q.answers.slice().sort((x, y) => y.p - x.p)[0];
-    $("vSub").textContent = t("topWas", {x: top.name});
-    if (animate) { if (r.input) { Scene.jam(t("bau"), t("bauSub")); const p = $("panel"); p.classList.remove("shake"); void p.offsetWidth; if (!reduceMotion) p.classList.add("shake"); } else Scene.cruise(0); }
+    $("vSub").textContent = (r.tries && r.tries.length ? t("triedLbl") + r.tries.join(", ") + ". " : "") + t("topWas", {x: top.name});
+    if (animate) { if (r.input && (r.timedOut || !(r.tries && r.tries.length))) { Scene.jam(t("bau"), t("bauSub")); const p = $("panel"); p.classList.remove("shake"); void p.offsetWidth; if (!reduceMotion) p.classList.add("shake"); } else Scene.cruise(0); }
   }
   if (animate) { void b.offsetWidth; b.classList.add("pop"); }
   setTimeout(() => setProgress(after, S.mode === "eu" ? S.idx + 1 : 0), animate ? 350 : 0);
