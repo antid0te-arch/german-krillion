@@ -2,7 +2,8 @@
 "use strict";
 const CFG = (typeof window.VOLLGAS_CONFIG === "object" && window.VOLLGAS_CONFIG) || {};
 const ALL_RAW = RAW.concat(typeof RAW_NEU !== "undefined" ? RAW_NEU : []);
-const ALL_EU = EURAW.concat(typeof EURAW_NEU !== "undefined" ? EURAW_NEU : []);
+const ALL_EU = EU_Q.map(q => [q[0], q[1], q[2], q[3]]);
+const EU_EN = Object.fromEntries(EU_Q.map(q => [q[0], {text: q[4], cat: q[5]}]));
 const RETIRED = ["amt", "wiesn", "jugend", "firmen", "erfind"];
 
 /* ---------- Texte ---------- */
@@ -11,19 +12,19 @@ de: {
   sub_de: "Deutschland", sub_eu: "Europa", sub_none: "Das Quiz für seltene Antworten",
   chooseLabel: "Spielmodus", chooseHead: "Wohin geht die Fahrt?",
   chooseIntro: "Jeden Tag 7 Fragen. Richtig ist gut, selten ist besser: Je weniger Leute deine Antwort geben würden, desto mehr Gas gibst du.",
-  modeDeTitle: "Deutschland", modeDeSub: "Über die Autobahn von Hamburg nach München. 48 Kategorien rund um Deutschland.",
+  modeDeTitle: "Deutschland", modeDeSub: "Über die Autobahn von Hamburg nach München. Fragen rund um Deutschland.",
   modeDeLang: "Startet auf Deutsch", modeEuTitle: "Europa",
-  modeEuSub: "Roadtrip durch 17 europäische Hauptstädte. Jede Frage spielt in einem anderen Land, und du fährst durch dessen Hauptstadt.",
+  modeEuSub: "Fragen rund um ganz Europa, und bei jeder Frage fährst du durch eine andere Hauptstadt: Paris, Rom, Lissabon, Prag …",
   modeEuLang: "Startet auf Englisch",
   howLabel: "So geht's",
   deHead: "Seltene Antworten geben Vollgas.",
   deIntro: "Mit 7 Antworten fährst du von Hamburg Richtung München. Pro Frage hast du 30 Sekunden und beliebig viele Versuche: Falsche Antworten kosten nichts, probier einfach die nächste. Halb geschrieben reicht oft: Wir erkennen auch Anfänge und kleine Tippfehler. Je seltener deine richtige Antwort, desto höher die Stufe. Falsche Antwort? Baustelle.",
-  euHead: "Sieben Länder, sieben Hauptstädte.",
-  euIntro: "Jede Frage spielt in einem anderen Land, und du fährst durch dessen Hauptstadt: Berlin, Paris, Lissabon, Prag … Falsch geraten? Einfach weiter probieren, bis die Zeit um ist. Je seltener deine richtige Antwort, desto höher die Stufe und desto mehr Gas gibst du.",
+  euHead: "Sieben Fragen, sieben Hauptstädte.",
+  euIntro: "7 Fragen rund um Europa, von Hauptstädten bis zum Eurovision Song Contest. Bei jeder Frage fährst du durch eine andere Hauptstadt. Falsch geraten? Einfach weiter probieren, bis die Zeit um ist. Je seltener deine richtige Antwort, desto höher die Stufe und desto mehr Gas gibst du.",
   start: "Losfahren", myRun: "Meine Fahrt", practice: "Probefahrt", switchMode: "Modus wechseln",
-  doneDe: "Heute bist du schon gefahren: {km} km, bis {c}. Morgen gibt's neue Fragen.",
-  doneEu: "Deine Tour für heute ist gefahren: {km} km. Morgen gibt's eine neue Route.",
-  startHint: "Die Tagesfahrt zählt für die Rangliste und geht nur einmal am Tag. Probefahrten gehen immer.",
+  doneDe: "Heute bist du schon gefahren: {km} km, bis {c}.",
+  doneEu: "Deine Tour für heute ist gefahren: {km} km.",
+  startHint: "Jeder Modus geht einmal am Tag. Um 0:00 Uhr gibt es neue Fragen.", resume: "Weiterfahren", nextIn: "Neue Fragen in {t}", newDay: "Neue Fragen sind da!",
   todayRoute: "Heutige Route: ",
   qOf: "Frage {n} von 7", ph: "Deine Antwort …", go: "Gas geben", pass: "Passen", secs: "{n} Sekunden",
   rarer: "Noch seltener wären gewesen", next: "Nächste Frage", arrive: "Ankommen",
@@ -34,13 +35,13 @@ de: {
   noRarer: "Nichts. Seltener geht's nicht.",
   resLabel: "Deine Fahrt · Tag {n}", resPractice: "Probefahrt (zählt nicht)", ofKm: " von 770 km",
   reached: "Du bist bis {c} gekommen.", missing: " Bis {c} hätten noch {km} km gefehlt.", allWay: "Du bist bis München durchgefahren. Respekt.",
-  euRes: "Du hast in {n} von 7 Ländern gepunktet.",
+  euRes: "Du hattest {n} von 7 richtig.",
   thQ: "Frage", thA: "Deine Antwort", thR: "Stufe",
   copy: "Ergebnis kopieren", copied: "Kopiert. Ab damit in den Gruppenchat.", copySel: "Text markiert. Jetzt mit Strg+C oder lange drücken kopieren.",
   boardBtn: "Rangliste", boardLabel: "Rangliste", boardHead: "Wer kam am weitesten?", close: "Schließen",
   tabDe: "Deutschland", tabEu: "Europa", tabAll: "Gesamt",
   emptyToday: "Heute ist hier noch niemand losgefahren. Fahr vor!", emptyAll: "Noch keine Fahrten.",
-  untilC: " · bis {c}", countries: " · {n}/7 Länder", runs: " · {n} Fahrten", run1: " · 1 Fahrt",
+  untilC: " · bis {c}", countries: " · {n}/7 richtig", runs: " · {n} Fahrten", run1: " · 1 Fahrt",
   nickPh: "Dein Name", save: "Speichern", savedAs: "Gespeichert als „{x}“.",
   readonly: "Du kannst zuschauen, aber nicht eintragen. Bitte die Person, die dir den Link geschickt hat, um Mitspiel-Rechte.",
   local: "Nur auf diesem Gerät: Hier siehst du deine eigenen Fahrten.",
@@ -58,19 +59,19 @@ en: {
   sub_de: "Germany", sub_eu: "Europe", sub_none: "The quiz for rare answers",
   chooseLabel: "Game mode", chooseHead: "Where are you driving today?",
   chooseIntro: "7 questions a day. Right is good, rare is better: the fewer people would give your answer, the faster you go.",
-  modeDeTitle: "Germany", modeDeSub: "On the Autobahn from Hamburg to Munich. 48 categories all about Germany.",
+  modeDeTitle: "Germany", modeDeSub: "On the Autobahn from Hamburg to Munich. Questions all about Germany.",
   modeDeLang: "Starts in German", modeEuTitle: "Europe",
-  modeEuSub: "A road trip through 17 European capitals. Every question is set in a different country and you drive through its capital.",
+  modeEuSub: "Questions about all of Europe, and with every question you drive through a different capital: Paris, Rome, Lisbon, Prague …",
   modeEuLang: "Starts in English",
   howLabel: "How it works",
   deHead: "Rare answers mean full throttle.",
   deIntro: "Drive from Hamburg towards Munich with 7 answers. You get 30 seconds per question and as many tries as you like: wrong answers cost nothing, just try the next one. Half a word is often enough: we recognise beginnings and small typos. The rarer your correct answer, the higher its rarity. Wrong answer? Roadworks.",
-  euHead: "Seven countries, seven capitals.",
-  euIntro: "Each question is set in a different country and you drive through its capital: Berlin, Paris, Lisbon, Prague … Wrong guess? Keep trying until time runs out. The rarer your correct answer, the higher its rarity and the faster you go.",
+  euHead: "Seven questions, seven capitals.",
+  euIntro: "7 questions about Europe, from capitals to the Eurovision Song Contest. With every question you drive through a different capital. Wrong guess? Keep trying until time runs out. The rarer your correct answer, the higher its rarity and the faster you go.",
   start: "Hit the road", myRun: "My run", practice: "Test drive", switchMode: "Switch mode",
-  doneDe: "You already drove today: {km} km, as far as {c}. New questions tomorrow.",
-  doneEu: "You finished today's tour: {km} km. A new route tomorrow.",
-  startHint: "The daily run counts for the leaderboard and can be played once a day. Test drives are unlimited.",
+  doneDe: "You already drove today: {km} km, as far as {c}.",
+  doneEu: "You finished today's tour: {km} km.",
+  startHint: "Each mode can be played once a day. New questions arrive at midnight (German time).", resume: "Continue", nextIn: "New questions in {t}", newDay: "New questions are here!",
   todayRoute: "Today's route: ",
   qOf: "Question {n} of 7", ph: "Your answer …", go: "Step on it", pass: "Pass", secs: "{n} seconds",
   rarer: "Even rarer answers", next: "Next question", arrive: "Arrive",
@@ -81,13 +82,13 @@ en: {
   noRarer: "Nothing. You can't get any rarer.",
   resLabel: "Your run · Day {n}", resPractice: "Test drive (doesn't count)", ofKm: " of 770 km",
   reached: "You made it to {c}.", missing: " {km} km short of {c}.", allWay: "You drove all the way to Munich. Respect.",
-  euRes: "You scored in {n} of 7 countries.",
+  euRes: "You got {n} of 7 right.",
   thQ: "Question", thA: "Your answer", thR: "Rarity",
   copy: "Copy result", copied: "Copied. Drop it in the group chat.", copySel: "Text selected. Copy it with Ctrl+C or a long press.",
   boardBtn: "Leaderboard", boardLabel: "Leaderboard", boardHead: "Who got the furthest?", close: "Close",
   tabDe: "Germany", tabEu: "Europe", tabAll: "All time",
   emptyToday: "Nobody has driven here today. Lead the way!", emptyAll: "No runs yet.",
-  untilC: " · to {c}", countries: " · {n}/7 countries", runs: " · {n} runs", run1: " · 1 run",
+  untilC: " · to {c}", countries: " · {n}/7 right", runs: " · {n} runs", run1: " · 1 run",
   nickPh: "Your name", save: "Save", savedAs: "Saved as “{x}”.",
   readonly: "You can watch but not post scores. Ask whoever sent you the link for player access.",
   local: "This device only: you see your own runs here.",
@@ -176,10 +177,8 @@ const COUNTRIES = [
   {code:"hu", de:"Ungarn", en:"Hungary", inDe:"in Ungarn", ausDe:"aus Ungarn", cityDe:"Budapest", cityEn:"Budapest", flag:"🇭🇺"},
   {code:"ie", de:"Irland", en:"Ireland", inDe:"in Irland", ausDe:"aus Irland", cityDe:"Dublin", cityEn:"Dublin", flag:"🇮🇪"}
 ];
-COUNTRIES.forEach(c => { if (!c.qs) c.qs = [c.code + "-stadt", c.code + "-essen", c.code + "-fussball"]; });
 const CBY = Object.fromEntries(COUNTRIES.map(c => [c.code, c]));
 const countryOfQ = {};
-COUNTRIES.forEach(c => c.qs.forEach(id => { if (c.code !== "de") countryOfQ[id] = c.code; }));
 
 let lang = "de";
 function t(key, vars) {
@@ -263,6 +262,7 @@ Object.keys(EXTRA_ALIASES).forEach(id => {
 });
 const DE_IDS = ALL_RAW.map(r => r[0]).filter(id => !RETIRED.includes(id));
 function qText(q) {
+  if (EU_EN[q.id]) return lang === "en" ? EU_EN[q.id].text : q.text;
   const cc = countryOfQ[q.id];
   if (cc) {
     const c = CBY[cc], type = q.id.split("-")[1];
@@ -272,6 +272,7 @@ function qText(q) {
   return lang === "en" ? (Q_EN[q.id] || q.text) : q.text;
 }
 function qCat(q) {
+  if (EU_EN[q.id]) return lang === "en" ? EU_EN[q.id].cat : q.cat;
   const cc = countryOfQ[q.id];
   if (cc) return capFirst(cName(CBY[cc]));
   return lang === "en" ? (CAT_EN[q.cat] || q.cat) : q.cat;
@@ -317,9 +318,10 @@ function seeded(str) {
 }
 function shuffle(arr, rand) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const pickDe = rand => ({ qids: shuffle(DE_IDS, rand).slice(0, 7), places: null });
+const EU_IDS = EU_Q.map(q => q[0]);
 function pickEu(rand) {
   const cs = shuffle(COUNTRIES, rand).slice(0, 7);
-  return { qids: cs.map(c => c.qs[Math.floor(rand() * c.qs.length)]), places: cs.map(c => c.code) };
+  return { qids: shuffle(EU_IDS, rand).slice(0, 7), places: cs.map(c => c.code) };
 }
 const DAILY = { de: pickDe(seeded("vollgas-de-" + TODAY)), eu: pickEu(seeded("vollgas-eu-" + TODAY)) };
 
@@ -770,7 +772,7 @@ function saveResult(mode, results) {
   const antworten = results.map(r => ({q: r.qid, a: String(r.input).slice(0, 60), n: r.name, p: r.pts, pp: r.p}));
   const h = lsGet().history || {};
   h[key] = { punkte: total, km: KM(total), antworten, results };
-  lsPatch({history: h});
+  lsPatch({history: h, prog: null});
   if (backend === "claude" && db && myId && canWrite) {
     const doc = Object.assign({}, myDoc || {});
     doc.tage = Object.assign({}, doc.tage || {});
@@ -972,19 +974,23 @@ function renderStart() {
     $("startHint").textContent = m === "eu" ? t("doneEu", {km}) : t("doneDe", {km, c: cityLabel(lastCity(km)[0])});
     const b1 = document.createElement("button"); b1.className = "cta"; b1.textContent = t("myRun");
     b1.onclick = () => { S.train = false; S.qids = DAILY[m].qids; S.places = DAILY[m].places; S.results = done; buildRoute(); showResult(true); };
-    const b2 = document.createElement("button"); b2.className = "ghost"; b2.textContent = t("practice"); b2.onclick = startTraining;
-    row.append(b1, b2);
+    row.append(b1);
   } else {
     setProgress(0, 0);
     $("startHint").textContent = (m === "eu" ? t("todayRoute") + S.places.map(p => cCity(CBY[p])).join(" → ") + ". " : "") + t("startHint");
-    const b = document.createElement("button"); b.className = "cta"; b.textContent = t("start"); b.onclick = startDaily;
+    const pg = lsGet().prog, going = pg && pg.key === dayKey(m) && pg.results && pg.results.length;
+    const b = document.createElement("button"); b.className = "cta"; b.textContent = going ? t("resume") : t("start"); b.onclick = startDaily;
     row.append(b);
   }
   const sw = document.createElement("button"); sw.className = "ghost"; sw.textContent = t("switchMode"); sw.onclick = toModeSelect;
   row.append(sw);
 }
+function saveProg(extra) { if (S.train) return; lsPatch({prog: Object.assign({key: dayKey(S.mode), results: S.results.filter(Boolean)}, extra || {})}); }
 function startDaily() {
   Object.assign(S, { train: false, qids: DAILY[S.mode].qids, places: DAILY[S.mode].places, idx: 0, results: [], answered: false });
+  const pg = lsGet().prog;
+  if (pg && pg.key === dayKey(S.mode) && Array.isArray(pg.results)) { S.results = pg.results.slice(0, 7); S.idx = S.results.length; }
+  if (S.idx >= 7) { saveResult(S.mode, S.results); buildRoute(); showResult(true); return; }
   buildRoute(); Scene.clearSigns(); show("game"); renderQuestion();
 }
 function startTraining() {
@@ -994,7 +1000,7 @@ function startTraining() {
 }
 function renderQuestionTexts() {
   const q = QBYID[S.qids[S.idx]];
-  const cat = S.mode === "eu" && S.places ? CBY[S.places[S.idx]].flag + " " + capFirst(cName(CBY[S.places[S.idx]])) : qCat(q);
+  const cat = S.mode === "eu" && S.places ? CBY[S.places[S.idx]].flag + " " + cCity(CBY[S.places[S.idx]]) + " · " + qCat(q) : qCat(q);
   $("qCat").textContent = (S.train ? t("practice") + " · " : "") + cat + " · " + t("qOf", {n: S.idx + 1});
   $("qText").textContent = qText(q);
   $("nextBtn").textContent = S.idx === 6 ? t("arrive") : t("next");
@@ -1013,11 +1019,14 @@ function renderQuestion() {
   S.tries = []; $("tryMsg").textContent = "";
   const inp = $("answerInput"); inp.value = "";
   setTimeout(() => inp.focus({preventScroll: true}), 30);
-  startTimer();
+  const pg = lsGet().prog;
+  const dl = !S.train && pg && pg.key === dayKey(S.mode) && pg.qIdx === S.idx && pg.deadline ? pg.deadline : Date.now() + SECONDS * 1000;
+  saveProg({qIdx: S.idx, deadline: dl});
+  startTimer(dl);
 }
-function startTimer() {
+function startTimer(dl) {
   stopTimer();
-  deadline = Date.now() + SECONDS * 1000;
+  deadline = dl || deadline || Date.now() + SECONDS * 1000;
   const bar = $("timerBar"), box = $("timer");
   const tick = () => {
     const left = Math.max(0, deadline - Date.now());
@@ -1039,6 +1048,7 @@ function submit(input, timedOut) {
   const r = { qid: q.id, input: typed || (S.tries.length ? S.tries[S.tries.length - 1] : ""), name: a ? a.name : null, p: a ? a.p : null, pts: a ? tierOf(a.p).pts : 0, timedOut: !!timedOut, tries: S.tries.slice() };
   stopTimer();
   S.results[S.idx] = r; S.answered = true;
+  saveProg({});
   renderVerdict(r, true);
 }
 function wrongTry(typed) {
@@ -1152,7 +1162,6 @@ $("langEn").onclick = () => setLang("en");
 $("answerForm").addEventListener("submit", e => { e.preventDefault(); submit($("answerInput").value, false); });
 $("passBtn").onclick = () => { $("answerInput").value = ""; submit("", false); };
 $("nextBtn").onclick = next;
-$("trainBtn").onclick = startTraining;
 $("switchBtn2").onclick = toModeSelect;
 $("boardBtn").onclick = () => openBoard(true);
 $("closeBoard").onclick = () => openBoard(false);
@@ -1181,6 +1190,15 @@ $("nickForm").addEventListener("submit", e => {
   $("nickToast").textContent = t("savedAs", {x: v});
 });
 
+/* ---------- Countdown bis 0:00 Uhr (deutsche Zeit) ---------- */
+function msToMidnight() { const b = berlinParts(); const sec = new Date().getSeconds(); return Math.max(0, ((24 - b.hour) * 3600 - sec) * 1000); }
+function fmtDur(ms) { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0") + ":" + String(x).padStart(2, "0"); }
+setInterval(() => {
+  const newDay = berlinParts().date !== TODAY;
+  document.querySelectorAll(".countdown").forEach(el => { el.textContent = newDay ? t("newDay") : t("nextIn", {t: fmtDur(msToMidnight())}); });
+  if (newDay && S.view !== "game") { try { location.reload(); } catch (e) {} }
+}, 1000);
+
 /* ---------- Als App installieren (nur auf der eigenen Webseite) ---------- */
 let installEvt = null, viewBeforeInstall = "mode";
 const standalone = () => (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
@@ -1194,7 +1212,7 @@ $("installBtn").onclick = async () => {
   if (installEvt) { installEvt.prompt(); const c = await installEvt.userChoice.catch(() => null); if (c && c.outcome === "accepted") $("installBtn").hidden = true; installEvt = null; return; }
   viewBeforeInstall = S.view; stopTimer(); show("install");
 };
-$("installBack").onclick = () => { show(viewBeforeInstall === "install" ? "mode" : viewBeforeInstall); if (S.view === "game" && !S.answered) startTimer(); };
+$("installBack").onclick = () => { show(viewBeforeInstall === "install" ? "mode" : viewBeforeInstall); if (S.view === "game" && !S.answered) startTimer(deadline); };
 
 /* ---------- Start ---------- */
 (function stars() {

@@ -4,8 +4,9 @@ Das tägliche Quiz für seltene Antworten. Jeden Tag 7 Fragen: Richtig ist gut, 
 Je weniger Leute deine Antwort geben würden, desto höher die Stufe und desto mehr Gas gibst du.
 
 - **Deutschland-Modus** (startet auf Deutsch): 48 Kategorien, Autobahn von Hamburg nach München.
-- **Europa-Modus** (startet auf Englisch): 7 Fragen aus 7 von 17 Ländern, im Hintergrund die jeweilige Hauptstadt mit Wahrzeichen.
+- **Europa-Modus** (startet auf Englisch): 20 Kategorien rund um Europa, im Hintergrund fährt man durch 7 von 17 Hauptstädten.
 - Fünf Stufen: Gewöhnlich, Selten, Sehr selten, Episch, Legendär. Sprache jederzeit DE/EN.
+- Jeder Modus einmal am Tag, neue Fragen um 0:00 Uhr (deutsche Zeit). Der Spielstand bleibt beim Neuladen erhalten.
 - Erkennt halb geschriebene Antworten („Gelsenk“ → Gelsenkirchen), Tippfehler und fehlende Umlaute.
 - Himmel nach Tageszeit (Tag, Dämmerung, Nacht), Konfetti bei epischen und legendären Antworten.
 
@@ -21,7 +22,7 @@ Je weniger Leute deine Antwort geben würden, desto höher die Stufe und desto m
 | `supabase/setup.sql` | Datenbank für die öffentliche Rangliste |
 | `impressum.html`, `datenschutz.html` | **Vorlagen**, vor dem Veröffentlichen ausfüllen |
 
-Neue Fragen: in `src/data-de-neu.js` (Deutschland) oder `src/data-eu-neu.js` (Europa) eintragen,
+Neue Fragen: in `src/data-de-neu.js` (Deutschland) oder `src/data-europa.js` (Europa) eintragen,
 Format `"Antwort|Alias|Alias:geschätzte Prozent"`, dann `python3 build.py`.
 
 ## Veröffentlichen

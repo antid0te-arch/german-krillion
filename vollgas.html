@@ -226,6 +226,8 @@ td.n, th.n { text-align: right; white-space: nowrap; }
 .empty { color: var(--muted); font-size: .92rem; padding: 6px 0 2px; }
 .nick { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 14px; }
 .nick input { font-size: 1rem; padding: 7px 10px; }
+.countdown { font-family: var(--display); font-weight: 800; font-size: 1.15rem; letter-spacing: .03em; font-variant-numeric: tabular-nums; margin: 6px 0 0; }
+.countdown:empty { display: none; }
 .steps { margin: 6px 0 18px; padding-left: 1.3em; display: grid; gap: 6px; }
 .legal { margin-top: 18px; font-size: .8rem; color: var(--muted); display: flex; gap: 12px; flex-wrap: wrap; }
 .legal a { color: inherit; }
@@ -308,6 +310,7 @@ td.n, th.n { text-align: right; white-space: nowrap; }
         <ul class="tiers" id="tierList"></ul>
         <div class="row" id="startRow"></div>
         <p class="hint" id="startHint" style="margin-top:14px"></p>
+        <p class="countdown" aria-live="off"></p>
       </section>
 
       <section id="vGame" hidden>
@@ -350,10 +353,10 @@ td.n, th.n { text-align: right; white-space: nowrap; }
         <div class="share" id="shareText"></div>
         <div class="row">
           <button type="button" class="cta" id="copyBtn" data-i="copy"></button>
-          <button type="button" class="ghost" id="trainBtn" data-i="practice"></button>
-          <button type="button" class="ghost" id="switchBtn2" data-i="switchMode"></button>
+                    <button type="button" class="ghost" id="switchBtn2" data-i="switchMode"></button>
         </div>
         <div class="toast" id="copyToast" role="status"></div>
+        <p class="countdown" aria-live="off"></p>
       </section>
 
       <section id="vInstall" hidden>
@@ -499,107 +502,68 @@ const RAW_NEU = [
 "Alaaf:12,Helau:12,Kamelle:6,Rosenmontag:6,Kostüm|Verkleidung:5,Konfetti:4,Funkenmariechen|Tanzmariechen:3,Prinz|Karnevalsprinz:3,Dreigestirn:3,Umzug|Rosenmontagszug|Zug:3,Weiberfastnacht:3,Büttenrede:2,Elferrat:2,Narr|Narren:2,Jeck|Jecken:2,Pappnase:1.5,Bützchen|Bützje:1.5,Kölsch:1.5,Prunksitzung|Sitzung:1.5,Schunkeln:1.5,Aschermittwoch:1.5,Elfter Elfter|11.11.:1.5,Clown:1,Kappe|Narrenkappe:1,Orden:1,Garde:.8,Jungfrau:.8,Bauer:.5,Strüßjer:.5,Nubbel|Nubbelverbrennung:.5,Rote Funken:.3,Stippeföttche:.2,Fastelovend:.3,Fasching:.5,Fastnacht:.5,Mottowagen|Festwagen:.5,Kamellebeutel:.1,Pirat:.2,Sessionsauftakt:.2,Hoppeditz:.3,Schmotziger Donnerstag:.2,Narrenzunft:.2,Häs:.1,Kehraus:.2"]
 ];
 
-const EURAW = [
-["fr-stadt","Nenne eine Stadt in Frankreich.","Frankreich",
-"Paris:25,Marseille:12,Lyon:10,Nizza|Nice:8,Bordeaux:6,Toulouse:5,Straßburg|Strasbourg:5,Lille:3,Nantes:3,Montpellier:2,Cannes:2,Le Havre:1,Reims:1,Rennes:1,Grenoble:1,Avignon:1,Saint-Tropez:1,Calais:1,Dijon:.8,Brest:.8,Toulon:.8,Metz:.8,Versailles:.8,Nancy:.6,Orléans:.6,Rouen:.6,Chamonix:.5,Biarritz:.5,Annecy:.5,Le Mans:.5,Lourdes:.4,Tours:.4,Carcassonne:.4,Amiens:.3,Limoges:.3,Clermont-Ferrand:.3,Perpignan:.3,Ajaccio:.3,Colmar:.3,Saint-Étienne:.3,La Rochelle:.3,Saint-Malo:.3,Aix-en-Provence:.3,Mulhouse:.2,Besançon:.2,Poitiers:.2,Caen:.2,Nîmes:.2,Arles:.2,Angers:.2,Dünkirchen|Dunkerque:.2,Cherbourg:.1,Pau:.1,Bayonne:.1,Valence:.1,Lens:.1,Auxerre:.1,Vichy:.1,Cognac:.1,Chartres:.1,Sedan:.05"],
-["fr-essen","Nenne ein Essen aus Frankreich.","Frankreich",
-"Croissant:20,Baguette:15,Crêpe|Crêpes|Crepe:10,Ratatouille:6,Quiche|Quiche Lorraine:5,Escargots|Schnecken:5,Froschschenkel:4,Crème brûlée|Creme brulee:4,Macarons:3,Coq au vin:3,Camembert:3,Bouillabaisse:2,Croque Monsieur:2,Flammkuchen|Tarte flambée:2,Pain au chocolat:2,Brie:2,Mousse au chocolat:2,Éclair|Eclair:1.5,Foie gras:1.5,Boeuf bourguignon:1.5,Zwiebelsuppe|Soupe à l'oignon:1.5,Roquefort:1,Tarte Tatin:1,Cassoulet:.8,Galette:.8,Madeleines|Madeleine:.8,Soufflé:.8,Profiteroles:.5,Steak frites:.5,Confit de canard:.5,Salade niçoise:.5,Gratin dauphinois:.5,Brioche:.5,Tartiflette:.4,Choucroute:.3,Pot-au-feu:.3,Clafoutis:.3,Mille-feuille:.3,Paris-Brest:.2,Canelé:.2,Fondue savoyarde:.1,Aligot:.1,Kouign-amann:.1,Bouchée à la reine:.1,Rillettes:.1,Andouillette:.1"],
-["fr-fussball","Nenne einen französischen Fußballverein.","Frankreich",
-"Paris Saint-Germain|PSG|Paris:30,Olympique Marseille|Marseille|OM:15,Olympique Lyon|Lyon|OL:10,AS Monaco|Monaco:8,OSC Lille|Lille:5,Girondins Bordeaux|Bordeaux:3,Stade Rennes|Rennes:3,OGC Nizza|Nizza|Nice:3,RC Lens|Lens:2,FC Nantes|Nantes:2,AS Saint-Étienne|Saint-Étienne:2,RC Straßburg|Straßburg|Strasbourg:1.5,Montpellier:1,FC Toulouse|Toulouse:1,Stade Reims|Reims:.8,Stade Brest|Brest:.6,AJ Auxerre|Auxerre:.5,FC Metz|Metz:.5,Le Havre:.4,Angers:.3,Lorient:.3,Guingamp:.2,Sochaux:.2,Bastia:.2,Caen:.2,Nancy:.2,Sedan:.1,Troyes:.1,Ajaccio:.1,Clermont:.1,Dijon:.1,Red Star Paris|Red Star:.1,Valenciennes:.05,Le Mans FC:.05"],
-["gb-stadt","Nenne eine Stadt in Großbritannien.","Großbritannien",
-"London:30,Manchester:12,Liverpool:10,Birmingham:5,Edinburgh:5,Glasgow:3,Oxford:3,Cambridge:3,Leeds:2,Newcastle:2,Brighton:2,Bristol:2,Cardiff:2,Belfast:2,York:1,Sheffield:1,Nottingham:1,Bath:1,Southampton:1,Leicester:1,Dover:1,Aberdeen:.8,Plymouth:.5,Portsmouth:.5,Norwich:.5,Coventry:.5,Swansea:.5,Inverness:.4,Canterbury:.4,Blackpool:.4,Stoke:.3,Hull:.3,Bradford:.3,Sunderland:.3,Ipswich:.3,Reading:.3,Wolverhampton:.3,Windsor:.3,Bournemouth:.3,Middlesbrough:.2,Exeter:.2,Dundee:.2,Derby:.2,Luton:.2,Stratford-upon-Avon:.2,Salisbury:.1,Chester:.1,Durham:.1,Lancaster:.1,Wigan:.1,Burnley:.1"],
-["gb-essen","Nenne ein Essen aus Großbritannien.","Großbritannien",
-"Fish and Chips|Fish & Chips:30,English Breakfast|Full English Breakfast:10,Scones:5,Yorkshire Pudding|Pudding:5,Baked Beans:4,Sandwich:3,Shepherd's Pie:3,Haggis:3,Roast Beef|Sunday Roast:3,Pie:2,Beef Wellington:2,Marmite:2,Bangers and Mash:1.5,Black Pudding:1,Crumpets:1,Cornish Pasty:1,Cheddar:1,Trifle:.8,Mince Pie:.8,Sticky Toffee Pudding:.8,Chicken Tikka Masala:.8,Shortbread:.8,Christmas Pudding:.5,Jelly:.5,Porridge:.5,Scotch Egg:.5,Crumble:.5,Eton Mess:.4,Cottage Pie:.4,Bubble and Squeak:.3,Toad in the Hole:.3,Victoria Sponge:.3,Ploughman's Lunch:.2,Spotted Dick:.2,Welsh Rarebit:.2,Lancashire Hotpot:.1,Jellied Eels:.1,Kedgeree:.05"],
-["gb-fussball","Nenne einen britischen Fußballverein.","Großbritannien",
-"Manchester United|ManU|Man United:20,FC Liverpool|Liverpool:15,Manchester City|ManCity|Man City:12,Arsenal|Arsenal London:10,Chelsea|FC Chelsea:10,Tottenham|Tottenham Hotspur|Spurs:5,Newcastle United|Newcastle:3,West Ham|West Ham United:2,Aston Villa:2,Everton:2,Celtic|Celtic Glasgow:2,Rangers|Glasgow Rangers:1.5,Leeds United|Leeds:1,Leicester City|Leicester:1,Brighton:.8,Wolverhampton|Wolves:.8,Crystal Palace:.8,Fulham:.6,Nottingham Forest:.5,Southampton:.5,Brentford:.4,Bournemouth:.3,Sunderland:.3,Burnley:.3,Watford:.3,Wrexham:.3,Norwich City|Norwich:.2,Sheffield United:.2,Ipswich Town|Ipswich:.2,Blackburn Rovers|Blackburn:.2,Sheffield Wednesday:.1,Middlesbrough:.1,Stoke City:.1,West Bromwich|West Brom:.1,Queens Park Rangers|QPR:.1,Hull City:.1,Derby County:.1,Luton Town:.1,Millwall:.1,Cardiff City:.1,Swansea City:.1,Aberdeen FC:.1,Coventry City:.05,Charlton Athletic|Charlton:.05,Hearts:.05,Hibernian:.05"],
-["it-stadt","Nenne eine Stadt in Italien.","Italien",
-"Rom|Roma:25,Mailand|Milano:12,Venedig|Venezia:10,Neapel|Napoli:6,Florenz|Firenze:6,Turin|Torino:4,Pisa:3,Verona:2,Bologna:2,Genua|Genova:2,Palermo:2,Siena:1,Bari:1,Rimini:1,Catania:.8,Triest|Trieste:.8,Bergamo:.8,Como:.8,Parma:.6,Modena:.6,Padua|Padova:.5,Bozen|Bolzano:.4,Brescia:.3,Perugia:.3,Assisi:.3,Sorrent|Sorrento:.3,Amalfi:.3,Messina:.3,Cagliari:.3,Lucca:.3,Ravenna:.3,Pompeji:.3,Meran|Merano:.2,Trient|Trento:.2,Salerno:.2,Lecce:.2,Matera:.2,Ancona:.1,Tarent|Taranto:.1,Udine:.1,Vicenza:.1,Ferrara:.1,Livorno:.1,Cremona:.1,Mantua|Mantova:.1,Syrakus|Siracusa:.1,Reggio Calabria:.1,Sanremo|San Remo:.1"],
-["it-essen","Nenne ein Essen aus Italien.","Italien",
-"Pizza:30,Pasta|Nudeln:10,Spaghetti:8,Lasagne:6,Tiramisu:5,Risotto:4,Gelato|Eis:3,Carbonara|Spaghetti Carbonara:3,Bruschetta:2,Panna Cotta:2,Ravioli:2,Gnocchi:2,Bolognese|Spaghetti Bolognese:1.5,Antipasti:1,Caprese:1,Focaccia:1,Calzone:1,Ossobuco:1,Saltimbocca:1,Vitello tonnato:1,Tortellini:1,Minestrone:1,Cannoli:.8,Arancini:.8,Mozzarella:.8,Parmesan|Parmigiano:.8,Polenta:.6,Prosciutto:.6,Carpaccio:.6,Pesto:.6,Panettone:.6,Penne:.5,Cantuccini:.4,Piadina:.4,Amatriciana:.3,Cacio e pepe:.3,Panzerotti:.2,Tramezzino:.1,Supplì:.1,Pizzoccheri:.05,Bottarga:.05"],
-["it-fussball","Nenne einen italienischen Fußballverein.","Italien",
-"Juventus Turin|Juventus|Juve:20,AC Mailand|AC Milan|Milan:15,Inter Mailand|Inter:12,SSC Neapel|Napoli|Neapel:8,AS Rom|Roma:8,Lazio Rom|Lazio:4,AC Florenz|Fiorentina:3,Atalanta Bergamo|Atalanta:3,FC Turin|Torino:1,FC Bologna|Bologna:1,Udinese:.5,Sampdoria|Sampdoria Genua:.5,CFC Genua|Genoa:.5,Parma|Parma Calcio:.5,Hellas Verona|Verona:.4,Cagliari Calcio|Cagliari:.3,Sassuolo:.3,Como 1907|Como:.3,Lecce:.2,Empoli:.2,Monza:.2,Palermo:.2,Venezia|Venedig:.2,Salernitana:.1,Chievo Verona|Chievo:.1,Brescia Calcio:.1,Bari:.1,Pisa:.1,Perugia:.05,Spezia:.05,Frosinone:.05,Cremonese:.05"],
-["es-stadt","Nenne eine Stadt in Spanien.","Spanien",
-"Madrid:25,Barcelona:25,Sevilla:6,Valencia:6,Málaga:4,Palma|Palma de Mallorca:3,Bilbao:2,Granada:2,Ibiza:2,Benidorm:1,Marbella:1,Zaragoza|Saragossa:1,Córdoba:1,Alicante:1,San Sebastián:1,Salamanca:.5,Toledo:.5,Santiago de Compostela:.5,Pamplona:.5,Cádiz:.5,Las Palmas:.5,Lloret de Mar:.5,Santa Cruz|Santa Cruz de Tenerife:.3,Valladolid:.3,Murcia:.3,Vigo:.3,Santander:.3,Tarragona:.3,Girona:.3,Gijón:.2,Oviedo:.2,Almería:.2,Segovia:.2,Jerez:.2,Burgos:.1,León:.1,Cartagena:.1,Huelva:.1,Badajoz:.05,Mérida:.05,Cuenca:.05,Teruel:.02"],
-["es-essen","Nenne ein Essen aus Spanien.","Spanien",
-"Paella:30,Tapas:12,Tortilla:8,Churros:6,Gazpacho:5,Chorizo:4,Serranoschinken|Serrano|Jamón|Jamón ibérico:4,Sangria:3,Patatas bravas:3,Crema catalana:2,Calamares:1.5,Gambas|Gambas al ajillo:1.5,Albóndigas:1,Pimientos de Padrón:1,Empanada:1,Manchego:1,Tostada:1,Pan con tomate:.8,Croquetas:.8,Flan:.8,Pulpo|Pulpo a la gallega:.6,Bocadillo:.5,Fabada:.3,Salmorejo:.3,Turrón:.3,Ensaimada:.3,Cocido:.3,Pintxos:.3,Pisto:.2,Migas:.2,Sobrasada:.2,Torrijas:.2,Morcilla:.2,Escalivada:.05,Calçots:.05"],
-["es-fussball","Nenne einen spanischen Fußballverein.","Spanien",
-"Real Madrid:30,FC Barcelona|Barça|Barca|Barcelona:30,Atlético Madrid|Atletico|Atlético:10,FC Sevilla|Sevilla:4,FC Valencia|Valencia:3,FC Villarreal|Villarreal:2,Athletic Bilbao|Bilbao:2,Real Betis|Betis:2,Real Sociedad:1.5,Celta Vigo|Celta:.6,Espanyol|Espanyol Barcelona:.5,RCD Mallorca|Mallorca:.5,FC Getafe|Getafe:.4,FC Girona|Girona:.4,Osasuna:.3,Rayo Vallecano|Rayo:.3,Deportivo La Coruña|Deportivo:.3,FC Málaga|Málaga:.3,Las Palmas:.2,Alavés:.1,Granada CF:.1,Real Valladolid:.1,Levante:.1,Elche:.1,Cádiz CF:.1,Real Zaragoza:.1,Eibar:.05,Leganés:.05,Sporting Gijón:.05,Racing Santander:.05,Almería:.05,Real Oviedo:.05"],
-["pt-stadt","Nenne eine Stadt in Portugal.","Portugal",
-"Lissabon|Lisboa:30,Porto:25,Faro:6,Coimbra:3,Braga:3,Albufeira:2,Lagos:2,Sintra:2,Funchal:2,Cascais:1.5,Évora:1,Aveiro:1,Guimarães:.8,Fátima:.8,Portimão:.6,Nazaré:.6,Setúbal:.5,Estoril:.3,Tavira:.3,Viana do Castelo:.2,Leiria:.2,Óbidos:.2,Ponta Delgada:.2,Vila Nova de Gaia:.2,Viseu:.1,Bragança:.1,Loulé:.1,Chaves:.05,Covilhã:.05"],
-["pt-essen","Nenne ein Essen aus Portugal.","Portugal",
-"Pastel de Nata|Pastéis de Nata:30,Bacalhau|Stockfisch:15,Sardinen|Sardinhas:8,Francesinha:4,Frango Piri-Piri|Piri-Piri:4,Caldo Verde:3,Portwein|Port:3,Bifana:2,Chouriço:1,Arroz de Marisco:1,Cataplana:1,Polvo à Lagareiro:.5,Bolinhos de Bacalhau|Pastéis de Bacalhau:.5,Vinho Verde:.5,Bolo de Arroz:.3,Pão de Ló:.3,Alheira:.3,Cozido à Portuguesa:.3,Ginjinha:.3,Prego:.3,Arroz Doce:.3,Feijoada:.3,Queijadas:.2,Leitão:.2,Travesseiros:.1,Caracóis:.1,Tremoços:.1,Amêijoas:.1"],
-["pt-fussball","Nenne einen portugiesischen Fußballverein.","Portugal",
-"Benfica|Benfica Lissabon:30,FC Porto|Porto:25,Sporting Lissabon|Sporting:20,Sporting Braga|Braga:5,Vitória Guimarães|Guimarães:2,Boavista:1,Belenenses:.3,Rio Ave:.3,Marítimo:.3,Gil Vicente:.2,Famalicão:.2,Estoril Praia|Estoril:.2,Vitória Setúbal:.1,Nacional:.1,Académica:.1,Arouca:.05,Casa Pia:.05,Moreirense:.05"],
-["nl-stadt","Nenne eine Stadt in den Niederlanden.","Niederlande",
-"Amsterdam:35,Rotterdam:15,Den Haag:8,Utrecht:6,Eindhoven:5,Groningen:3,Maastricht:3,Venlo:2,Haarlem:1,Nijmegen|Nimwegen:1,Arnheim|Arnhem:1,Tilburg:1,Breda:1,Leiden:1,Delft:1,Enschede:1,Zandvoort:.8,Gouda:.6,Scheveningen:.6,Zwolle:.5,Alkmaar:.5,Edam:.4,Volendam:.4,Apeldoorn:.3,Almere:.3,Roermond:.3,Den Helder:.2,Amersfoort:.2,Leeuwarden:.2,Hilversum:.2,Middelburg:.1,Vlissingen:.1,Kerkrade:.1,Heerlen:.1,Deventer:.1,Lelystad:.1"],
-["nl-essen","Nenne ein Essen aus den Niederlanden.","Niederlande",
-"Pommes|Patat|Frites:10,Gouda:10,Stroopwafel|Stroopwafels:10,Poffertjes:6,Frikandel:6,Hering|Matjes|Haring:5,Kroket|Kroketten:5,Edamer:3,Pannenkoeken:3,Bitterballen:3,Hagelslag:3,Vla:2,Kibbeling:2,Stamppot:2,Oliebollen:2,Drop|Lakritz:2,Erwtensoep:1,Appeltaart:.8,Speculaas:.5,Patatje oorlog:.5,Hutspot:.4,Kaassoufflé:.3,Tompouce:.3,Pindasaus:.3,Vlaai:.3,Rookworst:.3,Kapsalon:.3,Ontbijtkoek:.2,Boerenkool:.2,Uitsmijter:.2,Bossche Bol:.1,Krentenbollen:.1"],
-["nl-fussball","Nenne einen niederländischen Fußballverein.","Niederlande",
-"Ajax|Ajax Amsterdam:35,PSV|PSV Eindhoven:20,Feyenoord|Feyenoord Rotterdam:20,AZ Alkmaar|AZ:5,FC Twente|Twente:3,FC Utrecht|Utrecht:2,Vitesse Arnheim|Vitesse:2,FC Groningen|Groningen:1,SC Heerenveen|Heerenveen:1,Sparta Rotterdam|Sparta:.5,NEC Nijmegen|NEC:.3,Willem II:.3,Roda JC|Roda:.3,Go Ahead Eagles:.2,NAC Breda:.2,ADO Den Haag:.2,Heracles Almelo|Heracles:.1,PEC Zwolle:.1,Fortuna Sittard:.1,VVV-Venlo|VVV:.1,RKC Waalwijk:.05,Excelsior:.05,Almere City:.05"],
-["at-stadt","Nenne eine Stadt in Österreich.","Österreich",
-"Wien:30,Salzburg:15,Innsbruck:10,Graz:10,Linz:8,Klagenfurt:4,Villach:2,Bregenz:2,St. Pölten|Sankt Pölten:1.5,Kitzbühel:1.5,Wels:1,Ischgl:1,Hallstatt:1,Dornbirn:.5,Steyr:.5,Leoben:.3,Krems:.3,Feldkirch:.3,Wiener Neustadt:.3,Baden:.3,Bad Ischl:.3,Zell am See:.3,Mayrhofen:.3,Sölden:.3,Eisenstadt:.3,Lienz:.2,Kufstein:.2,Schladming:.2,Saalbach:.2,Amstetten:.1,Gmunden:.1,Bludenz:.05,Spittal:.05"],
-["at-essen","Nenne ein Essen aus Österreich.","Österreich",
-"Wiener Schnitzel|Schnitzel:25,Sachertorte:15,Kaiserschmarrn:12,Apfelstrudel|Strudel:10,Germknödel:3,Tafelspitz:3,Mozartkugeln|Mozartkugel:3,Gulasch:2,Knödel:2,Palatschinken:2,Kaspressknödel|Kasnocken:1,Marillenknödel:1,Linzer Torte:1,Frittatensuppe:1,Käsekrainer:.8,Manner|Manner Schnitten:.8,Topfenstrudel:.5,Brettljause|Jause:.5,Leberkäse:.5,Backhendl:.5,Erdäpfelsalat:.5,Almdudler:.5,Kärntner Kasnudeln|Kasnudeln:.3,Buchteln:.3,Punschkrapfen:.3,Melange:.3,Tiroler Gröstl|Gröstl:.3,Schweinsbraten:.3,Salzburger Nockerl:.3,Topfenknödel:.2,Grammelknödel:.1,Beuschel:.1,Powidltascherl:.1,Esterházy-Torte:.1"],
-["at-fussball","Nenne einen österreichischen Fußballverein.","Österreich",
-"Red Bull Salzburg|Salzburg:25,Rapid Wien|Rapid:25,Austria Wien|Austria:15,Sturm Graz|Sturm:8,LASK|LASK Linz:4,Wolfsberger AC|WAC:1,Austria Klagenfurt:.5,Admira Wacker|Admira:.3,SV Ried|Ried:.3,WSG Tirol|Wacker Innsbruck:.3,Grazer AK|GAK:.3,TSV Hartberg|Hartberg:.2,SCR Altach|Altach:.2,Blau-Weiß Linz:.2,First Vienna|Vienna:.1,SV Mattersburg:.1,Austria Lustenau:.1,Wiener Sport-Club:.05"],
-["ch-stadt","Nenne eine Stadt in der Schweiz.","Schweiz",
-"Zürich:25,Genf|Genève:12,Bern:12,Basel:10,Luzern:6,Lausanne:5,Lugano:3,St. Gallen|Sankt Gallen:3,Winterthur:2,Zermatt:2,Davos:2,St. Moritz:2,Interlaken:1.5,Thun:1,Locarno:1,Biel:1,Montreux:1,Chur:1,Schaffhausen:.8,Zug:.8,Fribourg|Freiburg im Üechtland:.5,Neuchâtel|Neuenburg:.5,Sion|Sitten:.5,Grindelwald:.5,Appenzell:.3,Aarau:.3,Baden:.2,Olten:.2,Solothurn:.2,Bellinzona:.2,Arosa:.2,Ascona:.2,Vevey:.2,Saas-Fee:.2,Verbier:.2,Andermatt:.1,Wengen:.1,Glarus:.1,Altdorf:.05"],
-["ch-essen","Nenne ein Essen aus der Schweiz.","Schweiz",
-"Käsefondue|Fondue:25,Raclette:15,Rösti:12,Schweizer Schokolade|Schokolade:8,Toblerone:4,Birchermüesli|Müsli|Bircher Müsli:4,Zürcher Geschnetzeltes|Geschnetzeltes:3,Emmentaler:3,Älplermagronen:2,Ovomaltine:2,Gruyère|Greyerzer:1.5,Basler Läckerli|Läckerli:1,Cervelat:1,Zopf:1,Appenzeller:1,Rivella:.8,Luxemburgerli:.5,Engadiner Nusstorte|Nusstorte:.5,Bündnerfleisch:.5,Rüeblitorte:.3,Tête de Moine:.3,Meringue|Meringues:.3,Capuns:.2,Vermicelles:.2,Saucisson:.1,Malakoff:.05"],
-["ch-fussball","Nenne einen Schweizer Fußballverein.","Schweiz",
-"FC Basel|Basel:25,Young Boys|YB|BSC Young Boys:20,FC Zürich:12,Grasshoppers|GC|Grasshopper Club:8,FC Luzern|Luzern:4,FC St. Gallen|St. Gallen:3,FC Lugano|Lugano:2,Servette|Servette Genf:2,FC Sion|Sion:2,FC Thun|Thun:1,Lausanne-Sport|Lausanne:1,Neuchâtel Xamax|Xamax:.5,FC Winterthur|Winterthur:.5,FC Aarau|Aarau:.3,Yverdon-Sport|Yverdon:.1,FC Wil:.05"],
-["be-stadt","Nenne eine Stadt in Belgien.","Belgien",
-"Brüssel|Bruxelles|Brussel:30,Brügge|Brugge:12,Antwerpen:12,Gent:8,Lüttich|Liège:4,Löwen|Leuven:3,Ostende:3,Mechelen:1,Namur:1,Charleroi:1,Spa:1,Eupen:1,Waterloo:.8,Mons|Bergen:.5,Kortrijk:.3,Hasselt:.3,Knokke:.3,Ypern|Ieper:.3,Dinant:.3,Bastogne:.3,Genk:.3,Malmedy:.2,Blankenberge:.2,Zeebrugge:.2,Aalst:.1,Tournai:.1,St. Vith|Sankt Vith:.1,De Panne:.1,Arlon:.05"],
-["be-essen","Nenne ein Essen aus Belgien.","Belgien",
-"Pommes|Frites|Fritten:25,Waffeln|Belgische Waffeln|Waffel:20,Pralinen|Belgische Schokolade|Schokolade:12,Muscheln|Moules-frites:8,Bier:3,Speculoos|Spekulatius:3,Stoofvlees|Carbonade flamande:2,Chicorée:1,Waterzooi:1,Mitraillette:.5,Lütticher Waffel:.5,Brüsseler Waffel:.5,Garnelenkroketten|Croquettes de crevettes:.5,Andalouse:.3,Boulets|Boulets à la liégeoise:.3,Stoemp:.3,Lotus Kekse|Lotus:.3,Cuberdons:.2,Couque:.1,Herver Käse|Herve:.1,Américain:.1,Pistolets:.1"],
-["be-fussball","Nenne einen belgischen Fußballverein.","Belgien",
-"RSC Anderlecht|Anderlecht:25,FC Brügge|Club Brügge|Brügge:25,Standard Lüttich|Standard:10,KRC Genk|Genk:8,KAA Gent|Gent:6,Royal Antwerp|Antwerpen:4,Union Saint-Gilloise|Union SG:3,Cercle Brügge|Cercle:1,KV Mechelen|Mechelen:1,Sporting Charleroi|Charleroi:1,KAS Eupen|Eupen:.5,OH Leuven|Oud-Heverlee Leuven:.5,KV Ostende:.3,Beerschot:.3,Zulte Waregem:.3,Sint-Truiden|STVV:.3,Lokeren:.2,Lierse:.2,KV Kortrijk:.2,Westerlo:.2,Mouscron:.1,Dender:.05"],
-["gr-stadt","Nenne eine Stadt oder einen Ort in Griechenland.","Griechenland",
-"Athen:30,Thessaloniki|Saloniki:15,Heraklion:5,Rhodos:5,Korfu:4,Mykonos:4,Santorini:4,Patras:3,Chania:2,Sparta:2,Piräus:2,Olympia:1.5,Delphi:1,Kos:1,Larisa:.5,Volos:.5,Ioannina:.5,Kalamata:.5,Korinth:.5,Zakynthos:.5,Nafplio:.3,Kavala:.3,Rethymno:.3,Argos:.2,Lindos:.2,Alexandroupoli:.1,Thira:.1,Parga:.1,Xanthi:.05,Drama:.05,Serres:.05,Edessa:.05"],
-["gr-essen","Nenne ein Essen aus Griechenland.","Griechenland",
-"Gyros:25,Souvlaki:12,Tzatziki:10,Moussaka|Moussaká:10,Feta|Schafskäse:6,Bauernsalat|Griechischer Salat|Choriatiki:5,Ouzo:4,Baklava:3,Oliven:2,Dolmades|Dolmadakia:2,Bifteki:2,Pita:2,Spanakopita:1,Pastitsio:1,Calamari|Kalamari:1,Metaxa:1,Saganaki:1,Stifado:.5,Loukoumades:.5,Taramosalata|Taramas:.5,Retsina:.5,Kleftiko:.3,Fava:.3,Gemista:.3,Keftedes:.3,Frappé:.3,Tiropita:.3,Galaktoboureko:.2,Kourabiedes:.2,Melomakarona:.2,Bougatsa:.2,Horta:.1,Koulouri:.1,Avgolemono:.1"],
-["gr-fussball","Nenne einen griechischen Fußballverein.","Griechenland",
-"Olympiakos Piräus|Olympiakos:30,Panathinaikos|Panathinaikos Athen:20,AEK Athen|AEK:15,PAOK|PAOK Saloniki:12,Aris Saloniki|Aris:3,OFI Kreta|OFI:1,Panionios:.5,Atromitos:.3,Asteras Tripolis:.2,AEL Larisa|Larisa:.2,Iraklis:.2,Xanthi FC:.1,Ergotelis:.05,Volos FC:.05,Lamia:.05,Levadiakos:.05"],
-["pl-stadt","Nenne eine Stadt in Polen.","Polen",
-"Warschau|Warszawa:30,Krakau|Kraków:20,Danzig|Gdańsk:10,Breslau|Wrocław:6,Posen|Poznań:5,Stettin|Szczecin:4,Łódź|Lodz:3,Kattowitz|Katowice:2,Zakopane:2,Thorn|Toruń:1,Lublin:1,Sopot|Zoppot:1,Bromberg|Bydgoszcz:.5,Gdingen|Gdynia:.5,Białystok:.5,Tschenstochau|Częstochowa:.5,Auschwitz|Oświęcim:.5,Swinemünde|Świnoujście:.5,Allenstein|Olsztyn:.3,Oppeln|Opole:.3,Gleiwitz|Gliwice:.3,Kolberg|Kołobrzeg:.3,Kielce:.2,Rzeszów:.2,Liegnitz|Legnica:.2,Marienburg|Malbork:.2,Elbing|Elbląg:.1,Landsberg|Gorzów:.1,Hirschberg|Jelenia Góra:.1,Bielsko-Biała:.1,Radom:.1,Waldenburg|Wałbrzych:.05,Płock:.05"],
-["pl-essen","Nenne ein Essen aus Polen.","Polen",
-"Pierogi:30,Bigos:10,Żurek|Zurek:6,Kiełbasa|Kielbasa|Krakauer:5,Barszcz|Borschtsch:5,Gołąbki:3,Wodka|Wódka:3,Placki|Kartoffelpuffer:2,Pączki:2,Kotlet schabowy|Schabowy:2,Obwarzanek:1,Oscypek:1,Rosół:1,Sernik:1,Zapiekanka:1,Makowiec:.5,Kopytka:.3,Flaki:.3,Kluski:.3,Smalec:.3,Golonka:.3,Mizeria:.2,Faworki:.2,Krówki:.2,Chłodnik:.2,Twaróg:.1,Kaszanka:.1,Pyzy:.05"],
-["pl-fussball","Nenne einen polnischen Fußballverein.","Polen",
-"Legia Warschau|Legia:30,Lech Posen|Lech:15,Wisła Krakau|Wisła:10,Górnik Zabrze|Górnik:5,Śląsk Breslau|Śląsk:3,Lechia Danzig|Lechia:3,Cracovia:2,Pogoń Stettin|Pogoń:2,Jagiellonia Białystok|Jagiellonia:2,Raków Częstochowa|Raków:2,Widzew Łódź|Widzew:1,Zagłębie Lubin|Zagłębie:.5,Ruch Chorzów|Ruch:.5,Korona Kielce:.3,Piast Gliwice:.3,Arka Gdynia:.2,GKS Katowice:.2,Wisła Płock:.1,ŁKS Łódź:.1,Polonia Warschau:.1,Stal Mielec:.05"]
-];
-
-// Neue Länder für Vollgas Europa (werden an EURAW angehängt)
-const EURAW_NEU = [
-["cz-stadt","","Tschechien",
-"Prag|Praha|Prague:35,Brünn|Brno:10,Pilsen|Plzeň:8,Karlsbad|Karlovy Vary:6,Ostrau|Ostrava:4,Budweis|České Budějovice:4,Krumau|Český Krumlov:3,Olmütz|Olomouc:2,Reichenberg|Liberec:1.5,Marienbad|Mariánské Lázně:1.5,Kuttenberg|Kutná Hora:1,Aussig|Ústí nad Labem:1,Königgrätz|Hradec Králové:.8,Pardubitz|Pardubice:.8,Iglau|Jihlava:.5,Eger|Cheb:.5,Zlín:.5,Teplitz|Teplice:.4,Franzensbad|Františkovy Lázně:.3,Tabor|Tábor:.3,Telč:.2,Brüx|Most:.2,Gablonz|Jablonec:.2,Komotau|Chomutov:.1,Znaim|Znojmo:.2,Leitmeritz|Litoměřice:.1,Trautenau|Trutnov:.1,Kladno:.1,Mladá Boleslav|Jungbunzlau:.3"],
-["cz-essen","","Tschechien",
-"Knödel|Knedlíky:20,Gulasch|Guláš:12,Svíčková:8,Pilsner|Pilsener|Bier:8,Trdelník:6,Schweinebraten|Vepřo knedlo zelo:5,Smažený sýr|Gebackener Käse:4,Palatschinken|Palačinky:2,Kolatschen|Koláče:2,Becherovka:2,Utopenec:1,Bramboráky|Kartoffelpuffer:1,Oblaten|Karlsbader Oblaten:1,Buchteln|Buchty:.8,Kulajda:.5,Tatarák:.5,Obstknödel|Ovocné knedlíky:.5,Kofola:.5,Hermelín:.5,Olmützer Quargel|Olomoucké tvarůžky:.3,Langoš:.3,Sliwowitz|Slivovice:.5,Medovník:.3,Rohlík:.1,Chlebíček:.1"],
-["cz-fussball","","Tschechien",
-"Sparta Prag|Sparta:35,Slavia Prag|Slavia:25,Viktoria Pilsen|Pilsen|Plzeň:15,Baník Ostrava|Baník:4,Slovan Liberec|Liberec:2,Sigma Olmütz|Olomouc:2,Bohemians Prag|Bohemians:1,Dukla Prag|Dukla:1,Mladá Boleslav:.8,Jablonec:.5,Zbrojovka Brünn|Brno:.5,Teplice:.3,Hradec Králové:.3,Slovácko:.3,Dynamo Budweis|Dynamo:.2,Pardubice:.1,Zlín:.1,Karviná:.05"],
-["dk-stadt","","Dänemark",
-"Kopenhagen|København|Copenhagen:35,Aarhus|Århus:12,Odense:8,Aalborg|Ålborg:6,Esbjerg:4,Billund:4,Roskilde:3,Skagen:3,Helsingør|Helsingor:2,Ribe:1.5,Kolding:1,Vejle:1,Sønderborg|Sonderburg:1,Randers:.8,Horsens:.8,Silkeborg:.6,Herning:.6,Fredericia:.5,Viborg:.5,Svendborg:.5,Frederikshavn:.5,Hirtshals:.3,Hvide Sande:.3,Rømø|Römö:.3,Tønder:.2,Hillerød:.2,Næstved:.2,Holbæk:.1,Køge:.2,Nyborg:.1,Rønne:.2,Aabenraa|Apenrade:.2,Haderslev|Hadersleben:.1"],
-["dk-essen","","Dänemark",
-"Smørrebrød|Smorrebrod:20,Hot Dog|Pølse|Rød pølse:12,Plundergebäck|Danish Pastry|Kopenhagener:8,Wienerbrød:4,Frikadeller|Frikadellen:5,Æbleskiver|Ebleskiver:3,Kanelsnegl|Zimtschnecke:4,Rote Grütze|Rødgrød med fløde:3,Hering|Sild:2,Leverpostej|Leberpastete:2,Stegt flæsk:1.5,Flæskesteg|Schweinebraten:1,Lakritz|Lakrids:1.5,Carlsberg:1,Tuborg:1,Remoulade:1,Butterkekse|Kjeldsens:.8,Rugbrød|Roggenbrot:1,Risalamande:.8,Aquavit|Akvavit:.5,Brunsviger:.3,Koldskål:.3,Fiskefrikadeller:.2,Gløgg:.3,Hindbærsnitter:.1"],
-["dk-fussball","","Dänemark",
-"FC Kopenhagen|FCK|Kopenhagen:30,Brøndby IF|Brøndby|Brondby:25,FC Midtjylland|Midtjylland:10,AGF Aarhus|AGF|Aarhus:5,Aalborg BK|AaB:4,Odense BK|OB:3,FC Nordsjælland|Nordsjaelland:3,Randers FC|Randers:1,Silkeborg IF|Silkeborg:1,Viborg FF|Viborg:.8,Esbjerg fB|Esbjerg:.8,Vejle BK|Vejle:.5,Lyngby BK|Lyngby:.5,SønderjyskE:.3,Hobro:.1,Horsens:.2,Vendsyssel:.05"],
-["se-stadt","","Schweden",
-"Stockholm:35,Göteborg|Gothenburg:15,Malmö:12,Uppsala:5,Kiruna:3,Linköping:2,Örebro:2,Västerås:2,Helsingborg:2,Lund:2,Jönköping:1.5,Norrköping:1.5,Umeå:1.5,Visby:1,Gävle:1,Luleå:1,Karlstad:1,Kalmar:1,Östersund:.8,Sundsvall:.8,Växjö:.8,Halmstad:.8,Borås:.5,Eskilstuna:.5,Falun:.5,Trollhättan:.5,Ystad:.5,Kristianstad:.3,Karlskrona:.3,Skövde:.3,Södertälje:.3,Mora:.3,Åre:.3,Jokkmokk:.2,Haparanda:.2,Ängelholm:.1,Varberg:.2,Strömstad:.2"],
-["se-essen","","Schweden",
-"Köttbullar|Fleischbällchen|Hackbällchen:30,Zimtschnecke|Kanelbulle|Zimtschnecken:10,Knäckebrot|Knäckebröd:8,Surströmming:6,Kötbullar mit Preiselbeeren|Preiselbeeren|Lingon:3,Hering|Sill:3,Prinsesstårta|Prinzessinnentorte:2,Gravlax|Graved Lachs:2,Smörgåstårta:1.5,Kardemummabulle|Kardamomschnecke:1,Semla|Semlor:1,Kladdkaka:1,Räksmörgås|Krabbenbrot:.8,Raggmunk:.3,Pyttipanna:.5,Janssons frestelse:.5,Kroppkakor:.3,Västerbottensost:.2,Ärtsoppa|Erbsensuppe:.3,Lussekatter|Safranbrötchen:.5,Daim:.8,Polkagris:.3,Snus:.5,Absolut|Wodka:.5,Fika:1,Glögg:.5,Dammsugare:.2,Plättar:.2"],
-["se-fussball","","Schweden",
-"Malmö FF|Malmö:30,AIK|AIK Stockholm:15,IFK Göteborg|Göteborg:15,Djurgården|Djurgårdens IF:10,Hammarby|Hammarby IF:8,BK Häcken|Häcken:3,IFK Norrköping|Norrköping:3,Helsingborgs IF|Helsingborg:2,IF Elfsborg|Elfsborg:2,Kalmar FF|Kalmar:1,Östersunds FK|Östersund:1,Örebro SK|Örebro:.5,GAIS:.3,Mjällby:.3,Halmstads BK|Halmstad:.3,Sirius:.2,Degerfors:.1,Värnamo:.1"],
-["hu-stadt","","Ungarn",
-"Budapest:40,Debrecen:8,Szeged:6,Pécs|Fünfkirchen:5,Győr|Raab:4,Balaton|Plattensee:3,Eger|Erlau:3,Miskolc:3,Sopron|Ödenburg:3,Siófok:3,Hévíz:2,Kecskemét:2,Székesfehérvár|Stuhlweißenburg:1.5,Esztergom|Gran:1,Szentendre:1,Tokaj:1,Nyíregyháza:.8,Veszprém:.8,Szombathely|Steinamanger:.6,Keszthely:.6,Tihany:.5,Visegrád:.5,Kaposvár:.4,Szolnok:.4,Zalaegerszeg:.3,Békéscsaba:.3,Gödöllő:.3,Mosonmagyaróvár|Wieselburg:.2,Hajdúszoboszló:.3,Kalocsa:.2,Gyula:.2,Mohács:.2,Bük:.2"],
-["hu-essen","","Ungarn",
-"Gulasch|Gulyás|Gulaschsuppe:35,Lángos|Langos:12,Paprika:6,Salami|Pick Salami:5,Kürtőskalács|Baumstriezel:4,Paprikahuhn|Csirkepaprikás|Paprikás:4,Tokajer|Tokaji:2,Dobos-Torte|Dobostorta:2,Pörkölt:2,Palatschinken|Palacsinta:2,Halászlé|Fischsuppe:1.5,Lecsó|Letscho:1.5,Túrós csusza:.5,Somlói galuska:.5,Pálinka:1,Unicum:1,Stierblut|Egri Bikavér:.5,Rétes|Strudel:.5,Töltött káposzta|Krautwickel:.5,Hortobágyi palacsinta:.2,Pogácsa:.5,Túró Rudi:.5,Rakott krumpli:.2,Kolbász:.3,Mangalitza|Mangalica:.3,Esterházy-Torte:.3,Gerbeaud:.1"],
-["hu-fussball","","Ungarn",
-"Ferencváros|Ferencvárosi TC|Fradi:40,Újpest|Újpest FC:10,MTK Budapest|MTK:8,Honvéd|Budapest Honvéd:8,Debreceni VSC|Debrecen:4,Videoton|Fehérvár|MOL Fehérvár:4,Puskás Akadémia:2,Győri ETO|Győr:1,Vasas:1,Paks|Paksi FC:1,Diósgyőr|DVTK:.8,Zalaegerszeg|ZTE:.5,Kecskemét:.3,Kisvárda:.2,Mezőkövesd:.1,Szombathelyi Haladás|Haladás:.2,Vác:.05"],
-["ie-stadt","","Irland",
-"Dublin:40,Cork:12,Galway:10,Limerick:6,Killarney:3,Kilkenny:3,Waterford:3,Belfast:2,Sligo:2,Athlone:1,Dingle:1.5,Drogheda:1,Wexford:1,Kinsale:1,Dundalk:.8,Westport:.8,Ennis:.8,Tralee:.8,Bray:.5,Howth:.5,Doolin:.5,Clifden:.5,Cobh:.5,Carlow:.3,Tullamore:.3,Mullingar:.3,Letterkenny:.3,Navan:.3,Kildare:.3,Naas:.2,Portlaoise:.2,Castlebar:.2,Kenmare:.3,Adare:.2,Cashel:.2,Bantry:.1,Shannon:.3,Donegal:.5"],
-["ie-essen","","Irland",
-"Guinness:25,Irish Stew|Eintopf:15,Irish Coffee:6,Soda Bread|Sodabrot:6,Whiskey|Irish Whiskey|Whisky:5,Full Irish Breakfast|Irish Breakfast:5,Colcannon:3,Boxty:2,Coddle|Dublin Coddle:1.5,Black Pudding:1.5,Baileys:2,Kerrygold|Butter:2,Shepherd's Pie:1,Fish and Chips:2,White Pudding:.8,Barmbrack:.5,Champ:.5,Seafood Chowder|Chowder:.8,Bacon and Cabbage:.8,Jameson:1,Tayto|Chips:.3,Smithwick's:.2,Kilkenny Bier|Kilkenny:.3,Oysters|Austern:.5,Cider|Bulmers:.3,Coleslaw:.05"],
-["ie-fussball","","Irland",
-"Shamrock Rovers:30,Bohemians|Bohemian FC:15,Shelbourne:10,Dundalk FC|Dundalk:10,St Patrick's Athletic|St Pats:8,Cork City:8,Derry City:5,Sligo Rovers:4,Galway United:2,Waterford FC|Waterford:2,Drogheda United|Drogheda:1.5,Finn Harps:1,Bray Wanderers:.5,Longford Town:.3,UCD:.3,Athlone Town:.2,Limerick FC:.2,Treaty United:.1,Wexford FC:.1,Cobh Ramblers:.1,Kerry FC:.1"]
+// Fragen für den Europa-Modus: [id, Frage DE, Kategorie DE, "Antwort|Alias:Prozent,…", Frage EN, Kategorie EN]
+const EU_Q = [
+["eu-hauptstadt","Nenne eine europäische Hauptstadt.","Geografie",
+"Berlin:15,Paris:15,London:12,Rom|Rome:10,Madrid:8,Wien|Vienna:5,Lissabon|Lisbon:3,Amsterdam:4,Brüssel|Brussels:3,Bern:2,Prag|Prague:3,Warschau|Warsaw:2,Budapest:2,Athen|Athens:2,Kopenhagen|Copenhagen:1.5,Stockholm:1.5,Oslo:1.5,Helsinki:1,Dublin:1.5,Luxemburg|Luxembourg:.8,Moskau|Moscow:1,Kiew|Kyiv|Kiev:1,Bratislava|Pressburg:.5,Ljubljana|Laibach:.4,Zagreb:.5,Belgrad|Belgrade:.5,Sofia:.4,Bukarest|Bucharest:.5,Vilnius|Wilna:.3,Riga:.4,Tallinn|Reval:.3,Reykjavík|Reykjavik:.5,Valletta:.3,Monaco:.3,Vaduz:.3,San Marino:.2,Andorra la Vella:.15,Vatikanstadt|Vatican City|Vatikan:.3,Nikosia|Nicosia:.15,Minsk:.3,Chișinău|Chisinau|Kischinau:.1,Sarajevo:.2,Podgorica:.08,Skopje:.1,Tirana:.15,Pristina|Prishtina:.08,Ankara:.1,Tiflis|Tbilisi:.05,Jerewan|Yerevan:.05,Baku:.05",
+"Name a European capital city.","Geography"],
+["eu-eu","Nenne ein Mitgliedsland der Europäischen Union.","Politik",
+"Deutschland|Germany:20,Frankreich|France:15,Italien|Italy:10,Spanien|Spain:8,Österreich|Austria:5,Niederlande|Netherlands|Holland:4,Belgien|Belgium:3,Polen|Poland:3,Portugal:2,Griechenland|Greece:2,Schweden|Sweden:2,Dänemark|Denmark:2,Irland|Ireland:1.5,Finnland|Finland:1.2,Tschechien|Czechia|Czech Republic:1.2,Ungarn|Hungary:1,Luxemburg|Luxembourg:1,Kroatien|Croatia:.8,Rumänien|Romania:.6,Bulgarien|Bulgaria:.5,Slowakei|Slovakia:.5,Slowenien|Slovenia:.4,Estland|Estonia:.3,Lettland|Latvia:.3,Litauen|Lithuania:.3,Malta:.3,Zypern|Cyprus:.25",
+"Name a member state of the European Union.","Politics"],
+["eu-binnen","Nenne ein europäisches Land ohne Meerzugang.","Geografie",
+"Schweiz|Switzerland:25,Österreich|Austria:20,Tschechien|Czechia|Czech Republic:10,Ungarn|Hungary:8,Luxemburg|Luxembourg:8,Slowakei|Slovakia:6,Liechtenstein:5,Serbien|Serbia:3,Andorra:2,San Marino:2,Vatikanstadt|Vatikan|Vatican City:2,Weißrussland|Belarus:2,Moldau|Moldawien|Moldova:1,Nordmazedonien|Mazedonien|North Macedonia:1,Kosovo:.8",
+"Name a landlocked country in Europe.","Geography"],
+["eu-euro","Nenne ein Land, in dem man mit dem Euro bezahlt.","Politik",
+"Deutschland|Germany:20,Frankreich|France:15,Italien|Italy:10,Spanien|Spain:8,Österreich|Austria:6,Niederlande|Netherlands|Holland:4,Belgien|Belgium:3,Portugal:2,Griechenland|Greece:2,Irland|Ireland:1.5,Finnland|Finland:1.2,Luxemburg|Luxembourg:1,Kroatien|Croatia:.8,Slowakei|Slovakia:.5,Slowenien|Slovenia:.4,Estland|Estonia:.3,Lettland|Latvia:.3,Litauen|Lithuania:.3,Malta:.3,Zypern|Cyprus:.3,Bulgarien|Bulgaria:.3,Monaco:.3,San Marino:.2,Vatikanstadt|Vatikan|Vatican City:.2,Andorra:.2,Montenegro:.1,Kosovo:.08",
+"Name a country where people pay with the euro.","Politics"],
+["eu-fluss","Nenne einen Fluss in Europa.","Geografie",
+"Donau|Danube:18,Rhein|Rhine:15,Elbe:6,Seine:6,Themse|Thames:5,Wolga|Volga:4,Loire:2,Po:2,Tiber|Tevere:2,Rhône|Rhone:1.5,Oder:1.5,Weichsel|Wisła|Vistula:1,Moldau|Vltava:1.2,Mosel|Moselle:1.2,Main:1,Ebro:.8,Tajo|Tejo|Tagus:.8,Douro|Duero:.6,Dnepr|Dnipro|Dnieper:.6,Don:.4,Garonne:.5,Maas|Meuse:.5,Schelde|Scheldt:.3,Inn:.4,Theiß|Tisza:.3,Save|Sava:.3,Drau|Drava:.2,Weser:.5,Shannon:.3,Severn:.2,Arno:.4,Etsch|Adige:.2,Guadalquivir:.3,Dordogne:.2,Somme:.2,Marne:.2,Saône:.15,Dnister|Dniester:.15,Memel|Neman:.1,Düna|Daugava:.1,Ural:.3,Neretva:.1,Morava|March:.1,Kama:.05,Oka:.05,Bug:.1,Pruth|Prut:.05,Mureș|Mieresch:.05,Maritza|Evros:.05,Aare:.2,Limmat:.1,Glomma:.05,Torne:.05,Petschora|Pechora:.03,Guadiana:.1,Minho|Miño:.05,Ems:.2,Neckar:.3,Isar:.3,Spree:.3,Liffey:.1,Tyne:.1,Mersey:.1",
+"Name a river in Europe.","Geography"],
+["eu-berg","Nenne einen Berg oder ein Gebirge in Europa.","Geografie",
+"Alpen|Alps:15,Mont Blanc:12,Matterhorn:8,Zugspitze:6,Pyrenäen|Pyrenees:4,Karpaten|Carpathians:3,Vesuv|Vesuvius:3,Ätna|Etna:3,Eiger:2,Großglockner:2,Dolomiten|Dolomites:2,Apenninen|Apennines:1.5,Ural:1.5,Kaukasus|Caucasus:1,Elbrus:1,Olymp|Olympus:1.2,Ben Nevis:1,Jungfrau:1,Tatra:.8,Harz:.8,Schwarzwald|Black Forest:.8,Brocken:.5,Watzmann:.5,Monte Rosa:.4,Dufourspitze:.2,Jura:.4,Vogesen|Vosges:.4,Erzgebirge:.4,Riesengebirge:.3,Schneekoppe:.2,Triglav:.3,Balkan|Balkangebirge:.3,Dinarisches Gebirge|Dinarische Alpen:.2,Sierra Nevada:.4,Picos de Europa:.2,Snowdon:.3,Teide:.5,Stromboli:.3,Rila:.1,Musala:.05,Pindos:.1,Rhodopen:.05,Piz Bernina:.1,Ortler:.1,Wildspitze:.1,Galdhøpiggen:.05,Kebnekaise:.05,Skanden|Skandinavisches Gebirge:.1,Hekla:.1,Mönch:.3,Montserrat:.1,Mount Olympus:.1",
+"Name a mountain or mountain range in Europe.","Geography"],
+["eu-insel","Nenne eine europäische Insel.","Geografie",
+"Mallorca:15,Sizilien|Sicily:8,Island|Iceland:6,Kreta|Crete:6,Sardinien|Sardinia:5,Korsika|Corsica:4,Irland|Ireland:4,Großbritannien|Great Britain:3,Zypern|Cyprus:3,Malta:3,Ibiza:3,Teneriffa|Tenerife:3,Rügen:2,Sylt:2,Gran Canaria:1.5,Menorca:1.5,Rhodos|Rhodes:1.5,Korfu|Corfu:1.2,Santorini:1.2,Mykonos:1,Madeira:1,Gotland:.8,Capri:.8,Elba:.6,Lanzarote:.8,Fuerteventura:.6,Azoren|Azores:.5,Ischia:.4,La Palma:.4,Bornholm:.4,Usedom:.6,Helgoland:.5,Spitzbergen|Svalbard:.4,Lofoten:.3,Färöer|Faroe Islands:.3,Shetland:.2,Orkney:.2,Isle of Man:.2,Jersey:.2,Guernsey:.15,Krk:.2,Hvar:.2,Brač:.1,Kos:.3,Zakynthos:.3,Lesbos:.2,Naxos:.15,Kefalonia:.15,Föhr:.2,Texel:.2,Öland:.2,Seeland|Zealand:.1,Fünen|Funen:.1,Saaremaa:.05,Åland:.05,Formentera:.3,La Gomera:.2,El Hierro:.1,Lampedusa:.15,Gozo:.1,Skye|Isle of Skye:.2,Anglesey:.05",
+"Name a European island.","Geography"],
+["eu-meer","Nenne ein Meer, das an Europa grenzt.","Geografie",
+"Mittelmeer|Mediterranean:25,Nordsee|North Sea:20,Ostsee|Baltic Sea:15,Atlantik|Atlantic:12,Schwarzes Meer|Black Sea:6,Adria|Adriatisches Meer|Adriatic:4,Ägäis|Ägäisches Meer|Aegean:2,Nordpolarmeer|Arktischer Ozean|Arctic Ocean:1,Kaspisches Meer|Caspian Sea:1,Tyrrhenisches Meer|Tyrrhenian Sea:.6,Ionisches Meer|Ionian Sea:.6,Ligurisches Meer|Ligurian Sea:.3,Barentssee|Barents Sea:.4,Europäisches Nordmeer|Norwegisches Meer|Norwegian Sea:.4,Irische See|Irish Sea:.4,Ärmelkanal|English Channel:.5,Golf von Biskaya|Biskaya|Bay of Biscay:.4,Asowsches Meer|Sea of Azov:.15,Balearenmeer:.1,Weißes Meer|White Sea:.1,Marmarameer|Sea of Marmara:.1,Alborán-Meer|Alboran Sea:.05,Keltische See|Celtic Sea:.1,Kattegat:.2,Skagerrak:.2,Bottnischer Meerbusen|Gulf of Bothnia:.1,Wattenmeer|Wadden Sea:.2,Kretisches Meer:.05",
+"Name a sea that borders Europe.","Geography"],
+["eu-millionen","Nenne eine europäische Stadt mit über einer Million Einwohnern.","Städte",
+"London:15,Paris:12,Berlin:12,Madrid:8,Rom|Rome:6,Moskau|Moscow:5,Hamburg:4,Wien|Vienna:4,Istanbul:3,München|Munich:3,Barcelona:4,Warschau|Warsaw:2,Budapest:2,Bukarest|Bucharest:1,Mailand|Milan:2,Prag|Prague:2,Köln|Cologne:2,Kiew|Kyiv|Kiev:1,Sankt Petersburg|St. Petersburg:1,Sofia:.5,Belgrad|Belgrade:.5,Minsk:.4,Birmingham:.5,Charkiw|Kharkiv:.2,Nischni Nowgorod:.05,Kasan|Kazan:.1,Samara:.05,Rostow am Don|Rostov:.05,Ufa:.03,Wolgograd|Volgograd:.1,Perm:.03,Woronesch|Voronezh:.03,Krasnodar:.03,Odessa|Odesa:.2",
+"Name a European city with more than a million inhabitants.","Cities"],
+["eu-sprache","Nenne eine Sprache, die in Europa gesprochen wird.","Sprache",
+"Deutsch|German:15,Englisch|English:15,Französisch|French:10,Spanisch|Spanish:10,Italienisch|Italian:6,Russisch|Russian:3,Polnisch|Polish:3,Niederländisch|Holländisch|Dutch:3,Portugiesisch|Portuguese:3,Griechisch|Greek:2,Schwedisch|Swedish:2,Türkisch|Turkish:2,Dänisch|Danish:1.5,Norwegisch|Norwegian:1.5,Ukrainisch|Ukrainian:1,Tschechisch|Czech:1,Ungarisch|Hungarian:1,Finnisch|Finnish:1,Rumänisch|Romanian:.6,Kroatisch|Croatian:.6,Serbisch|Serbian:.5,Bulgarisch|Bulgarian:.4,Slowakisch|Slovak:.4,Slowenisch|Slovenian:.3,Irisch|Irish|Gälisch:.4,Isländisch|Icelandic:.4,Luxemburgisch|Luxembourgish:.4,Katalanisch|Catalan:.4,Baskisch|Basque:.3,Albanisch|Albanian:.3,Estnisch|Estonian:.2,Lettisch|Latvian:.2,Litauisch|Lithuanian:.2,Maltesisch|Maltese:.2,Walisisch|Welsh:.3,Schottisch-Gälisch|Scottish Gaelic:.15,Bosnisch|Bosnian:.2,Mazedonisch|Macedonian:.1,Weißrussisch|Belarusian:.1,Rätoromanisch|Romansh:.15,Friesisch|Frisian:.15,Sorbisch|Sorbian:.08,Samisch|Sami:.08,Bretonisch|Breton:.08,Galicisch|Galician:.08,Korsisch|Corsican:.05,Sardisch|Sardinian:.05,Okzitanisch|Occitan:.05,Färöisch|Faroese:.05,Plattdeutsch|Low German:.15,Jiddisch|Yiddish:.05,Romani:.05,Kornisch|Cornish:.03,Manx:.02,Montenegrinisch|Montenegrin:.03,Latein|Latin:.3",
+"Name a language spoken in Europe.","Language"],
+["eu-essen","Nenne ein typisches Gericht aus irgendeinem europäischen Land.","Essen",
+"Pizza:15,Pasta|Spaghetti:6,Paella:6,Schnitzel|Wiener Schnitzel:6,Croissant:4,Fish and Chips|Fish & Chips:4,Gulasch|Goulash:3,Tapas:2,Currywurst:2,Bratwurst:2,Crêpes|Crêpe|Crepes:2,Lasagne:2,Risotto:1.5,Moussaka:1,Gyros:1.5,Raclette:1,Fondue|Käsefondue:1.5,Pierogi:1,Borschtsch|Borscht:.8,Köttbullar|Meatballs:1,Smørrebrød:.3,Pastel de Nata:.8,Ratatouille:.8,Sauerkraut:.8,Tiramisu:1,Souvlaki:.5,Tzatziki:.5,Bacalhau:.3,Churros:.5,Gazpacho:.5,Quiche:.5,Apfelstrudel|Strudel:.6,Sachertorte:.5,Kaiserschmarrn:.6,Rösti:.6,Spätzle:.8,Stroopwafel:.3,Haggis:.4,Irish Stew:.3,Lángos|Langos:.3,Ćevapčići|Cevapcici:.4,Burek:.3,Pelmeni:.2,Blini:.2,Waffeln|Waffles:.4,Pommes|Fries:.5,Kartoffelpuffer:.3,Döner:.5,Baklava:.3,Bouillabaisse:.2,Coq au vin:.2,Moules frites|Muscheln:.2",
+"Name a typical dish from any European country.","Food"],
+["eu-auto","Nenne eine europäische Automarke.","Technik",
+"Volkswagen|VW:12,BMW:10,Mercedes|Mercedes-Benz:9,Audi:6,Ferrari:6,Porsche:4,Fiat:4,Renault:3,Peugeot:3,Lamborghini:3,Opel:2,Citroën|Citroen:2,Volvo:2,Škoda|Skoda:2,Seat:1.5,Alfa Romeo:1.2,Maserati:1,Bugatti:1,Mini:1,Jaguar:1,Land Rover:.8,Aston Martin:.8,Bentley:.6,Rolls-Royce:.6,McLaren:.6,Dacia:.6,Lancia:.4,Cupra:.4,Smart:.4,Lotus:.3,Saab:.3,Koenigsegg:.2,Pagani:.15,Lada:.3,Polestar:.2,Alpine:.15,DS:.1,Vauxhall:.15,Morgan:.05,Rimac:.05,Trabant|Trabi:.3,Abarth:.1,Spyker:.03,Iveco:.05,Maybach:.2,Wartburg:.1",
+"Name a European car brand.","Technology"],
+["eu-cl","Nenne einen Verein, der die Champions League oder den Europapokal der Landesmeister gewonnen hat.","Fußball",
+"Real Madrid:25,FC Barcelona|Barcelona|Barça:12,Bayern München|FC Bayern|Bayern:12,FC Liverpool|Liverpool:6,AC Mailand|AC Milan|Milan:5,Manchester United|ManU:5,Chelsea:3,Inter Mailand|Inter|Inter Milan:2,Juventus Turin|Juventus|Juve:2,Ajax Amsterdam|Ajax:2,Manchester City|Man City:2,Borussia Dortmund|BVB|Dortmund:2,Paris Saint-Germain|PSG:1.5,FC Porto|Porto:1,Benfica Lissabon|Benfica:.8,Hamburger SV|HSV:.6,Celtic Glasgow|Celtic:.4,Nottingham Forest:.3,Olympique Marseille|Marseille:.3,Feyenoord Rotterdam|Feyenoord:.3,PSV Eindhoven|PSV:.3,Aston Villa:.2,Steaua Bukarest|FCSB|Steaua:.1,Roter Stern Belgrad|Red Star Belgrade|Crvena Zvezda:.1",
+"Name a club that has won the Champions League or the European Cup.","Football"],
+["eu-esc","Nenne ein Land, das den Eurovision Song Contest gewonnen hat.","Musik",
+"Schweden|Sweden:15,Deutschland|Germany:10,Irland|Ireland:6,Ukraine:6,Italien|Italy:5,Norwegen|Norway:4,Österreich|Austria:4,Schweiz|Switzerland:4,Dänemark|Denmark:3,Frankreich|France:3,Großbritannien|Vereinigtes Königreich|United Kingdom|UK:3,Niederlande|Netherlands:3,Israel:2,Finnland|Finland:2,Portugal:2,Luxemburg|Luxembourg:1,Spanien|Spain:1,Türkei|Turkey:1,Griechenland|Greece:1,Serbien|Serbia:1,Russland|Russia:1,Aserbaidschan|Azerbaijan:.5,Estland|Estonia:.4,Lettland|Latvia:.4,Belgien|Belgium:.4,Monaco:.3,Jugoslawien|Yugoslavia:.2",
+"Name a country that has won the Eurovision Song Contest.","Music"],
+["eu-bauwerk","Nenne ein berühmtes Bauwerk in Europa.","Reisen",
+"Eiffelturm|Eiffel Tower:20,Big Ben:8,Kolosseum|Colosseum:8,Brandenburger Tor|Brandenburg Gate:6,Schiefer Turm von Pisa|Turm von Pisa|Leaning Tower of Pisa:5,Akropolis|Acropolis:3,Sagrada Família|Sagrada Familia:3,Schloss Neuschwanstein|Neuschwanstein:3,Kölner Dom|Cologne Cathedral:2,Tower Bridge:2,Stonehenge:2,Atomium:1,Louvre:1.5,Notre-Dame:1.5,Petersdom|St. Peter's Basilica:1,Trevi-Brunnen|Trevi Fountain:.8,Alhambra:.8,Kreml|Kremlin:.8,Karlsbrücke|Charles Bridge:.6,Buckingham Palace:1,London Eye:1,Triumphbogen|Arc de Triomphe:1,Schloss Versailles|Versailles:.8,Mont-Saint-Michel:.6,Hagia Sophia:.6,Parthenon:.5,Elbphilharmonie:.6,Schloss Schönbrunn|Schönbrunn:.5,Stephansdom:.4,Manneken Pis:.5,Rialtobrücke|Rialto Bridge:.3,Markusdom|St Mark's Basilica:.3,Mailänder Dom|Duomo:.4,Torre de Belém:.2,Prager Burg|Prague Castle:.3,Ungarisches Parlament|Parlament Budapest:.15,Kleine Meerjungfrau|Little Mermaid:.3,Guggenheim-Museum Bilbao|Guggenheim:.2,Basilius-Kathedrale|St. Basil's Cathedral:.2,Westminster Abbey:.3,Edinburgh Castle:.2,Pantheon:.4,Sacré-Cœur:.3,Frauenkirche:.3,Burg Eltz:.1,Meteora:.1,Dubrovnik Stadtmauer:.1,Øresundbrücke|Öresundbrücke:.1,Pont du Gard:.1,Berliner Fernsehturm|Fernsehturm:.5,Reichstag:.3,Brüsseler Grand-Place|Grand Place:.1",
+"Name a famous building or monument in Europe.","Travel"],
+["eu-maler","Nenne einen berühmten europäischen Maler.","Kultur",
+"Pablo Picasso|Picasso:15,Vincent van Gogh|van Gogh:15,Leonardo da Vinci|da Vinci|Leonardo:12,Claude Monet|Monet:6,Rembrandt:5,Michelangelo:5,Salvador Dalí|Dalí|Dali:4,Raffael|Raphael:2,Edvard Munch|Munch:2,Gustav Klimt|Klimt:2,Albrecht Dürer|Dürer:2,Pierre-Auguste Renoir|Renoir:1,Paul Cézanne|Cézanne|Cezanne:1,Henri Matisse|Matisse:1,René Magritte|Magritte:.8,Francisco de Goya|Goya:.8,Diego Velázquez|Velázquez|Velazquez:.6,Johannes Vermeer|Vermeer:.8,Peter Paul Rubens|Rubens:.6,Sandro Botticelli|Botticelli:.6,Caravaggio:.6,Tizian|Titian:.4,William Turner|Turner:.4,Edgar Degas|Degas:.5,Édouard Manet|Manet:.4,Paul Gauguin|Gauguin:.5,Wassily Kandinsky|Kandinsky:.5,Joan Miró|Miró|Miro:.4,Marc Chagall|Chagall:.4,Hieronymus Bosch|Bosch:.3,Pieter Bruegel|Bruegel|Brueghel:.3,Caspar David Friedrich|Friedrich:.4,Egon Schiele|Schiele:.3,Piet Mondrian|Mondrian:.3,Paul Klee|Klee:.3,Gerhard Richter|Richter:.2,David Hockney|Hockney:.2,Francis Bacon:.1,John Constable|Constable:.1,Hans Holbein|Holbein:.1,Lucas Cranach|Cranach:.1,El Greco:.3,Amedeo Modigliani|Modigliani:.2,Henri de Toulouse-Lautrec|Toulouse-Lautrec:.2,Georges Seurat|Seurat:.1,Eugène Delacroix|Delacroix:.15,Gustave Courbet|Courbet:.05,Franz Marc:.15,August Macke|Macke:.05,Emil Nolde|Nolde:.05,Banksy:.3",
+"Name a famous European painter.","Culture"],
+["eu-komponist","Nenne einen berühmten europäischen Komponisten.","Musik",
+"Wolfgang Amadeus Mozart|Mozart:20,Ludwig van Beethoven|Beethoven:20,Johann Sebastian Bach|Bach:10,Antonio Vivaldi|Vivaldi:5,Frédéric Chopin|Chopin:4,Giuseppe Verdi|Verdi:2,Pjotr Tschaikowsky|Tschaikowsky|Tchaikovsky:2,Richard Wagner|Wagner:2,Georg Friedrich Händel|Händel|Handel:2,Joseph Haydn|Haydn:1.5,Franz Schubert|Schubert:1.5,Johannes Brahms|Brahms:1.2,Claude Debussy|Debussy:1,Giacomo Puccini|Puccini:1,Johann Strauss|Strauss:1.5,Franz Liszt|Liszt:.8,Edvard Grieg|Grieg:.6,Antonín Dvořák|Dvořák|Dvorak:.6,Bedřich Smetana|Smetana:.4,Jean Sibelius|Sibelius:.4,Sergei Rachmaninow|Rachmaninow|Rachmaninoff:.5,Igor Strawinsky|Strawinsky|Stravinsky:.4,Maurice Ravel|Ravel:.5,Gioachino Rossini|Rossini:.4,Georges Bizet|Bizet:.3,Felix Mendelssohn|Mendelssohn:.4,Robert Schumann|Schumann:.4,Edward Elgar|Elgar:.15,Gustav Holst|Holst:.1,Henry Purcell|Purcell:.05,Erik Satie|Satie:.15,Gustav Mahler|Mahler:.3,Anton Bruckner|Bruckner:.15,Sergei Prokofjew|Prokofjew|Prokofiev:.15,Dmitri Schostakowitsch|Schostakowitsch|Shostakovich:.15,Béla Bartók|Bartók|Bartok:.15,Niccolò Paganini|Paganini:.2,Claudio Monteverdi|Monteverdi:.05,Georg Philipp Telemann|Telemann:.1,Carl Orff|Orff:.15,Hans Zimmer|Zimmer:.4,Ennio Morricone|Morricone:.2,Arvo Pärt|Pärt:.03,Jacques Offenbach|Offenbach:.05",
+"Name a famous European composer.","Music"],
+["eu-f1","Nenne eine Formel-1-Rennstrecke in Europa.","Sport",
+"Monaco|Monte Carlo:20,Hockenheim|Hockenheimring:12,Nürburgring:12,Monza:10,Silverstone:8,Spa|Spa-Francorchamps:5,Imola:3,Barcelona|Circuit de Catalunya:3,Zandvoort:2,Hungaroring|Budapest:2,Red Bull Ring|Spielberg:2,Baku:1,Portimão|Algarve:.6,Istanbul Park|Istanbul:.6,Paul Ricard|Le Castellet:.6,Magny-Cours:.3,Estoril:.3,Jerez:.3,Brands Hatch:.2,Donington:.1,Valencia:.3,Mugello:.4,Sotschi|Sochi:.3,Madrid|Madring:.4,Österreichring|A1-Ring:.2,Zolder:.05,Dijon:.03,Anderstorp:.03",
+"Name a Formula 1 circuit in Europe.","Sport"],
+["eu-mode","Nenne eine europäische Modemarke.","Wirtschaft",
+"Gucci:10,Adidas:10,Zara:8,H&M|H und M|HM:8,Louis Vuitton|LV:6,Prada:5,Chanel:5,Puma:4,Dior:3,Hugo Boss|Boss:3,Armani:3,Versace:3,Hermès|Hermes:2,Burberry:2,Dolce & Gabbana|Dolce und Gabbana|D&G:2,Balenciaga:2,Lacoste:2,Primark:1.5,Mango:1,Benetton:.8,Diesel:.6,Valentino:.6,Givenchy:.5,Yves Saint Laurent|Saint Laurent|YSL:.8,Moncler:.6,Fendi:.5,Bottega Veneta:.3,Stone Island:.4,Fred Perry:.2,Superdry:.2,Esprit:.3,Tom Tailor:.2,s.Oliver|s Oliver:.2,Jil Sander:.1,Escada:.1,Birkenstock:.4,Kappa:.2,Fila:.2,Off-White:.2,Bershka:.3,Pull&Bear|Pull and Bear:.3,Massimo Dutti:.2,C&A|C und A:.4,Marc O'Polo:.2,Wolfskin|Jack Wolfskin:.2,Moschino:.1,Miu Miu:.1,Celine:.1,Loewe:.05,Missoni:.05",
+"Name a European fashion brand.","Business"],
+["eu-tier","Nenne ein Wappen- oder Nationaltier eines europäischen Landes.","Natur",
+"Adler|Eagle:25,Löwe|Lion:15,Bär|Bear:8,Hahn|Gallischer Hahn|Rooster:6,Wolf:3,Einhorn|Unicorn:3,Drache|Dragon:3,Bulldogge|Bulldog:1,Elch|Moose|Elk:2,Stier|Bull:1,Kuh|Cow:.5,Pferd|Horse:.5,Doppeladler|Double-headed eagle:1,Weißkopfseeadler:.1,Storch|Stork:.4,Schwan|Swan:.5,Luchs|Lynx:.2,Pelikan|Pelican:.05,Steinbock|Ibex:.3,Gämse|Chamois:.1,Falke|Falcon:.2,Hirsch|Deer|Stag:.3,Fuchs|Fox:.1,Bison|Wisent:.2,Rotkehlchen|Robin:.1,Kiebitz:.03,Schaf|Sheep:.05,Biene|Bee:.03",
+"Name an animal on a European country's coat of arms or a national animal.","Nature"]
 ];
 
 </script>
@@ -608,7 +572,8 @@ const EURAW_NEU = [
 "use strict";
 const CFG = (typeof window.VOLLGAS_CONFIG === "object" && window.VOLLGAS_CONFIG) || {};
 const ALL_RAW = RAW.concat(typeof RAW_NEU !== "undefined" ? RAW_NEU : []);
-const ALL_EU = EURAW.concat(typeof EURAW_NEU !== "undefined" ? EURAW_NEU : []);
+const ALL_EU = EU_Q.map(q => [q[0], q[1], q[2], q[3]]);
+const EU_EN = Object.fromEntries(EU_Q.map(q => [q[0], {text: q[4], cat: q[5]}]));
 const RETIRED = ["amt", "wiesn", "jugend", "firmen", "erfind"];
 
 /* ---------- Texte ---------- */
@@ -617,19 +582,19 @@ de: {
   sub_de: "Deutschland", sub_eu: "Europa", sub_none: "Das Quiz für seltene Antworten",
   chooseLabel: "Spielmodus", chooseHead: "Wohin geht die Fahrt?",
   chooseIntro: "Jeden Tag 7 Fragen. Richtig ist gut, selten ist besser: Je weniger Leute deine Antwort geben würden, desto mehr Gas gibst du.",
-  modeDeTitle: "Deutschland", modeDeSub: "Über die Autobahn von Hamburg nach München. 48 Kategorien rund um Deutschland.",
+  modeDeTitle: "Deutschland", modeDeSub: "Über die Autobahn von Hamburg nach München. Fragen rund um Deutschland.",
   modeDeLang: "Startet auf Deutsch", modeEuTitle: "Europa",
-  modeEuSub: "Roadtrip durch 17 europäische Hauptstädte. Jede Frage spielt in einem anderen Land, und du fährst durch dessen Hauptstadt.",
+  modeEuSub: "Fragen rund um ganz Europa, und bei jeder Frage fährst du durch eine andere Hauptstadt: Paris, Rom, Lissabon, Prag …",
   modeEuLang: "Startet auf Englisch",
   howLabel: "So geht's",
   deHead: "Seltene Antworten geben Vollgas.",
   deIntro: "Mit 7 Antworten fährst du von Hamburg Richtung München. Pro Frage hast du 30 Sekunden und beliebig viele Versuche: Falsche Antworten kosten nichts, probier einfach die nächste. Halb geschrieben reicht oft: Wir erkennen auch Anfänge und kleine Tippfehler. Je seltener deine richtige Antwort, desto höher die Stufe. Falsche Antwort? Baustelle.",
-  euHead: "Sieben Länder, sieben Hauptstädte.",
-  euIntro: "Jede Frage spielt in einem anderen Land, und du fährst durch dessen Hauptstadt: Berlin, Paris, Lissabon, Prag … Falsch geraten? Einfach weiter probieren, bis die Zeit um ist. Je seltener deine richtige Antwort, desto höher die Stufe und desto mehr Gas gibst du.",
+  euHead: "Sieben Fragen, sieben Hauptstädte.",
+  euIntro: "7 Fragen rund um Europa, von Hauptstädten bis zum Eurovision Song Contest. Bei jeder Frage fährst du durch eine andere Hauptstadt. Falsch geraten? Einfach weiter probieren, bis die Zeit um ist. Je seltener deine richtige Antwort, desto höher die Stufe und desto mehr Gas gibst du.",
   start: "Losfahren", myRun: "Meine Fahrt", practice: "Probefahrt", switchMode: "Modus wechseln",
-  doneDe: "Heute bist du schon gefahren: {km} km, bis {c}. Morgen gibt's neue Fragen.",
-  doneEu: "Deine Tour für heute ist gefahren: {km} km. Morgen gibt's eine neue Route.",
-  startHint: "Die Tagesfahrt zählt für die Rangliste und geht nur einmal am Tag. Probefahrten gehen immer.",
+  doneDe: "Heute bist du schon gefahren: {km} km, bis {c}.",
+  doneEu: "Deine Tour für heute ist gefahren: {km} km.",
+  startHint: "Jeder Modus geht einmal am Tag. Um 0:00 Uhr gibt es neue Fragen.", resume: "Weiterfahren", nextIn: "Neue Fragen in {t}", newDay: "Neue Fragen sind da!",
   todayRoute: "Heutige Route: ",
   qOf: "Frage {n} von 7", ph: "Deine Antwort …", go: "Gas geben", pass: "Passen", secs: "{n} Sekunden",
   rarer: "Noch seltener wären gewesen", next: "Nächste Frage", arrive: "Ankommen",
@@ -640,13 +605,13 @@ de: {
   noRarer: "Nichts. Seltener geht's nicht.",
   resLabel: "Deine Fahrt · Tag {n}", resPractice: "Probefahrt (zählt nicht)", ofKm: " von 770 km",
   reached: "Du bist bis {c} gekommen.", missing: " Bis {c} hätten noch {km} km gefehlt.", allWay: "Du bist bis München durchgefahren. Respekt.",
-  euRes: "Du hast in {n} von 7 Ländern gepunktet.",
+  euRes: "Du hattest {n} von 7 richtig.",
   thQ: "Frage", thA: "Deine Antwort", thR: "Stufe",
   copy: "Ergebnis kopieren", copied: "Kopiert. Ab damit in den Gruppenchat.", copySel: "Text markiert. Jetzt mit Strg+C oder lange drücken kopieren.",
   boardBtn: "Rangliste", boardLabel: "Rangliste", boardHead: "Wer kam am weitesten?", close: "Schließen",
   tabDe: "Deutschland", tabEu: "Europa", tabAll: "Gesamt",
   emptyToday: "Heute ist hier noch niemand losgefahren. Fahr vor!", emptyAll: "Noch keine Fahrten.",
-  untilC: " · bis {c}", countries: " · {n}/7 Länder", runs: " · {n} Fahrten", run1: " · 1 Fahrt",
+  untilC: " · bis {c}", countries: " · {n}/7 richtig", runs: " · {n} Fahrten", run1: " · 1 Fahrt",
   nickPh: "Dein Name", save: "Speichern", savedAs: "Gespeichert als „{x}“.",
   readonly: "Du kannst zuschauen, aber nicht eintragen. Bitte die Person, die dir den Link geschickt hat, um Mitspiel-Rechte.",
   local: "Nur auf diesem Gerät: Hier siehst du deine eigenen Fahrten.",
@@ -664,19 +629,19 @@ en: {
   sub_de: "Germany", sub_eu: "Europe", sub_none: "The quiz for rare answers",
   chooseLabel: "Game mode", chooseHead: "Where are you driving today?",
   chooseIntro: "7 questions a day. Right is good, rare is better: the fewer people would give your answer, the faster you go.",
-  modeDeTitle: "Germany", modeDeSub: "On the Autobahn from Hamburg to Munich. 48 categories all about Germany.",
+  modeDeTitle: "Germany", modeDeSub: "On the Autobahn from Hamburg to Munich. Questions all about Germany.",
   modeDeLang: "Starts in German", modeEuTitle: "Europe",
-  modeEuSub: "A road trip through 17 European capitals. Every question is set in a different country and you drive through its capital.",
+  modeEuSub: "Questions about all of Europe, and with every question you drive through a different capital: Paris, Rome, Lisbon, Prague …",
   modeEuLang: "Starts in English",
   howLabel: "How it works",
   deHead: "Rare answers mean full throttle.",
   deIntro: "Drive from Hamburg towards Munich with 7 answers. You get 30 seconds per question and as many tries as you like: wrong answers cost nothing, just try the next one. Half a word is often enough: we recognise beginnings and small typos. The rarer your correct answer, the higher its rarity. Wrong answer? Roadworks.",
-  euHead: "Seven countries, seven capitals.",
-  euIntro: "Each question is set in a different country and you drive through its capital: Berlin, Paris, Lisbon, Prague … Wrong guess? Keep trying until time runs out. The rarer your correct answer, the higher its rarity and the faster you go.",
+  euHead: "Seven questions, seven capitals.",
+  euIntro: "7 questions about Europe, from capitals to the Eurovision Song Contest. With every question you drive through a different capital. Wrong guess? Keep trying until time runs out. The rarer your correct answer, the higher its rarity and the faster you go.",
   start: "Hit the road", myRun: "My run", practice: "Test drive", switchMode: "Switch mode",
-  doneDe: "You already drove today: {km} km, as far as {c}. New questions tomorrow.",
-  doneEu: "You finished today's tour: {km} km. A new route tomorrow.",
-  startHint: "The daily run counts for the leaderboard and can be played once a day. Test drives are unlimited.",
+  doneDe: "You already drove today: {km} km, as far as {c}.",
+  doneEu: "You finished today's tour: {km} km.",
+  startHint: "Each mode can be played once a day. New questions arrive at midnight (German time).", resume: "Continue", nextIn: "New questions in {t}", newDay: "New questions are here!",
   todayRoute: "Today's route: ",
   qOf: "Question {n} of 7", ph: "Your answer …", go: "Step on it", pass: "Pass", secs: "{n} seconds",
   rarer: "Even rarer answers", next: "Next question", arrive: "Arrive",
@@ -687,13 +652,13 @@ en: {
   noRarer: "Nothing. You can't get any rarer.",
   resLabel: "Your run · Day {n}", resPractice: "Test drive (doesn't count)", ofKm: " of 770 km",
   reached: "You made it to {c}.", missing: " {km} km short of {c}.", allWay: "You drove all the way to Munich. Respect.",
-  euRes: "You scored in {n} of 7 countries.",
+  euRes: "You got {n} of 7 right.",
   thQ: "Question", thA: "Your answer", thR: "Rarity",
   copy: "Copy result", copied: "Copied. Drop it in the group chat.", copySel: "Text selected. Copy it with Ctrl+C or a long press.",
   boardBtn: "Leaderboard", boardLabel: "Leaderboard", boardHead: "Who got the furthest?", close: "Close",
   tabDe: "Germany", tabEu: "Europe", tabAll: "All time",
   emptyToday: "Nobody has driven here today. Lead the way!", emptyAll: "No runs yet.",
-  untilC: " · to {c}", countries: " · {n}/7 countries", runs: " · {n} runs", run1: " · 1 run",
+  untilC: " · to {c}", countries: " · {n}/7 right", runs: " · {n} runs", run1: " · 1 run",
   nickPh: "Your name", save: "Save", savedAs: "Saved as “{x}”.",
   readonly: "You can watch but not post scores. Ask whoever sent you the link for player access.",
   local: "This device only: you see your own runs here.",
@@ -782,10 +747,8 @@ const COUNTRIES = [
   {code:"hu", de:"Ungarn", en:"Hungary", inDe:"in Ungarn", ausDe:"aus Ungarn", cityDe:"Budapest", cityEn:"Budapest", flag:"🇭🇺"},
   {code:"ie", de:"Irland", en:"Ireland", inDe:"in Irland", ausDe:"aus Irland", cityDe:"Dublin", cityEn:"Dublin", flag:"🇮🇪"}
 ];
-COUNTRIES.forEach(c => { if (!c.qs) c.qs = [c.code + "-stadt", c.code + "-essen", c.code + "-fussball"]; });
 const CBY = Object.fromEntries(COUNTRIES.map(c => [c.code, c]));
 const countryOfQ = {};
-COUNTRIES.forEach(c => c.qs.forEach(id => { if (c.code !== "de") countryOfQ[id] = c.code; }));
 
 let lang = "de";
 function t(key, vars) {
@@ -869,6 +832,7 @@ Object.keys(EXTRA_ALIASES).forEach(id => {
 });
 const DE_IDS = ALL_RAW.map(r => r[0]).filter(id => !RETIRED.includes(id));
 function qText(q) {
+  if (EU_EN[q.id]) return lang === "en" ? EU_EN[q.id].text : q.text;
   const cc = countryOfQ[q.id];
   if (cc) {
     const c = CBY[cc], type = q.id.split("-")[1];
@@ -878,6 +842,7 @@ function qText(q) {
   return lang === "en" ? (Q_EN[q.id] || q.text) : q.text;
 }
 function qCat(q) {
+  if (EU_EN[q.id]) return lang === "en" ? EU_EN[q.id].cat : q.cat;
   const cc = countryOfQ[q.id];
   if (cc) return capFirst(cName(CBY[cc]));
   return lang === "en" ? (CAT_EN[q.cat] || q.cat) : q.cat;
@@ -923,9 +888,10 @@ function seeded(str) {
 }
 function shuffle(arr, rand) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const pickDe = rand => ({ qids: shuffle(DE_IDS, rand).slice(0, 7), places: null });
+const EU_IDS = EU_Q.map(q => q[0]);
 function pickEu(rand) {
   const cs = shuffle(COUNTRIES, rand).slice(0, 7);
-  return { qids: cs.map(c => c.qs[Math.floor(rand() * c.qs.length)]), places: cs.map(c => c.code) };
+  return { qids: shuffle(EU_IDS, rand).slice(0, 7), places: cs.map(c => c.code) };
 }
 const DAILY = { de: pickDe(seeded("vollgas-de-" + TODAY)), eu: pickEu(seeded("vollgas-eu-" + TODAY)) };
 
@@ -1376,7 +1342,7 @@ function saveResult(mode, results) {
   const antworten = results.map(r => ({q: r.qid, a: String(r.input).slice(0, 60), n: r.name, p: r.pts, pp: r.p}));
   const h = lsGet().history || {};
   h[key] = { punkte: total, km: KM(total), antworten, results };
-  lsPatch({history: h});
+  lsPatch({history: h, prog: null});
   if (backend === "claude" && db && myId && canWrite) {
     const doc = Object.assign({}, myDoc || {});
     doc.tage = Object.assign({}, doc.tage || {});
@@ -1578,19 +1544,23 @@ function renderStart() {
     $("startHint").textContent = m === "eu" ? t("doneEu", {km}) : t("doneDe", {km, c: cityLabel(lastCity(km)[0])});
     const b1 = document.createElement("button"); b1.className = "cta"; b1.textContent = t("myRun");
     b1.onclick = () => { S.train = false; S.qids = DAILY[m].qids; S.places = DAILY[m].places; S.results = done; buildRoute(); showResult(true); };
-    const b2 = document.createElement("button"); b2.className = "ghost"; b2.textContent = t("practice"); b2.onclick = startTraining;
-    row.append(b1, b2);
+    row.append(b1);
   } else {
     setProgress(0, 0);
     $("startHint").textContent = (m === "eu" ? t("todayRoute") + S.places.map(p => cCity(CBY[p])).join(" → ") + ". " : "") + t("startHint");
-    const b = document.createElement("button"); b.className = "cta"; b.textContent = t("start"); b.onclick = startDaily;
+    const pg = lsGet().prog, going = pg && pg.key === dayKey(m) && pg.results && pg.results.length;
+    const b = document.createElement("button"); b.className = "cta"; b.textContent = going ? t("resume") : t("start"); b.onclick = startDaily;
     row.append(b);
   }
   const sw = document.createElement("button"); sw.className = "ghost"; sw.textContent = t("switchMode"); sw.onclick = toModeSelect;
   row.append(sw);
 }
+function saveProg(extra) { if (S.train) return; lsPatch({prog: Object.assign({key: dayKey(S.mode), results: S.results.filter(Boolean)}, extra || {})}); }
 function startDaily() {
   Object.assign(S, { train: false, qids: DAILY[S.mode].qids, places: DAILY[S.mode].places, idx: 0, results: [], answered: false });
+  const pg = lsGet().prog;
+  if (pg && pg.key === dayKey(S.mode) && Array.isArray(pg.results)) { S.results = pg.results.slice(0, 7); S.idx = S.results.length; }
+  if (S.idx >= 7) { saveResult(S.mode, S.results); buildRoute(); showResult(true); return; }
   buildRoute(); Scene.clearSigns(); show("game"); renderQuestion();
 }
 function startTraining() {
@@ -1600,7 +1570,7 @@ function startTraining() {
 }
 function renderQuestionTexts() {
   const q = QBYID[S.qids[S.idx]];
-  const cat = S.mode === "eu" && S.places ? CBY[S.places[S.idx]].flag + " " + capFirst(cName(CBY[S.places[S.idx]])) : qCat(q);
+  const cat = S.mode === "eu" && S.places ? CBY[S.places[S.idx]].flag + " " + cCity(CBY[S.places[S.idx]]) + " · " + qCat(q) : qCat(q);
   $("qCat").textContent = (S.train ? t("practice") + " · " : "") + cat + " · " + t("qOf", {n: S.idx + 1});
   $("qText").textContent = qText(q);
   $("nextBtn").textContent = S.idx === 6 ? t("arrive") : t("next");
@@ -1619,11 +1589,14 @@ function renderQuestion() {
   S.tries = []; $("tryMsg").textContent = "";
   const inp = $("answerInput"); inp.value = "";
   setTimeout(() => inp.focus({preventScroll: true}), 30);
-  startTimer();
+  const pg = lsGet().prog;
+  const dl = !S.train && pg && pg.key === dayKey(S.mode) && pg.qIdx === S.idx && pg.deadline ? pg.deadline : Date.now() + SECONDS * 1000;
+  saveProg({qIdx: S.idx, deadline: dl});
+  startTimer(dl);
 }
-function startTimer() {
+function startTimer(dl) {
   stopTimer();
-  deadline = Date.now() + SECONDS * 1000;
+  deadline = dl || deadline || Date.now() + SECONDS * 1000;
   const bar = $("timerBar"), box = $("timer");
   const tick = () => {
     const left = Math.max(0, deadline - Date.now());
@@ -1645,6 +1618,7 @@ function submit(input, timedOut) {
   const r = { qid: q.id, input: typed || (S.tries.length ? S.tries[S.tries.length - 1] : ""), name: a ? a.name : null, p: a ? a.p : null, pts: a ? tierOf(a.p).pts : 0, timedOut: !!timedOut, tries: S.tries.slice() };
   stopTimer();
   S.results[S.idx] = r; S.answered = true;
+  saveProg({});
   renderVerdict(r, true);
 }
 function wrongTry(typed) {
@@ -1758,7 +1732,6 @@ $("langEn").onclick = () => setLang("en");
 $("answerForm").addEventListener("submit", e => { e.preventDefault(); submit($("answerInput").value, false); });
 $("passBtn").onclick = () => { $("answerInput").value = ""; submit("", false); };
 $("nextBtn").onclick = next;
-$("trainBtn").onclick = startTraining;
 $("switchBtn2").onclick = toModeSelect;
 $("boardBtn").onclick = () => openBoard(true);
 $("closeBoard").onclick = () => openBoard(false);
@@ -1787,6 +1760,15 @@ $("nickForm").addEventListener("submit", e => {
   $("nickToast").textContent = t("savedAs", {x: v});
 });
 
+/* ---------- Countdown bis 0:00 Uhr (deutsche Zeit) ---------- */
+function msToMidnight() { const b = berlinParts(); const sec = new Date().getSeconds(); return Math.max(0, ((24 - b.hour) * 3600 - sec) * 1000); }
+function fmtDur(ms) { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0") + ":" + String(x).padStart(2, "0"); }
+setInterval(() => {
+  const newDay = berlinParts().date !== TODAY;
+  document.querySelectorAll(".countdown").forEach(el => { el.textContent = newDay ? t("newDay") : t("nextIn", {t: fmtDur(msToMidnight())}); });
+  if (newDay && S.view !== "game") { try { location.reload(); } catch (e) {} }
+}, 1000);
+
 /* ---------- Als App installieren (nur auf der eigenen Webseite) ---------- */
 let installEvt = null, viewBeforeInstall = "mode";
 const standalone = () => (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
@@ -1800,7 +1782,7 @@ $("installBtn").onclick = async () => {
   if (installEvt) { installEvt.prompt(); const c = await installEvt.userChoice.catch(() => null); if (c && c.outcome === "accepted") $("installBtn").hidden = true; installEvt = null; return; }
   viewBeforeInstall = S.view; stopTimer(); show("install");
 };
-$("installBack").onclick = () => { show(viewBeforeInstall === "install" ? "mode" : viewBeforeInstall); if (S.view === "game" && !S.answered) startTimer(); };
+$("installBack").onclick = () => { show(viewBeforeInstall === "install" ? "mode" : viewBeforeInstall); if (S.view === "game" && !S.answered) startTimer(deadline); };
 
 /* ---------- Start ---------- */
 (function stars() {

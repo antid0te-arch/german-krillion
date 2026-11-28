@@ -6,7 +6,7 @@ import pathlib
 R = pathlib.Path(__file__).parent
 src = lambda n: (R / "src" / n).read_text(encoding="utf8")
 style, body = src("style.css"), src("body.html")
-data = "\n".join(src(n) for n in ["data-de.js", "data-de-neu.js", "data-eu.js", "data-eu-neu.js"])
+data = "\n".join(src(n) for n in ["data-de.js", "data-de-neu.js", "data-europa.js"])
 app = src("app.js")
 FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap">'
 def scripts(extra=""):

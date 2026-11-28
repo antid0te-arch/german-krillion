@@ -221,6 +221,8 @@ td.n, th.n { text-align: right; white-space: nowrap; }
 .empty { color: var(--muted); font-size: .92rem; padding: 6px 0 2px; }
 .nick { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 14px; }
 .nick input { font-size: 1rem; padding: 7px 10px; }
+.countdown { font-family: var(--display); font-weight: 800; font-size: 1.15rem; letter-spacing: .03em; font-variant-numeric: tabular-nums; margin: 6px 0 0; }
+.countdown:empty { display: none; }
 .steps { margin: 6px 0 18px; padding-left: 1.3em; display: grid; gap: 6px; }
 .legal { margin-top: 18px; font-size: .8rem; color: var(--muted); display: flex; gap: 12px; flex-wrap: wrap; }
 .legal a { color: inherit; }
