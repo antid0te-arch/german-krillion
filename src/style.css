@@ -7,7 +7,7 @@
   --t-common: #6f7880; --t-rare: #1f9046; --t-vrare: #2460d0; --t-epic: #8a3cd0; --t-legend: #c77d00;
   --display: "Barlow Semi Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
   --body: "Barlow", "Helvetica Neue", Arial, sans-serif;
-  --road-h: clamp(90px, 18dvh, 190px);
+  --road-h: clamp(90px, 18dvh, 270px);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -36,9 +36,10 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 @keyframes blitz { 0% { opacity: .95; } 100% { opacity: 0; } }
 
 .ui {
-  position: relative; z-index: 1; height: 100dvh; display: flex; flex-direction: column; gap: 10px;
+  position: relative; z-index: 1; height: calc(100dvh / var(--ui-zoom, 1)); display: flex; flex-direction: column; gap: 10px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 12px calc(var(--road-h) + 10px);
+  padding-block: 12px calc((var(--road-h) + 10px) / var(--ui-zoom, 1));
+  zoom: var(--ui-zoom, 1);
 }
 .glass { background: var(--glass); backdrop-filter: blur(12px) saturate(1.2); -webkit-backdrop-filter: blur(12px) saturate(1.2); border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); border-radius: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, .18); }
 
@@ -132,6 +133,7 @@ input[type=text]:focus { border-color: var(--ink); }
 .modecard .ms { color: var(--muted); font-size: .95rem; }
 .modecard .ml { font-family: var(--display); font-weight: 600; font-size: .78rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
 .mflag { width: 34px; height: 22px; border-radius: 3px; flex: none; border: 1px solid var(--line); }
+.mflag.inf { display: grid; place-items: center; background: linear-gradient(135deg, #a35ce8, #3d7ef0); color: #fff; font-family: var(--display); font-weight: 800; font-size: 1.1rem; line-height: 1; border: 0; }
 .mflag.de { background: linear-gradient(#16181a 0 33.3%, #d0251c 33.3% 66.6%, #f2b705 66.6%); }
 .mflag.eu { background: radial-gradient(circle, transparent 5px, #f2c200 5px 6.5px, transparent 6.5px) center/100% 100% no-repeat, #1f3f99; }
 
@@ -204,7 +206,8 @@ td.n, th.n { text-align: right; white-space: nowrap; }
 .scrim { position: fixed; inset: 0; z-index: 5; background: rgba(0, 0, 0, .35); opacity: 0; pointer-events: none; transition: opacity .3s; }
 .scrim.open { opacity: 1; pointer-events: auto; }
 @media (min-width: 1240px) {
-  .drawer { transform: none; top: 92px; right: max(16px, env(safe-area-inset-right, 0px)); height: auto; max-height: calc(100dvh - var(--road-h) - 112px); border-radius: 14px; padding: 16px 18px; width: 300px; }
+  .drawer { transform: none; top: 92px; right: max(16px, env(safe-area-inset-right, 0px)); height: auto; max-height: calc((100dvh - var(--road-h)) / var(--ui-zoom, 1) - 112px); border-radius: 14px; padding: 16px 18px; width: 300px; zoom: var(--ui-zoom, 1); }
+  .stagewrap { padding-right: 316px; }
   .drawer .close, #boardBtn, .scrim { display: none; }
   .routebar { margin-right: 316px; }
 }
@@ -343,3 +346,11 @@ body.cutting.cut-big #scene { transform: scale(1.22); }
 body.cutting .topbar { opacity: .15; }
 .topbar { transition: opacity .35s; }
 .cut.k-legend .cut-title { font-size: clamp(2.6rem, 12vw, 6rem); }
+
+/* Europa-Variante des Schilds: blau mit Sternenkranz */
+.ortsschild.eu { background: #1f3f99; color: #fff; border-color: #fff; outline-color: #1f3f99; position: relative; overflow: hidden; }
+.ortsschild.eu::before { content: ""; position: absolute; inset: -20% 0; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='%23f2c200'><circle cx='88.0' cy='50.0' r='4.5'/><circle cx='82.9' cy='69.0' r='4.5'/><circle cx='69.0' cy='82.9' r='4.5'/><circle cx='50.0' cy='88.0' r='4.5'/><circle cx='31.0' cy='82.9' r='4.5'/><circle cx='17.1' cy='69.0' r='4.5'/><circle cx='12.0' cy='50.0' r='4.5'/><circle cx='17.1' cy='31.0' r='4.5'/><circle cx='31.0' cy='17.1' r='4.5'/><circle cx='50.0' cy='12.0' r='4.5'/><circle cx='69.0' cy='17.1' r='4.5'/><circle cx='82.9' cy='31.0' r='4.5'/></svg>") center / contain no-repeat; opacity: .35; pointer-events: none; }
+.ortsschild.eu .os-name, .ortsschild.eu .os-sub { position: relative; }
+.ortsschild.eu .os-sub { color: #f2c200; }
+
+.cut-box { zoom: var(--ui-zoom, 1); }

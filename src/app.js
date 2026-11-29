@@ -12,7 +12,7 @@ const RETIRED = ["amt", "wiesn", "jugend", "firmen", "erfind", "kompon", "dichte
 /* ---------- Texte ---------- */
 const I18N = {
 de: {
-  sub_de: "Deutschland", sub_eu: "Europa", sub_none: "Das Quiz für seltene Antworten",
+  sub_de: "Deutschland", sub_eu: "Europa", sub_inf: "Endlos", modeInfTitle: "Endlos", modeInfSub: "Alle Fragen aus Deutschland und Europa gemischt. 6 Fragen pro Runde, so oft du willst, und jede Runde bringt neue Fragen.", modeInfLang: "Zählt nicht für die Tageswertung", infHead: "Fahren, bis der Tank leer ist.", infIntro: "Im Endlos-Modus gibt es keine Tagesgrenze. Jede Runde hat 6 Fragen aus allen Kategorien, und eine Frage kommt erst wieder, wenn du alle anderen gesehen hast.", again: "Nochmal fahren", record: "Dein Rekord im Endlos-Modus: {km} km", newRecord: "Neuer Rekord!", infLeft: "Noch {n} neue Fragen, bevor neu gemischt wird.", mInf: "Endlos", sub_none: "Das Quiz für seltene Antworten",
   chooseLabel: "Spielmodus", chooseHead: "Wohin geht die Fahrt?",
   chooseIntro: "Jeden Tag 7 Fragen. Richtig ist gut, selten ist besser: Je weniger Leute deine Antwort geben würden, desto mehr Gas gibst du.",
   modeDeTitle: "Deutschland", modeDeSub: "Über die Autobahn von Hamburg nach München. Fragen rund um Deutschland, jeden Tag andere.",
@@ -29,7 +29,7 @@ de: {
   doneEu: "Deine Tour für heute ist gefahren: {km} km.",
   startHint: "Jeder Modus geht einmal am Tag. Um 0:00 Uhr gibt es neue Fragen.", resume: "Weiterfahren", nextIn: "Neue Fragen in {t}", newDay: "Neue Fragen sind da!",
   todayRoute: "Heutige Route: ",
-  qOf: "Frage {n} von 7", ph: "Deine Antwort …", go: "Gas geben", pass: "Passen", secs: "{n} Sekunden",
+  qOf: "Frage {n} von {m}", ph: "Deine Antwort …", go: "Gas geben", pass: "Passen", secs: "{n} Sekunden",
   rarer: "Noch seltener wären gewesen", next: "Nächste Frage", arrive: "Ankommen",
   blitz: "Geblitzt! ", recog: " (erkannt aus „{x}“)", est: "Geschätzt nennen das etwa {p} der Spieler.",
   tryAgain: "„{x}“ steht nicht auf der Liste. Versuch’s nochmal!", already: "„{x}“ hast du schon probiert.", triedLbl: "Probiert: ",
@@ -56,12 +56,12 @@ de: {
   pct: "{p} der Spieler", pctMin: "ab {a}", pctRange: "{a} bis {b}", pctMax: "unter {a}",
   sceneDe: "Animation: dein Auto fährt über die Autobahn Richtung München", sceneEu: "Animation: dein Auto fährt durch europäische Hauptstädte",
   betterThan: "besser als {p} % der Spieler heute", rankOf: "Platz {r} von {n}", allTimeRank: "Insgesamt {km} km: besser als {p} % aller Spieler (Platz {r} von {n})", allTimeSolo: "Insgesamt {km} km", fewPlayers: "Sobald heute noch andere gefahren sind, siehst du hier, wie viel Prozent du schlägst.", noShared: "Der Vergleich mit allen Spielern braucht die gemeinsame Rangliste.", best: "Bestwert heute!",
-  share: "Teilen", copyText: "Text kopieren", yourAnswers: "Deine Antworten", shared: "Geteilt!", correctN: "{n} von 7 richtig", mDe: "Deutschland", mEu: "Europa", shareFail: "Teilen geht hier nicht, Text ist kopiert.",
+  share: "Teilen", copyText: "Text kopieren", yourAnswers: "Deine Antworten", shared: "Geteilt!", correctN: "{n} von {m} richtig", mDe: "Deutschland", mEu: "Europa", shareFail: "Teilen geht hier nicht, Text ist kopiert.",
   install: "App installieren", iosHead: "Vollgas auf den Home-Bildschirm", iosStep1: "Tippe unten in Safari auf das Teilen-Symbol (Quadrat mit Pfeil nach oben).", iosStep2: "Wähle „Zum Home-Bildschirm“.", iosStep3: "Tippe auf „Hinzufügen“. Vollgas startet dann wie eine App, ohne Browserleiste.", back: "Zurück", installed: "Installiert!",
   sign1: "A7 · Frage {n}", impressum: "Impressum", privacy: "Datenschutz", guest: "Gast"
 },
 en: {
-  sub_de: "Germany", sub_eu: "Europe", sub_none: "The quiz for rare answers",
+  sub_de: "Germany", sub_eu: "Europe", sub_inf: "Endless", modeInfTitle: "Endless", modeInfSub: "All questions from Germany and Europe mixed. 6 questions per round, as often as you like, and every round brings new questions.", modeInfLang: "Doesn't count for the daily ranking", infHead: "Drive until the tank is empty.", infIntro: "Endless mode has no daily limit. Every round has 6 questions from all categories, and a question only comes back once you've seen all the others.", again: "Drive again", record: "Your endless record: {km} km", newRecord: "New record!", infLeft: "{n} new questions left before reshuffling.", mInf: "Endless", sub_none: "The quiz for rare answers",
   chooseLabel: "Game mode", chooseHead: "Where are you driving today?",
   chooseIntro: "7 questions a day. Right is good, rare is better: the fewer people would give your answer, the faster you go.",
   modeDeTitle: "Germany", modeDeSub: "On the Autobahn from Hamburg to Munich. Questions all about Germany.",
@@ -78,7 +78,7 @@ en: {
   doneEu: "You finished today's tour: {km} km.",
   startHint: "Each mode can be played once a day. New questions arrive at midnight (German time).", resume: "Continue", nextIn: "New questions in {t}", newDay: "New questions are here!",
   todayRoute: "Today's route: ",
-  qOf: "Question {n} of 7", ph: "Your answer …", go: "Step on it", pass: "Pass", secs: "{n} seconds",
+  qOf: "Question {n} of {m}", ph: "Your answer …", go: "Step on it", pass: "Pass", secs: "{n} seconds",
   rarer: "Even rarer answers", next: "Next question", arrive: "Arrive",
   blitz: "Speed camera! ", recog: " (from “{x}”)", est: "Roughly {p} of players would say this.",
   tryAgain: "“{x}” isn't on the list. Try again!", already: "You already tried “{x}”.", triedLbl: "Tried: ",
@@ -105,7 +105,7 @@ en: {
   pct: "{p} of players", pctMin: "{a} or more", pctRange: "{a} to {b}", pctMax: "under {a}",
   sceneDe: "Animation: your car drives along the Autobahn towards Munich", sceneEu: "Animation: your car drives through European capitals",
   betterThan: "better than {p} % of today's players", rankOf: "Rank {r} of {n}", allTimeRank: "All time {km} km: better than {p} % of all players (rank {r} of {n})", allTimeSolo: "All time {km} km", fewPlayers: "Once others have driven today, you'll see what percentage you beat.", noShared: "Comparing with all players needs the shared leaderboard.", best: "Best today!",
-  share: "Share", copyText: "Copy text", yourAnswers: "Your answers", shared: "Shared!", correctN: "{n} of 7 right", mDe: "Germany", mEu: "Europe", shareFail: "Sharing isn't available here, text copied instead.",
+  share: "Share", copyText: "Copy text", yourAnswers: "Your answers", shared: "Shared!", correctN: "{n} of {m} right", mDe: "Germany", mEu: "Europe", shareFail: "Sharing isn't available here, text copied instead.",
   install: "Install app", iosHead: "Add Vollgas to your home screen", iosStep1: "In Safari, tap the Share icon (square with an arrow pointing up).", iosStep2: "Choose “Add to Home Screen”.", iosStep3: "Tap “Add”. Vollgas then opens like an app, without the browser bar.", back: "Back", installed: "Installed!",
   sign1: "A7 · Question {n}", impressum: "Legal notice", privacy: "Privacy", guest: "Guest"
 }};
@@ -407,7 +407,7 @@ const Scene = (function () {
   }
   const mod = (a, n) => ((a % n) + n) % n;
   const hash = n => { n = Math.imul(n ^ 0x9e3779b9, 0x85ebca6b); n ^= n >>> 13; n = Math.imul(n, 0xc2b2ae35); return ((n ^ (n >>> 16)) >>> 0); };
-  const geo = () => { const roadH = Math.max(90, Math.min(H * .18, 190)), roadTop = H - roadH, s = Math.max(.7, Math.min(1.5, H / 650, W / 430)); return { roadTop, roadH, laneY: roadTop + roadH * .5, horizon: roadTop - Math.min(H * .2, 160), s }; };
+  const geo = () => { const roadH = Math.max(90, Math.min(H * .18, 270)), roadTop = H - roadH, s = Math.max(.7, Math.min(2.3, H / 650, W / 430)); return { roadTop, roadH, laneY: roadTop + roadH * .5, horizon: roadTop - Math.min(H * .2, 160), s }; };
 
   function drawCar(x, y, s, wheelA) {
     ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
@@ -760,6 +760,28 @@ let timer = null, deadline = 0;
 const kmOf = rs => rs.reduce((s, r) => s + KM(r.pts), 0);
 const dayKey = m => m === "eu" ? EU_KEY : TODAY;
 
+/* ---------- Rundenlänge & Endlos-Modus ---------- */
+const QN = () => (S.qids && S.qids.length) || 7;
+const LASTQ = () => QN() - 1;
+const tourMode = () => S.mode === "eu" || S.mode === "inf";
+const INF_N = 6;
+function drawInf() {
+  const pool = DE_IDS.concat(EU_IDS), ls = lsGet();
+  let deck = (ls.infDeck || []).filter(id => pool.includes(id));
+  if (deck.length < INF_N) {
+    const last = ls.infLast || [];
+    const fresh = shuffle(pool.filter(id => !deck.includes(id)), Math.random);
+    fresh.sort((a, b) => (last.includes(a) ? 1 : 0) - (last.includes(b) ? 1 : 0));
+    deck = deck.concat(fresh);
+  }
+  const qids = deck.slice(0, INF_N);
+  lsPatch({infDeck: deck.slice(INF_N), infLast: qids});
+  const cs = shuffle(COUNTRIES.filter(c => c.code !== "de"), Math.random);
+  const places = qids.map((id, i) => id.startsWith("eu-") ? cs[i % cs.length].code : null);
+  return { qids, places };
+}
+const stopLabel = (p, i) => p ? CBY[p].flag + " " + cCity(CBY[p]) : (S.mode === "inf" ? "🇩🇪 A7" : String(i + 1));
+
 /* ---------- Strecke & Odometer ---------- */
 function buildRoute() {
   const r = $("route"); r.textContent = "";
@@ -768,7 +790,7 @@ function buildRoute() {
   const tr = document.createElement("div"); tr.className = "track"; r.appendChild(tr);
   const dn = document.createElement("div"); dn.className = "done"; dn.id = "routeDone"; r.appendChild(dn);
   let stops;
-  if (S.mode === "eu" && S.places) stops = S.places.map((p, i) => [CBY[p].flag + " " + cCity(CBY[p]), i / 6 * 100, i]);
+  if (tourMode() && S.places) stops = S.places.map((p, i) => [stopLabel(p, i), i / (S.places.length - 1) * 100, i]);
   else stops = CITIES.map((c, i) => [cityLabel(c[0]), c[1] / ROUTE_MAX * 100, c[1], (c[0] === "Göttingen" || c[0] === "Ingolstadt")]);
   stops.forEach((s, i) => {
     const dot = document.createElement("div"); dot.className = "stop"; dot.style.left = s[1] + "%"; dot.dataset.v = s[2]; r.appendChild(dot);
@@ -785,13 +807,13 @@ function setProgress(km, stopIdx) {
   shownKm = km; shownStop = stopIdx || 0;
   if (!$("routeDone")) { $("odoKm").textContent = km + " km"; return; }
   let pct;
-  if (S.mode === "eu") {
-    pct = Math.min(100, (stopIdx || 0) / 6 * 100);
+  if (tourMode()) {
+    pct = Math.min(100, (stopIdx || 0) / LASTQ() * 100);
     document.querySelectorAll("#route .stop").forEach(d => d.classList.toggle("reached", S.view === "result" || +d.dataset.v <= (stopIdx || 0) - 1));
-    const pi = S.view === "game" ? S.idx : S.view === "result" ? 6 : 0;
-    const p = S.places && S.places[Math.min(6, pi)];
+    const pi = S.view === "game" ? S.idx : S.view === "result" ? LASTQ() : 0;
+    const p = S.places && S.places[Math.min(LASTQ(), pi)];
     $("odoKm").textContent = p ? cCity(CBY[p]) : km + " km";
-    $("odoNext").textContent = p ? capFirst(cName(CBY[p])) + " · " + km + " km" : "";
+    $("odoNext").textContent = p ? capFirst(cName(CBY[p])) + " · " + km + " km" : (S.mode === "inf" ? (lang === "en" ? "Autobahn · Endless" : "Autobahn · Endlos") : "");
   } else {
     pct = Math.min(100, km / ROUTE_MAX * 100);
     document.querySelectorAll("#route .stop").forEach(d => d.classList.toggle("reached", +d.dataset.v <= km));
@@ -814,6 +836,7 @@ function localPlayers() {
   return [{ id: "me", name: myName() || t("guest"), tage: h }];
 }
 function todayResult(mode) {
+  if (mode === "inf") return null;
   const ls = lsGet(), key = dayKey(mode);
   if (ls.history && ls.history[key] && ls.history[key].results) return ls.history[key].results;
   const mine = myDoc && myDoc.tage && myDoc.tage[key];
@@ -955,7 +978,7 @@ function applyLang() {
   $("langEn").setAttribute("aria-pressed", String(lang === "en"));
   $("answerInput").placeholder = t("ph"); $("answerInput").setAttribute("aria-label", t("ph"));
   $("nickInput").placeholder = t("nickPh"); $("nickInput").setAttribute("aria-label", t("nickPh"));
-  $("brandSub").textContent = S.mode ? t("sub_" + S.mode) + " · " + (lang === "en" ? "Day " : "Tag ") + roundNo : t("sub_none");
+  $("brandSub").textContent = S.mode === "inf" ? "∞ " + t("sub_inf") : S.mode ? t("sub_" + S.mode) + " · " + (lang === "en" ? "Day " : "Tag ") + roundNo : t("sub_none");
   $("scene").setAttribute("aria-label", S.mode === "eu" ? t("sceneEu") : t("sceneDe"));
   renderTiers();
 }
@@ -969,10 +992,14 @@ function setBrand() {
   document.body.classList.toggle("mode-eu", eu);
   if (eu) $("lgDe").setAttribute("hidden", ""); else $("lgDe").removeAttribute("hidden");
   if (eu) $("lgEu").removeAttribute("hidden"); else $("lgEu").setAttribute("hidden", "");
-  document.title = S.mode ? "Vollgas · " + (eu ? "Europa" : "Deutschland") : "Vollgas";
+  document.title = S.mode ? "Vollgas · " + (S.mode === "inf" ? "Endlos" : eu ? "Europa" : "Deutschland") : "Vollgas";
 }
 function enter() { const p = $("panel"); p.classList.remove("enter"); void p.offsetWidth; p.classList.add("enter"); p.scrollTop = 0; }
 function chooseMode(m) {
+  if (m === "inf") {
+    S = { mode: "inf", view: "start", train: true, qids: [], places: [], idx: 0, results: [], answered: false };
+    lang = "de"; lsPatch({mode: m, lang}); setBrand(); applyLang(); buildRoute(); setTab("de"); Scene.clearSigns(); show("start"); renderStart(); return;
+  }
   S = { mode: m, view: "start", train: false, qids: DAILY[m].qids, places: DAILY[m].places, idx: 0, results: [], answered: false };
   lang = m === "eu" ? "en" : "de"; lsPatch({lang, mode: m});
   setBrand(); applyLang(); buildRoute(); setTab(m);
@@ -1015,6 +1042,15 @@ function renderTiers() {
 }
 function renderStart() {
   const m = S.mode, row = $("startRow"); row.textContent = "";
+  if (m === "inf") {
+    $("startHead").textContent = t("infHead"); $("startIntro").textContent = t("infIntro");
+    Scene.cruise(60); Scene.place(null); setProgress(0, 0);
+    const best = lsGet().infBest || 0, left = (lsGet().infDeck || []).length;
+    $("startHint").textContent = (best ? t("record", {km: best}) + " " : "") + (left >= INF_N ? t("infLeft", {n: left}) : "");
+    const b = document.createElement("button"); b.className = "cta"; b.textContent = t("start"); b.onclick = startInfinite;
+    const sw = document.createElement("button"); sw.className = "ghost"; sw.textContent = t("switchMode"); sw.onclick = toModeSelect;
+    row.append(b, sw); return;
+  }
   $("startHead").textContent = m === "eu" ? t("euHead") : t("deHead");
   $("startIntro").textContent = m === "eu" ? t("euIntro") : t("deIntro");
   const done = todayResult(m);
@@ -1045,6 +1081,11 @@ function startDaily() {
   if (S.idx >= 7) { saveResult(S.mode, S.results); buildRoute(); showResult(true); return; }
   buildRoute(); Scene.clearSigns(); show("game"); renderQuestion();
 }
+function startInfinite() {
+  const pk = drawInf();
+  Object.assign(S, { mode: "inf", train: true, qids: pk.qids, places: pk.places, idx: 0, results: [], answered: false, recordSaved: false });
+  buildRoute(); Scene.clearSigns(); show("game"); renderQuestion();
+}
 function startTraining() {
   const pk = S.mode === "eu" ? pickEu(Math.random) : pickDe(Math.random);
   Object.assign(S, { train: true, qids: pk.qids, places: pk.places, idx: 0, results: [], answered: false });
@@ -1052,21 +1093,23 @@ function startTraining() {
 }
 function renderQuestionTexts() {
   const q = QBYID[S.qids[S.idx]];
-  const cat = S.mode === "eu" && S.places ? CBY[S.places[S.idx]].flag + " " + cCity(CBY[S.places[S.idx]]) + " · " + qCat(q) : qCat(q);
-  $("qCat").textContent = (S.train ? t("practice") + " · " : "") + cat + " · " + t("qOf", {n: S.idx + 1});
+  const pl = tourMode() && S.places ? S.places[S.idx] : null;
+  const cat = pl ? CBY[pl].flag + " " + cCity(CBY[pl]) + " · " + qCat(q) : qCat(q);
+  $("qCat").textContent = (S.mode === "inf" ? "∞ " : S.train ? t("practice") + " · " : "") + cat + " · " + t("qOf", {n: S.idx + 1, m: QN()});
   $("qText").textContent = qText(q);
-  $("nextBtn").textContent = S.idx === 6 ? t("arrive") : t("next");
+  $("nextBtn").textContent = S.idx === LASTQ() ? t("arrive") : t("next");
 }
 function renderQuestion() {
   renderQuestionTexts();
   const dots = $("dots"); dots.textContent = "";
-  for (let i = 0; i < 7; i++) { const d = document.createElement("i"); if (i < S.idx) d.className = "done"; else if (i === S.idx) d.className = "now"; dots.appendChild(d); }
+  for (let i = 0; i < QN(); i++) { const d = document.createElement("i"); if (i < S.idx) d.className = "done"; else if (i === S.idx) d.className = "now"; dots.appendChild(d); }
   const kmBefore = kmOf(S.results.slice(0, S.idx));
   setProgress(S.answered ? kmBefore + KM(S.results[S.idx].pts) : kmBefore, S.idx);
-  if (S.mode === "eu") Scene.place(S.places[S.idx]);
+  if (tourMode()) Scene.place(S.places[S.idx] || null);
   if (S.answered) { renderVerdict(S.results[S.idx], false); return; }
-  Scene.cruise(S.mode === "eu" ? 70 : 100);
-  if (S.mode !== "eu") { const n = nextCity(shownKm); Scene.sign(t("sign1", {n: S.idx + 1}), n ? cityLabel(n[0]) + " " + (n[1] - shownKm) + " km" : cityLabel("München")); }
+  Scene.cruise(tourMode() && S.places[S.idx] ? 70 : 100);
+  if (S.mode === "inf" && !S.places[S.idx]) Scene.sign("A7 · ∞", t("qOf", {n: S.idx + 1, m: QN()}));
+  if (S.mode === "de") { const n = nextCity(shownKm); Scene.sign(t("sign1", {n: S.idx + 1}), n ? cityLabel(n[0]) + " " + (n[1] - shownKm) + " km" : cityLabel("München")); }
   $("askBox").hidden = false; $("verdictBox").hidden = true;
   S.tries = []; $("tryMsg").textContent = "";
   const inp = $("answerInput"); inp.value = "";
@@ -1130,13 +1173,15 @@ function playCut(r) {
     const sign = $("cutSign");
     sign.hidden = kind === "legend";
     sign.classList.toggle("ende", !x);
+    const cutPlace = tourMode() && S.places ? S.places[S.idx] : null;
+    sign.classList.toggle("eu", !!cutPlace && !!x);
     $("cutWord").textContent = word || (r.timedOut ? (lang === "en" ? "Engine off" : "Motor aus") : (lang === "en" ? "Rest stop" : "Rastplatz"));
-    $("cutSignSub").textContent = x ? "+" + KM(r.pts) + " km · " + tName(x) : (r.timedOut ? t("bTime") : "0 km");
+    $("cutSignSub").textContent = x ? (cutPlace ? CBY[cutPlace].flag + " " + cCity(CBY[cutPlace]) + " · " : "") + "+" + KM(r.pts) + " km · " + tName(x) : (r.timedOut ? t("bTime") : "0 km");
     $("cutSub").textContent = x ? x.kmh + " km/h" : "0 km/h";
     if (kind === "legend") {
       $("bzWord").textContent = word;
       $("bzWord").style.fontSize = Math.max(.55, Math.min(1.35, 11 / Math.max(4, word.length))) + "rem";
-      $("bzCountry").textContent = S.mode === "eu" ? "EU" : "D";
+      $("bzCountry").textContent = (S.mode === "eu" || (S.mode === "inf" && S.places && S.places[S.idx])) ? "EU" : "D";
       const now = new Date(), pad = n => String(n).padStart(2, "0");
       $("bzData").textContent = pad(now.getDate()) + "." + pad(now.getMonth() + 1) + "." + now.getFullYear() + "  " + pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds()) + "\n" + (S.mode === "eu" ? (lang === "en" ? "EUROPE" : "EUROPA") : "A7") + " · " + (lang === "en" ? "LIMIT" : "ERLAUBT") + " 120";
       $("cutPhotoKmh").textContent = x.kmh + " km/h";
@@ -1189,12 +1234,12 @@ function renderVerdict(r, animate) {
     $("vSub").textContent = (r.tries && r.tries.length ? t("triedLbl") + r.tries.join(", ") + ". " : "") + t("topWas", {x: top.name});
   }
   if (animate) { void b.offsetWidth; b.classList.add("pop"); }
-  setTimeout(() => setProgress(after, S.mode === "eu" ? S.idx + 1 : 0), animate ? 350 : 0);
-  $("nextBtn").textContent = S.idx === 6 ? t("arrive") : t("next");
+  setTimeout(() => setProgress(after, tourMode() ? S.idx + 1 : 0), animate ? 350 : 0);
+  $("nextBtn").textContent = S.idx === LASTQ() ? t("arrive") : t("next");
   setTimeout(() => $("nextBtn").focus({preventScroll: true}), 30);
 }
 function next() {
-  if (S.idx < 6) { S.idx++; S.answered = false; enter(); renderQuestion(); return; }
+  if (S.idx < LASTQ()) { S.idx++; S.answered = false; enter(); renderQuestion(); return; }
   if (!S.train) saveResult(S.mode, S.results);
   showResult(true);
 }
@@ -1203,8 +1248,8 @@ function resultSummary() {
   const right = S.results.filter(r => r.pts > 0).length;
   const counts = TIERS.map(x => S.results.filter(r => r.pts > 0 && tierByPts(r.pts) === x).length);
   const wrong = S.results.filter(r => r.pts === 0).length;
-  const where = eu ? t("correctN", {n: right}) : (km >= ROUTE_MAX ? t("allWay") : t("reached", {c: cityLabel(c[0])}));
-  const head = "Vollgas " + (eu ? t("mEu") : t("mDe")) + " · " + (lang === "en" ? "Day " : "Tag ") + roundNo;
+  const where = (eu || S.mode === "inf") ? t("correctN", {n: right, m: QN()}) : (km >= ROUTE_MAX ? t("allWay") : t("reached", {c: cityLabel(c[0])}));
+  const head = S.mode === "inf" ? "Vollgas " + t("mInf") + " ∞" : "Vollgas " + (eu ? t("mEu") : t("mDe")) + " · " + (lang === "en" ? "Day " : "Tag ") + roundNo;
   return { km, c, eu, right, counts, wrong, where, head };
 }
 /* Vergleich mit allen Spielern: heute und alle Tage zusammengerechnet */
@@ -1224,6 +1269,12 @@ function standing() {
 function renderRank(animate) {
   const box = $("resRank"); if (!box || S.view !== "result") return;
   box.textContent = "";
+  if (S.mode === "inf") {
+    const d = document.createElement("div"); d.className = "rk-main";
+    const b = document.createElement("b"); b.textContent = S.isRecord ? "🏆 " + t("newRecord") : t("record", {km: lsGet().infBest || 0}).replace(/^.*: /, "");
+    const sp = document.createElement("span"); sp.textContent = S.isRecord ? kmOf(S.results) + " km" : (lang === "en" ? "your endless record" : "dein Endlos-Rekord");
+    d.append(b, sp); box.appendChild(d); return;
+  }
   if (S.train) return;
   const st = standing();
   const sub = (txt) => { const d = document.createElement("div"); d.className = "rk-sub"; d.textContent = txt; box.appendChild(d); };
@@ -1242,32 +1293,35 @@ function renderRank(animate) {
 }
 function showResult(animate) {
   show("result");
-  const R = resultSummary(), { km, c, eu } = R;
-  setProgress(km, 6);
+  const R = resultSummary(), { km, c, eu } = R, inf = S.mode === "inf";
+  setProgress(km, LASTQ());
+  if (inf && !S.recordSaved) { S.recordSaved = true; const best = lsGet().infBest || 0; S.isRecord = km > best; if (km > best) lsPatch({infBest: km}); }
   if (animate) {
-    Scene.cruise(eu ? 30 : (km >= ROUTE_MAX ? 0 : 40));
-    if (eu) Scene.place(S.places[6]);
+    Scene.cruise(eu || inf ? 30 : (km >= ROUTE_MAX ? 0 : 40));
+    if (inf) Scene.place(S.places[LASTQ()] || null);
+    else if (eu) Scene.place(S.places[6]);
     else Scene.sign(km >= ROUTE_MAX ? cityLabel("München").toUpperCase() : cityLabel(c[0]).toUpperCase(), km >= ROUTE_MAX ? t("goalSign") : t("endHere"));
     if (km >= 500) setTimeout(() => Scene.celebrate(km >= 650 ? "legend" : "epic"), 400);
   }
-  $("resLabel").textContent = (lang === "en" ? "Day " : "Tag ") + roundNo;
-  $("resMode").textContent = "Vollgas · " + (eu ? t("mEu") : t("mDe"));
+  $("resLabel").textContent = inf ? "∞ " + t("mInf") : (lang === "en" ? "Day " : "Tag ") + roundNo;
+  $("resMode").textContent = "Vollgas · " + (inf ? t("mInf") : eu ? t("mEu") : t("mDe"));
   const tot = $("resTotal"); tot.textContent = "";
   const num = document.createElement("span"); tot.appendChild(num);
   const sm = document.createElement("small"); sm.textContent = t("ofKm").trim(); tot.appendChild(sm);
   if (animate && !reduceMotion) { const t0 = performance.now(); const step = (now) => { const f = Math.min(1, (now - t0) / 1100); num.textContent = Math.round(km * (1 - Math.pow(1 - f, 3))); if (f < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
   else num.textContent = km;
-  if (eu) $("resWhere").textContent = R.where;
+  if (eu || inf) $("resWhere").textContent = R.where;
   else { const n = nextCity(km); $("resWhere").textContent = R.where + (km < ROUTE_MAX && n ? t("missing", {c: cityLabel(n[0]), km: n[1] - km}) : ""); }
   // Kacheln
-  const tiles = $("resTiles"); tiles.textContent = "";
+  const tiles = $("resTiles"); tiles.textContent = ""; tiles.style.gridTemplateColumns = "repeat(" + QN() + ", minmax(0, 1fr))";
   S.results.forEach((r, i) => {
     const x = r.pts > 0 ? tierByPts(r.pts) : null;
     const d = document.createElement("div"); d.className = "tile" + (x ? " t-" + x.key : " wrong");
     if (x) d.style.setProperty("--tc", TIER_RGB[x.key]);
     d.style.animationDelay = (animate ? 250 + i * 110 : 0) + "ms";
     d.title = x ? tName(x) : t("bWrong");
-    const top = document.createElement("span"); top.className = eu ? "tf" : "tn"; top.textContent = eu ? CBY[S.places[i]].flag : String(i + 1);
+    const pl = tourMode() && S.places ? S.places[i] : null;
+    const top = document.createElement("span"); top.className = pl ? "tf" : "tn"; top.textContent = pl ? CBY[pl].flag : String(i + 1);
     const k = document.createElement("span"); k.className = "tk"; k.textContent = x ? "+" + KM(r.pts) : "0";
     const tt = document.createElement("span"); tt.className = "tt"; tt.textContent = x ? tName(x) : t("bWrong");
     d.append(top, k, tt); tiles.appendChild(d);
@@ -1277,9 +1331,10 @@ function showResult(animate) {
   TIERS.slice().reverse().forEach(x => { const n = R.counts[x.i]; if (!n) return; const s = document.createElement("span"); const dot = document.createElement("i"); dot.style.setProperty("--tc", TIER_RGB[x.key]); s.append(dot, n + "× " + tName(x)); tally.appendChild(s); });
   if (R.wrong) { const s = document.createElement("span"); const dot = document.createElement("i"); dot.style.setProperty("--tc", "#ff6a00"); s.append(dot, R.wrong + "× " + t("bWrong")); tally.appendChild(s); }
   renderRows(); renderRank(animate);
+  $("againBtn").hidden = !inf;
   const tallyTxt = TIERS.slice().reverse().filter(x => R.counts[x.i]).map(x => R.counts[x.i] + "× " + tName(x)).concat(R.wrong ? [R.wrong + "× " + t("bWrong")] : []).join(" · ");
   const st0 = standing(), pctLine = st0 && st0.pct !== null ? "\n" + (lang === "en" ? "Better than " : "Besser als ") + st0.pct + " % " + (lang === "en" ? "of players" : "der Spieler") : "";
-  $("shareText").textContent = R.head + pctLine + "\n" + km + " km · " + (eu ? t("correctN", {n: R.right}) : (lang === "en" ? "to " : "bis ") + cityLabel(km >= ROUTE_MAX ? "München" : c[0])) + "\n" + tallyTxt + (CFG.publicUrl ? "\n" + CFG.publicUrl : "");
+  $("shareText").textContent = R.head + pctLine + "\n" + km + " km · " + ((eu || inf) ? t("correctN", {n: R.right, m: QN()}) : (lang === "en" ? "to " : "bis ") + cityLabel(km >= ROUTE_MAX ? "München" : c[0])) + "\n" + tallyTxt + (CFG.publicUrl ? "\n" + CFG.publicUrl : "");
   $("copyToast").textContent = "";
 }
 function renderRows() {
@@ -1322,12 +1377,12 @@ async function shareImage() {
   g.fillStyle = "#f2f3ef"; g.textBaseline = "alphabetic";
   g.font = "800 120px " + D; g.fillText("VOLL", 80, 200); const w1 = g.measureText("VOLL").width;
   g.fillStyle = R.eu ? "#6f95ff" : "#ff5a4e"; g.fillText("GAS", 80 + w1, 200);
-  g.fillStyle = "rgba(242,243,239,.7)"; g.font = "600 40px " + D; g.fillText((R.eu ? t("mEu") : t("mDe")).toUpperCase() + "  ·  " + (lang === "en" ? "DAY " : "TAG ") + roundNo, 84, 262);
+  g.fillStyle = "rgba(242,243,239,.7)"; g.font = "600 40px " + D; g.fillText(S.mode === "inf" ? (t("mInf") + "  ∞").toUpperCase() : (R.eu ? t("mEu") : t("mDe")).toUpperCase() + "  ·  " + (lang === "en" ? "DAY " : "TAG ") + roundNo, 84, 262);
   g.fillStyle = "#f2f3ef"; g.font = "800 300px " + D; const kmTxt = String(R.km); g.fillText(kmTxt, 74, 590);
   const kw = g.measureText(kmTxt).width; g.font = "800 90px " + D; g.fillStyle = "rgba(242,243,239,.7)"; g.fillText("km", 100 + kw, 590);
   g.fillStyle = "rgba(242,243,239,.9)"; g.font = "600 48px " + B;
-  g.fillText(R.eu ? t("correctN", {n: R.right}) : (R.km >= ROUTE_MAX ? (lang === "en" ? "All the way to Munich!" : "Bis nach München!") : t("reached", {c: cityLabel(R.c[0])})), 84, 670);
-  const tw = 122, gap = 16, x0 = (W - (7 * tw + 6 * gap)) / 2, y0 = 760, th = 170;
+  g.fillText((R.eu || S.mode === "inf") ? t("correctN", {n: R.right, m: QN()}) : (R.km >= ROUTE_MAX ? (lang === "en" ? "All the way to Munich!" : "Bis nach München!") : t("reached", {c: cityLabel(R.c[0])})), 84, 670);
+  const NQ = QN(), tw = NQ > 6 ? 122 : 136, gap = 16, x0 = (W - (NQ * tw + (NQ - 1) * gap)) / 2, y0 = 760, th = 170;
   S.results.forEach((r, i) => {
     const x = r.pts > 0 ? tierByPts(r.pts) : null, X = x0 + i * (tw + gap);
     g.save(); g.beginPath(); g.roundRect ? g.roundRect(X, y0, tw, th, 20) : g.rect(X, y0, tw, th); g.clip();
@@ -1335,10 +1390,11 @@ async function shareImage() {
     else { g.fillStyle = "#1d2026"; g.fillRect(X, y0, tw, th); g.strokeStyle = "#f2b705"; g.lineWidth = 12; for (let k = -th; k < tw + th; k += 30) { g.beginPath(); g.moveTo(X + k, y0); g.lineTo(X + k - th, y0 + th); g.stroke(); } }
     g.restore();
     g.textAlign = "center"; g.fillStyle = x ? "#111" : "#fff"; g.font = "800 50px " + D;
-    const ky = R.eu ? y0 + 135 : y0 + th / 2 + 18;
+    const ky = (tourMode() && S.places && S.places[i]) ? y0 + 135 : y0 + th / 2 + 18;
     if (!x) { g.fillStyle = "#1d2026"; g.fillRect(X + tw / 2 - 32, ky - 44, 64, 54); g.fillStyle = "#fff"; }
     g.fillText(x ? "+" + KM(r.pts) : "0", X + tw / 2, ky);
-    if (R.eu) { g.font = "40px sans-serif"; g.fillText(CBY[S.places[i]].flag, X + tw / 2, y0 + 62); }
+    const plc = tourMode() && S.places ? S.places[i] : null;
+    if (plc) { g.font = "40px sans-serif"; g.fillText(CBY[plc].flag, X + tw / 2, y0 + 62); }
     g.textAlign = "left";
   });
   const st = standing();
@@ -1365,6 +1421,8 @@ function copyText(msgKey) {
 /* ---------- Ereignisse ---------- */
 $("pickDe").onclick = () => chooseMode("de");
 $("pickEu").onclick = () => chooseMode("eu");
+$("pickInf").onclick = () => chooseMode("inf");
+$("againBtn").onclick = () => startInfinite();
 $("langDe").onclick = () => setLang("de");
 $("langEn").onclick = () => setLang("en");
 $("answerForm").addEventListener("submit", e => { e.preventDefault(); submit($("answerInput").value, false); });
@@ -1402,7 +1460,7 @@ function msToMidnight() { const b = berlinParts(); const sec = new Date().getSec
 function fmtDur(ms) { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0") + ":" + String(x).padStart(2, "0"); }
 setInterval(() => {
   const newDay = berlinParts().date !== TODAY;
-  document.querySelectorAll(".countdown").forEach(el => { el.textContent = newDay ? t("newDay") : t("nextIn", {t: fmtDur(msToMidnight())}); });
+  document.querySelectorAll(".countdown").forEach(el => { el.textContent = S.mode === "inf" ? "" : newDay ? t("newDay") : t("nextIn", {t: fmtDur(msToMidnight())}); });
   if (newDay && S.view !== "game") { try { location.reload(); } catch (e) {} }
 }, 1000);
 
@@ -1420,6 +1478,14 @@ $("installBtn").onclick = async () => {
   viewBeforeInstall = S.view; stopTimer(); show("install");
 };
 $("installBack").onclick = () => { show(viewBeforeInstall === "install" ? "mode" : viewBeforeInstall); if (S.view === "game" && !S.answered) startTimer(deadline); };
+
+/* ---------- Große Bildschirme: Oberfläche mitskalieren ---------- */
+function applyZoom() {
+  const w = window.innerWidth, h = window.innerHeight;
+  const z = w < 1000 ? 1 : Math.max(1, Math.min(2.2, w / 1366, h / 800));
+  document.documentElement.style.setProperty("--ui-zoom", z.toFixed(3));
+}
+applyZoom(); window.addEventListener("resize", applyZoom);
 
 /* ---------- Start ---------- */
 (function stars() {

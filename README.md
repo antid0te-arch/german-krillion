@@ -5,6 +5,7 @@ Je weniger Leute deine Antwort geben würden, desto höher die Stufe und desto m
 
 - **Deutschland-Modus** (startet auf Deutsch): 48 Kategorien, Autobahn von Hamburg nach München.
 - **Europa-Modus** (startet auf Englisch): 20 Kategorien rund um Europa, im Hintergrund fährt man durch 7 von 17 Hauptstädten.
+- **Endlos-Modus** (startet auf Deutsch): alle Fragen gemischt, 6 pro Runde, beliebig oft, jede Runde neue Fragen.
 - Fünf Stufen: Gewöhnlich, Selten, Sehr selten, Episch, Legendär. Sprache jederzeit DE/EN.
 - Jeder Modus einmal am Tag, neue Fragen um 0:00 Uhr (deutsche Zeit). Der Spielstand bleibt beim Neuladen erhalten.
 - Erkennt halb geschriebene Antworten („Gelsenk“ → Gelsenkirchen), Tippfehler und fehlende Umlaute.
