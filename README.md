@@ -11,6 +11,7 @@ Je weniger Leute deine Antwort geben würden, desto höher die Stufe und desto m
 - Erkennt halb geschriebene Antworten („Gelsenk“ → Gelsenkirchen), Tippfehler und fehlende Umlaute.
 - Himmel nach Tageszeit (Tag, Dämmerung, Nacht), Konfetti bei epischen und legendären Antworten.
 - Winterkulisse vom 15. November bis Ende Februar: Schneefall, verschneite Landschaft, Tannen, Schneemänner, Lichterketten und Weihnachtsbäume.
+- Garage: Mit den insgesamt gefahrenen km schaltet man neue Autos frei (Käfer ab 300 km, Trabi 1.000, Bulli 2.500, Flitzer 5.000, Streifenwagen 8.000, Goldener Flitzer 15.000).
 - Sound (selbst erzeugt, keine Dateien): Motor passend zum Tempo, eigener Klang pro Stufe, Fanfare bei Legendär, Stummschalter oben rechts.
 
 ## Aufbau

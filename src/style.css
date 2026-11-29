@@ -356,3 +356,24 @@ body.cutting .topbar { opacity: .15; }
 .cut-box { zoom: var(--ui-zoom, 1); }
 
 .soundbtn { padding: 4px 9px; font-size: 1rem; line-height: 1; letter-spacing: 0; }
+
+/* Garage */
+.garage { position: fixed; inset: 0; z-index: 8; display: grid; place-items: center; padding: 16px; background: rgba(0, 0, 0, .45); }
+.garage[hidden] { display: none; }
+.gcard { width: min(720px, 100%); max-height: calc((100dvh - 32px) / var(--ui-zoom, 1)); overflow: auto; padding: 18px; border-radius: 16px; zoom: var(--ui-zoom, 1); }
+.gcard .dhead { display: flex; justify-content: space-between; align-items: center; }
+.gcard h2 { margin: 6px 0 4px; }
+.cars { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
+.carcard { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 10px 12px; border-radius: 12px; border: 2px solid var(--line); background: rgba(255, 255, 255, .06); color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
+.carcard canvas { width: 100%; height: auto; aspect-ratio: 2 / 1; }
+.carcard b { font-size: 1rem; }
+.carcard span { font-size: .8rem; opacity: .75; }
+.carcard.active { border-color: var(--red); box-shadow: 0 0 0 3px rgba(208, 37, 28, .25); }
+.carcard.active span { opacity: 1; color: var(--red); font-weight: 700; }
+.carcard.locked { cursor: default; }
+.carcard.locked canvas { filter: brightness(0) opacity(.35); }
+.carbar { position: absolute; left: 10px; right: 10px; bottom: 5px; height: 4px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.carbar::after { content: ""; position: absolute; inset: 0; width: calc(var(--f) * 100%); background: var(--red); border-radius: 3px; }
+.unlock { display: block; width: 100%; margin: 10px 0 0; padding: 10px 14px; border-radius: 12px; border: 2px solid #ffb21f; background: rgba(255, 178, 31, .14); color: var(--ink); font: inherit; font-weight: 700; text-align: left; cursor: pointer; animation: unlockPop .6s cubic-bezier(.2, 1.4, .4, 1) both 1.2s; }
+@keyframes unlockPop { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .unlock { animation: none; } }

@@ -36,8 +36,8 @@
         <g clip-path="url(#lc)" id="lgEu" hidden><rect width="100" height="100" fill="#1f3f99"/><g fill="#f2c200" id="lgStars"></g></g>
         <g stroke="#fff" stroke-width="3.5" stroke-linecap="round"><path d="M6 46h16M2 55h18M8 64h12"/></g>
         <g transform="translate(20 72) scale(.66)" stroke="#16181a" stroke-width="3" stroke-linejoin="round">
-          <path d="M0 -12L0 -26Q2 -30 10 -31L30 -32L44 -46Q48 -49 56 -49L80 -49Q86 -49 90 -44L100 -32L112 -30Q118 -29 118 -22L118 -12Z" fill="#fff"/>
-          <path d="M47 -44L56 -46L79 -46L88 -33L37 -33Z" fill="#16181a"/>
+          <path d="M0 -12L0 -28Q1 -32 8 -32L22 -33L34 -47Q37 -50 44 -50L66 -50Q72 -50 76 -46L90 -33L110 -30Q118 -29 118 -22L118 -12Z" fill="#fff"/>
+          <path d="M27 -34L37 -45L44 -47L66 -47L73 -45L85 -34Z" fill="#16181a"/>
           <circle cx="24" cy="-10" r="11" fill="#16181a"/><circle cx="94" cy="-10" r="11" fill="#16181a"/>
           <circle cx="24" cy="-10" r="5" fill="#f2b705" stroke="none"/><circle cx="94" cy="-10" r="5" fill="#f2b705" stroke="none"/>
         </g>
@@ -61,6 +61,7 @@
         <button type="button" id="langEn" aria-pressed="false">EN</button>
       </div>
       <button type="button" class="small cta" id="installBtn" data-i="install" hidden></button>
+      <button type="button" class="small ghost" id="garageBtn" data-i="garage"></button>
       <button type="button" class="small" id="boardBtn" data-i="boardBtn"></button>
     </div>
   </div>
@@ -145,6 +146,7 @@
           <button type="button" class="ghost" id="copyBtn" data-i="copyText"></button>
           <button type="button" class="ghost small" id="switchBtn2" data-i="switchMode"></button>
         </div>
+        <button type="button" class="unlock" id="resUnlock" hidden></button>
         <div class="toast" id="copyToast" role="status"></div>
         <p class="countdown" aria-live="off"></p>
         <span class="label ans-title" data-i="yourAnswers"></span>
@@ -162,6 +164,14 @@
   </div>
 </div>
 
+<div class="garage" id="garage" hidden>
+  <div class="gcard glass" role="dialog" aria-modal="true" aria-labelledby="garageTitle">
+    <div class="dhead"><span class="label" data-i="garage"></span><button type="button" class="ghost small close" id="closeGarage" data-i="close"></button></div>
+    <h2 id="garageTitle" data-i="garageHead"></h2>
+    <p class="hint" id="garageKm"></p>
+    <div class="cars" id="cars"></div>
+  </div>
+</div>
 <div class="scrim" id="scrim"></div>
 <aside class="drawer glass" id="drawer" aria-label="Rangliste">
   <div class="dhead"><span class="label" data-i="boardLabel"></span><button type="button" class="ghost small close" id="closeBoard" data-i="close"></button></div>
