@@ -354,3 +354,5 @@ body.cutting .topbar { opacity: .15; }
 .ortsschild.eu .os-sub { color: #f2c200; }
 
 .cut-box { zoom: var(--ui-zoom, 1); }
+
+.soundbtn { padding: 4px 9px; font-size: 1rem; line-height: 1; letter-spacing: 0; }

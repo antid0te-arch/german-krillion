@@ -385,6 +385,8 @@ const Scene = (function () {
   const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
   const mix = (a, b, f) => { const x = hex(a), y = hex(b); return "rgb(" + x.map((v, i) => Math.round(v + (y[i] - v) * f)).join(",") + ")"; };
   const mixHex = (a, b, f) => { const x = hex(a), y = hex(b); return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * f).toString(16).padStart(2, "0")).join(""); };
+  const WINTER = (() => { const m = new Date().getMonth(), d = new Date().getDate(); return m === 11 || m === 0 || m === 1 || (m === 10 && d >= 15); })();
+  let flakes = [];
   function daylight() {
     const h = berlinParts().hour;
     L = h < 5.5 ? 0 : h < 8 ? (h - 5.5) / 2.5 : h < 18 ? 1 : h < 20.5 ? 1 - (h - 18) / 2.5 : 0;
@@ -397,6 +399,12 @@ const Scene = (function () {
       rail: mixHex("#555c63", "#b8bec4", L), pave: mixHex("#2a2f34", "#b9bdb8", L), lane: "#ecebe2",
       win: L < .5 ? "#f6d77e" : "rgba(255,255,255,.4)", sign: "#1d4f9c", night: 1 - L
     };
+    if (WINTER) {
+      const snow = mixHex("#3b4766", "#eef3f8", L), snow2 = mixHex("#2f3a57", "#dfe7ef", L);
+      P.top = mixHex(P.top, "#9fb2c8", .35 * L); P.bottom = mixHex(P.bottom, "#e8eef4", .35 * L);
+      P.hill2 = mixHex(snow2, "#c9d4de", .2); P.hill = snow2; P.grass = snow; P.snow = snow;
+      P.pave = mixHex(P.pave, snow, .45); P.city2 = mixHex(P.city2, "#c8d2dc", .25 * L);
+    }
   }
   function resize() {
     const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -404,6 +412,7 @@ const Scene = (function () {
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (!stars.length) for (let i = 0; i < 90; i++) stars.push({x: Math.random(), y: Math.random() * .55, r: Math.random() * 1.3 + .3, tw: Math.random() * 6});
+    if (WINTER && !flakes.length) for (let i = 0; i < (reduceMotion ? 50 : 160); i++) flakes.push({x: Math.random() * W, y: Math.random() * H, r: .8 + Math.random() * 2.4, v: 18 + Math.random() * 40, ph: Math.random() * 6});
     if (!clouds.length) for (let i = 0; i < 6; i++) clouds.push({x: Math.random() * W, y: 40 + Math.random() * H * .3, s: .6 + Math.random() * .9, v: 4 + Math.random() * 8});
   }
   const mod = (a, n) => ((a % n) + n) % n;
@@ -433,6 +442,7 @@ const Scene = (function () {
     ctx.fillStyle = "#1d2a36"; ctx.fill();
     ctx.fillStyle = "rgba(255,255,255,.25)"; ctx.beginPath(); ctx.moveTo(66,-45); ctx.lineTo(72,-45); ctx.lineTo(64,-34); ctx.lineTo(58,-34); ctx.closePath(); ctx.fill();
     ctx.fillStyle = "#f6f6f2"; ctx.fillRect(62, -47, 3, 14);
+    if (WINTER) { ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.moveTo(52, -49); ctx.quadraticCurveTo(68, -55, 84, -49); ctx.closePath(); ctx.fill(); ctx.fillRect(100, -33, 14, 2.5); }
     ctx.fillStyle = P.night > .4 ? "#fff6c8" : "#ffe79a"; ctx.fillRect(113, -27, 5, 4);
     ctx.fillStyle = "#d0251c"; ctx.fillRect(0, -27, 3, 4);
     [24, 94].forEach(cx => {
@@ -667,6 +677,7 @@ const Scene = (function () {
     else if (type === "low") { ctx.beginPath(); ctx.moveTo(x - 2, ground - h); ctx.lineTo(x + w / 2, ground - h - w * .2); ctx.lineTo(x + w + 2, ground - h); ctx.fill(); }
     else if (type === "dome") { if (hash(Math.round(x * 7)) % 3 === 0) { ctx.beginPath(); ctx.arc(x + w / 2, ground - h, w * .32, Math.PI, 0); ctx.fill(); } }
     else ctx.fillRect(x - 1, ground - h - 3, w + 2, 3);
+    if (WINTER) { ctx.fillStyle = P.snow; if (type === "gable" || type === "steep" || type === "low") { const rh = type === "steep" ? w * .7 : type === "low" ? w * .2 : w * .45; ctx.beginPath(); ctx.moveTo(x + w * .18, ground - h - rh * .64); ctx.lineTo(x + w / 2, ground - h - rh - 1); ctx.lineTo(x + w * .82, ground - h - rh * .64); ctx.fill(); } else ctx.fillRect(x - 1, ground - h - (type === "mansard" ? w * .28 : 3) - 2, w + 2, 3); }
     ctx.fillStyle = P.night > .4 ? "#f6d77e" : "rgba(30,40,55,.35)";
     for (let y = ground - h + 6; y < ground - 8; y += 10) for (let wx = x + 4; wx < x + w - 5; wx += 7) if (P.night < .4 || hash(Math.round(wx * 3 + y * 11)) % 3 !== 0) ctx.fillRect(wx, y, 3, 5);
   }
@@ -678,7 +689,7 @@ const Scene = (function () {
     ctx.save(); ctx.translate(x, base); ctx.scale(k, mirror ? -k * .55 : k);
     const base0 = nightMix(STONE[code] || "#4c5c70", .7);
     const gr = ctx.createLinearGradient(0, -HMAX[code], 0, 0);
-    gr.addColorStop(0, mixHex(base0, "#ffffff", .22 * L)); gr.addColorStop(.6, base0); gr.addColorStop(1, mixHex(base0, "#000000", .28));
+    gr.addColorStop(0, mixHex(base0, "#ffffff", (WINTER ? .45 : .22) * L)); gr.addColorStop(.6, base0); gr.addColorStop(1, mixHex(base0, "#000000", .28));
     ctx.fillStyle = gr; ctx.strokeStyle = gr; ctx.lineCap = "round";
     LM[code](gr, P.bottom);
     ctx.restore();
@@ -698,7 +709,7 @@ const Scene = (function () {
     if (P.night > .4) { ctx.fillStyle = "#f2efe2"; ctx.beginPath(); ctx.arc(W * .78, H * .14, 18, 0, 7); ctx.fill(); ctx.fillStyle = P.top; ctx.beginPath(); ctx.arc(W * .78 + 8, H * .14 - 5, 16, 0, 7); ctx.fill(); }
     ctx.fillStyle = P.night > .5 ? "rgba(200,210,230,.12)" : D > .4 ? "rgba(255,225,205,.75)" : "rgba(255,255,255,.85)";
     clouds.forEach(c => { c.x -= (c.v + speed * .05) * dt; if (c.x < -150) { c.x = W + 150; c.y = 40 + Math.random() * H * .3; } cloud(c.x, c.y, c.s); });
-    if (L > .5) { ctx.strokeStyle = "rgba(30,30,40,.55)"; ctx.lineWidth = 1.5; birds.forEach(b => { b.x += b.v * dt; const f = Math.sin(blade * 6 + b.p) * 4; ctx.beginPath(); ctx.moveTo(b.x - 6, b.y - f); ctx.lineTo(b.x, b.y); ctx.lineTo(b.x + 6, b.y - f); ctx.stroke(); }); birds = birds.filter(b => b.x < W + 20); if (!birds.length && Math.random() < .003) { const y = 60 + Math.random() * H * .2; for (let i = 0; i < 5; i++) birds.push({x: -20 - i * 16, y: y + (i % 2) * 10 + i * 3, v: 40 + Math.random() * 8, p: i}); } }
+    if (L > .5 && !WINTER) { ctx.strokeStyle = "rgba(30,30,40,.55)"; ctx.lineWidth = 1.5; birds.forEach(b => { b.x += b.v * dt; const f = Math.sin(blade * 6 + b.p) * 4; ctx.beginPath(); ctx.moveTo(b.x - 6, b.y - f); ctx.lineTo(b.x, b.y); ctx.lineTo(b.x + 6, b.y - f); ctx.stroke(); }); birds = birds.filter(b => b.x < W + 20); if (!birds.length && Math.random() < .003) { const y = 60 + Math.random() * H * .2; for (let i = 0; i < 5; i++) birds.push({x: -20 - i * 16, y: y + (i % 2) * 10 + i * 3, v: 40 + Math.random() * 8, p: i}); } }
     if (!city) {
       ctx.fillStyle = P.hill2; ctx.beginPath(); ctx.moveTo(0, horizon + 2);
       for (let x = 0; x <= W + 8; x += 8) { const u = x + scroll * .06; ctx.lineTo(x, horizon - 22 - 14 * Math.sin(u / 90) - 8 * Math.sin(u / 31)); }
@@ -720,13 +731,30 @@ const Scene = (function () {
       ctx.lineTo(W, roadTop); ctx.fill();
       ctx.fillStyle = P.grass; ctx.fillRect(0, horizon + 14, W, roadTop - horizon - 14);
       const fTop = horizon + 16, fH = (roadTop - horizon) * .32, fs = 220, fo = mod(scroll * .5, fs), fb = Math.floor((scroll * .5) / fs);
-      const FIELD = ["#e8c93a", "#7fb15e", "#5f9145", "#a08a5a", "#93c16a", "#e8c93a"];
+      const FIELD = WINTER ? ["#eef3f8", "#e3eaf1", "#f4f7fa", "#d9e2ea", "#eaf0f5", "#e6edf3"] : ["#e8c93a", "#7fb15e", "#5f9145", "#a08a5a", "#93c16a", "#e8c93a"];
       for (let i = -1; i < W / fs + 2; i++) {
         const hv = hash(fb + i + 7), fx = i * fs - fo, col = nightMix(FIELD[hv % FIELD.length], .7);
         ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(fx, fTop + fH); ctx.lineTo(fx + 14, fTop); ctx.lineTo(fx + fs + 14, fTop); ctx.lineTo(fx + fs, fTop + fH); ctx.fill();
         ctx.strokeStyle = "rgba(0,0,0,.08)"; ctx.lineWidth = 1; for (let l = 1; l < 4; l++) { const ly = fTop + fH * l / 4; ctx.beginPath(); ctx.moveTo(fx + 14 - 14 * l / 4, ly); ctx.lineTo(fx + fs + 14 - 14 * l / 4, ly); ctx.stroke(); }
       }
-      for (let x = -mod(scroll * .7, 90); x < W; x += 90) { const hv = hash(Math.floor((scroll * .7 + x) / 90)); if (hv % 3 === 0) { ctx.fillStyle = mixHex("#14301c", "#4f7e3f", L); ctx.beginPath(); ctx.arc(x, roadTop - 22 * s, 12 * s, 0, 7); ctx.fill(); ctx.fillRect(x - 2, roadTop - 14 * s, 4, 10 * s); } }
+      for (let x = -mod(scroll * .7, 90); x < W; x += 90) {
+        const hv = hash(Math.floor((scroll * .7 + x) / 90));
+        if (hv % 3 === 0) {
+          if (WINTER) {
+            const gy = roadTop - 10 * s, th = 34 * s; ctx.fillStyle = mixHex("#0e2216", "#2f5a3c", L);
+            for (let k = 0; k < 3; k++) { const w = (16 - k * 4) * s, y = gy - k * 10 * s; ctx.beginPath(); ctx.moveTo(x - w, y); ctx.lineTo(x, y - 16 * s); ctx.lineTo(x + w, y); ctx.fill(); }
+            ctx.fillStyle = P.snow; for (let k = 0; k < 3; k++) { const w = (9 - k * 2.5) * s, y = gy - k * 10 * s - 9 * s; ctx.beginPath(); ctx.moveTo(x - w, y + 2 * s); ctx.lineTo(x, y - 7 * s); ctx.lineTo(x + w, y + 2 * s); ctx.fill(); }
+            ctx.fillStyle = mixHex("#2a1d14", "#5b4030", L); ctx.fillRect(x - 2 * s, gy, 4 * s, 8 * s);
+            if (P.night > .4 && hv % 9 === 0) { const cols = ["#ff5a4e", "#ffd34d", "#5fd1ff", "#7dff8a"]; for (let k = 0; k < 7; k++) { if ((frameNo >> 4) % 2 === k % 2) continue; ctx.fillStyle = cols[k % 4]; ctx.beginPath(); ctx.arc(x + (k % 3 - 1) * 7 * s, gy - (k * 4) * s, 1.8 * s, 0, 7); ctx.fill(); } }
+          } else { ctx.fillStyle = mixHex("#14301c", "#4f7e3f", L); ctx.beginPath(); ctx.arc(x, roadTop - 22 * s, 12 * s, 0, 7); ctx.fill(); ctx.fillRect(x - 2, roadTop - 14 * s, 4, 10 * s); }
+        } else if (WINTER && hv % 23 === 1) {
+          const gy = roadTop - 10 * s; ctx.fillStyle = mixHex("#c9d2dc", "#ffffff", L);
+          ctx.beginPath(); ctx.arc(x, gy - 9 * s, 10 * s, 0, 7); ctx.arc(x, gy - 24 * s, 7 * s, 0, 7); ctx.arc(x, gy - 35 * s, 5 * s, 0, 7); ctx.fill();
+          ctx.fillStyle = "#16181a"; ctx.fillRect(x - 5 * s, gy - 43 * s, 10 * s, 3 * s); ctx.fillRect(x - 3.5 * s, gy - 50 * s, 7 * s, 7 * s);
+          ctx.fillStyle = "#ff7a1a"; ctx.beginPath(); ctx.moveTo(x, gy - 35 * s); ctx.lineTo(x + 7 * s, gy - 34 * s); ctx.lineTo(x, gy - 33 * s); ctx.fill();
+          ctx.fillStyle = "#c8231b"; ctx.fillRect(x - 6 * s, gy - 30 * s, 12 * s, 3 * s);
+        }
+      }
     } else {
       const ground = roadTop - 10, slot = 38, pal = CITY[cur.code] || CITY.de;
       const river = RIVER[cur.code], waterH = river ? Math.max(16, H * .045) : 0, lmBase = ground - waterH;
@@ -736,6 +764,7 @@ const Scene = (function () {
         const hv = hash(base + i), h = (H * .08) + (hv % 1000) / 1000 * H * .15, x = i * slot - off;
         const col = mixHex(P.city2, nightMix(pal.c[hv % pal.c.length]), .38);
         ctx.fillStyle = col; ctx.fillRect(x, lmBase - h, slot - 3, h);
+        if (WINTER) { ctx.fillStyle = mixHex(P.city2, P.snow, .7); ctx.fillRect(x, lmBase - h - 1, slot - 3, 2.5); }
         if (hv % 4 === 0) { ctx.fillStyle = mixHex(P.city2, nightMix(pal.r), .4); ctx.beginPath(); ctx.moveTo(x - 1, lmBase - h); ctx.lineTo(x + (slot - 3) / 2, lmBase - h - 10); ctx.lineTo(x + slot - 2, lmBase - h); ctx.fill(); }
         ctx.fillStyle = P.win;
         for (let y = lmBase - h + 6; y < lmBase - 6; y += 11) for (let wx = x + 5; wx < x + slot - 8; wx += 8) if (hash((base + i) * 31 + y * 7 + wx) % 3 === 0) ctx.fillRect(wx, y, 3, 4);
@@ -781,9 +810,24 @@ const Scene = (function () {
         ctx.fillStyle = P.rail; ctx.fillRect(x, roadTop - 52, 3, 48); ctx.fillRect(x, roadTop - 52, 14, 3);
         ctx.fillStyle = "#ffe79a"; ctx.fillRect(x + 10, roadTop - 49, 6, 3);
         if (P.night > .4) { const gl = ctx.createRadialGradient(x + 13, roadTop - 46, 2, x + 13, roadTop - 30, 40); gl.addColorStop(0, "rgba(255,226,140,.35)"); gl.addColorStop(1, "rgba(255,226,140,0)"); ctx.fillStyle = gl; ctx.fillRect(x - 30, roadTop - 60, 86, 70); }
+        if (WINTER) {
+          const cols = ["#ff5a4e", "#ffd34d", "#5fd1ff", "#7dff8a", "#ff8ad8"];
+          ctx.strokeStyle = "rgba(40,40,40,.5)"; ctx.lineWidth = 1; ctx.beginPath(); for (let k = 0; k <= 15; k++) { const tt = k / 15, lx = x + 2 + tt * 148, ly = roadTop - 50 + Math.sin(tt * Math.PI) * 14; k ? ctx.lineTo(lx, ly) : ctx.moveTo(lx, ly); } ctx.stroke();
+          for (let k = 1; k < 15; k++) { const tt = k / 15, lx = x + 2 + tt * 148, ly = roadTop - 50 + Math.sin(tt * Math.PI) * 14, lit = P.night > .4 && (k + (frameNo >> 4)) % 3; const c = cols[k % 5];
+            if (lit) { ctx.globalAlpha = .35; ctx.fillStyle = c; ctx.beginPath(); ctx.arc(lx, ly + 2, 6, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
+            ctx.fillStyle = P.night > .4 ? (lit ? c : "rgba(255,255,255,.3)") : mixHex(c, "#666666", .4); ctx.beginPath(); ctx.ellipse(lx, ly + 2, 2.2, 3, 0, 0, 7); ctx.fill(); }
+          if (hash(Math.floor((scroll + x) / 150)) % 4 === 0) {
+            const tx = x + 75, gy = roadTop - 4, ts = 1.7; ctx.fillStyle = mixHex("#0e2216", "#2f5a3c", L);
+            for (let k = 0; k < 3; k++) { const w = (14 - k * 4) * ts, y = gy - k * 11 * ts; ctx.beginPath(); ctx.moveTo(tx - w, y); ctx.lineTo(tx, y - 16 * ts); ctx.lineTo(tx + w, y); ctx.fill(); }
+            ctx.fillStyle = P.snow; for (let k = 0; k < 3; k++) { const w = (7 - k * 2) * ts, y = gy - k * 11 * ts - 10 * ts; ctx.beginPath(); ctx.moveTo(tx - w, y + 2); ctx.lineTo(tx, y - 6 * ts); ctx.lineTo(tx + w, y + 2); ctx.fill(); }
+            ctx.fillStyle = "#ffd34d"; ctx.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 2.4 : 5.5; ctx.lineTo(tx + Math.cos(a) * r, gy - 42 * ts + Math.sin(a) * r); } ctx.fill();
+            for (let k = 0; k < 12; k++) { const c = cols[(k + (frameNo >> 4)) % 5], lx = tx + ((k * 7) % 21 - 10) * ts * (1 - k / 14), ly = gy - 4 - k * 3.2 * ts; if (P.night > .4) { ctx.globalAlpha = .35; ctx.fillStyle = c; ctx.beginPath(); ctx.arc(lx, ly, 5, 0, 7); ctx.fill(); ctx.globalAlpha = 1; } ctx.fillStyle = c; ctx.beginPath(); ctx.arc(lx, ly, 2, 0, 7); ctx.fill(); }
+          }
+        }
       }
     }
     ctx.fillStyle = P.road; ctx.fillRect(0, roadTop, W, H - roadTop);
+    if (WINTER) { ctx.fillStyle = P.snow; ctx.globalAlpha = .9; for (let x = -mod(scroll, 60); x < W; x += 60) { ctx.beginPath(); ctx.ellipse(x + 30, roadTop + 1, 34, 4 + (hash(Math.floor((scroll + x) / 60)) % 3), 0, 0, Math.PI); ctx.fill(); } ctx.globalAlpha = .55; ctx.fillRect(0, H - 9, W, 9); ctx.globalAlpha = 1; }
     ctx.fillStyle = P.lane;
     ctx.fillRect(0, roadTop + 3, W, 2); ctx.fillRect(0, H - 6, W, 2);
     for (let x = -mod(scroll, 80); x < W; x += 80) ctx.fillRect(x, laneY - 1.5, 40, 3);
@@ -827,6 +871,12 @@ const Scene = (function () {
       ctx.fillStyle = nightMix("#9aa0a6", .6); ctx.fillRect(b.x + 200 * s, top + 28 * s, 18 * s, H - top);
       ctx.fillStyle = "rgba(0,0,0,.18)"; ctx.fillRect(b.x, roadTop, 240 * s, H - roadTop);
     });
+    if (WINTER) {
+      ctx.fillStyle = P.night > .5 ? "rgba(220,230,255,.8)" : "rgba(255,255,255,.92)";
+      const wind = 12 + speed * .9;
+      flakes.forEach(f => { f.y += f.v * dt; f.x -= (wind * (f.r / 2.5)) * dt - Math.sin(blade + f.ph) * .3; if (f.y > H) { f.y = -4; f.x = Math.random() * (W + 200); } if (f.x < -10) { f.x = W + 10; f.y = Math.random() * H; }
+        if (speed > 150) { ctx.globalAlpha = .7; ctx.fillRect(f.x, f.y, f.r * (1 + speed / 120), f.r * .8); ctx.globalAlpha = 1; } else { ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 7); ctx.fill(); } });
+    }
     confetti.forEach(p => { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore(); });
   }
   function frame(tm) {
@@ -877,6 +927,8 @@ const Scene = (function () {
     },
     sign(t1, t2) { const l = signs[signs.length - 1]; signs.push({x: Math.max(W + 20, l ? l.x + Math.max(96, l.w || 130) + 40 : 0), t1, t2}); },
     clearSigns() { signs = []; cones = []; skids = []; },
+    speed() { return speed; },
+    winter: WINTER,
     fx(kind, dur) {
       fxKind = kind; fxT = dur; if (kind === "legend") shakeT = .6; if (kind === "epic") shakeT = .25;
       const gs = geo().s, room = Math.max(0, Math.min(W * .62, W - 128 * gs - 18) - Math.max(24, W * .1));
@@ -893,6 +945,73 @@ const Scene = (function () {
     flash() { const f = $("flashbox"); f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); }
   };
 })();
+
+/* ---------- Sound (alles im Browser erzeugt, keine Dateien) ---------- */
+const Sound = (function () {
+  let ac = null, master = null, eng = null, on = lsGet().sound !== false;
+  function unlock() {
+    if (ac || !(window.AudioContext || window.webkitAudioContext)) { if (ac && ac.state === "suspended") ac.resume(); return; }
+    try {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      master = ac.createGain(); master.gain.value = on ? .7 : 0; master.connect(ac.destination);
+      const o1 = ac.createOscillator(), o2 = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain();
+      o1.type = "sawtooth"; o2.type = "square"; f.type = "lowpass"; f.frequency.value = 300; g.gain.value = 0;
+      o1.connect(f); o2.connect(f); f.connect(g); g.connect(master); o1.start(); o2.start();
+      eng = {o1, o2, f, g};
+      setInterval(engineTick, 90);
+    } catch (e) { ac = null; }
+  }
+  function engineTick() {
+    if (!eng) return;
+    const v = Scene.speed(), t = ac.currentTime, hz = 32 + v * .42;
+    eng.o1.frequency.setTargetAtTime(hz, t, .12); eng.o2.frequency.setTargetAtTime(hz * .5, t, .12);
+    eng.f.frequency.setTargetAtTime(180 + v * 4, t, .15);
+    eng.g.gain.setTargetAtTime(v > 1 && !document.hidden ? .035 + v / 300 * .05 : 0, t, .2);
+  }
+  function tone(freq, start, dur, type, vol, slideTo) {
+    if (!ac || !on) return;
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + start;
+    o.type = type || "sine"; o.frequency.setValueAtTime(freq, t); if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol || .2, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + .05);
+  }
+  function noise(start, dur, vol, ftype, freq, freqTo) {
+    if (!ac || !on) return;
+    const len = Math.ceil(ac.sampleRate * dur), buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime + start;
+    src.buffer = buf; f.type = ftype || "bandpass"; f.frequency.setValueAtTime(freq || 1000, t); if (freqTo) f.frequency.exponentialRampToValueAtTime(freqTo, t + dur);
+    g.gain.setValueAtTime(vol || .2, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    src.connect(f); f.connect(g); g.connect(master); src.start(t);
+  }
+  const bells = (st) => { if (!Scene.winter) return; [2637, 3136, 2349, 2794].forEach((f, i) => tone(f, st + i * .07, .25, "sine", .05)); };
+  return {
+    unlock,
+    get on() { return on; },
+    toggle() { on = !on; lsPatch({sound: on}); if (master) master.gain.setTargetAtTime(on ? .7 : 0, ac.currentTime, .05); return on; },
+    click() { tone(880, 0, .05, "triangle", .06); },
+    tick() { tone(1500, 0, .04, "square", .05); },
+    buzz() { tone(150, 0, .18, "sawtooth", .12, 110); },
+    tier(kind) {
+      if (kind === "common") { tone(660, 0, .15, "triangle", .14); tone(880, .08, .2, "triangle", .12); }
+      else if (kind === "rare") { [523, 659, 784].forEach((f, i) => tone(f, i * .08, .25, "triangle", .14)); bells(.25); }
+      else if (kind === "vrare") { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .07, .3, "triangle", .14)); noise(0, .5, .06, "highpass", 2000); bells(.3); }
+      else if (kind === "epic") { tone(220, 0, .6, "sawtooth", .08, 880); [587, 740, 880, 1175].forEach((f, i) => tone(f, .25 + i * .07, .4, "triangle", .13)); bells(.5); }
+      else if (kind === "legend") {
+        tone(110, 0, .7, "sawtooth", .1, 660);
+        [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .3 + i * .08, .5, "square", .07));
+        [1047, 1319, 1568].forEach(f => tone(f, .75, .9, "triangle", .09));
+        noise(.9, .06, .35, "highpass", 3000); tone(2400, .9, .05, "square", .1); bells(1);
+      } else if (kind === "wrong") {
+        noise(0, .7, .25, "bandpass", 2600, 900);
+        tone(415, .25, .35, "square", .09); tone(330, .25, .35, "square", .09);
+      }
+    },
+    finish(km) { const n = km >= 500 ? [523, 659, 784, 1047, 1319] : [392, 523, 659]; n.forEach((f, i) => tone(f, i * .12, .35, "triangle", .12)); bells(n.length * .12); }
+  };
+})();
+["pointerdown", "keydown"].forEach(ev => document.addEventListener(ev, () => Sound.unlock(), {passive: true}));
+document.addEventListener("click", e => { if (e.target.closest && e.target.closest(".cta, .modecard")) Sound.click(); });
 
 /* ---------- Zustand ---------- */
 let S = { mode: null, view: "mode", train: false, qids: [], places: null, idx: 0, results: [], answered: false };
@@ -1267,6 +1386,7 @@ function startTimer(dl) {
     const left = Math.max(0, deadline - Date.now());
     bar.style.width = (left / (SECONDS * 10)) + "%";
     box.classList.toggle("low", left < 8000);
+    const sec = Math.ceil(left / 1000); if (sec <= 5 && sec > 0 && sec !== S.lastTick) { S.lastTick = sec; Sound.tick(); }
     $("timeLeft").textContent = t("secs", {n: Math.ceil(left / 1000)});
     if (left <= 0) { stopTimer(); submit($("answerInput").value, true); }
   };
@@ -1291,6 +1411,7 @@ function wrongTry(typed) {
   const inp = $("answerInput"), k = norm(typed);
   const dup = S.tries.some(x => norm(x) === k);
   if (!dup) S.tries.push(typed);
+  Sound.buzz();
   $("tryMsg").textContent = dup ? t("already", {x: typed}) : t("tryAgain", {x: typed});
   inp.value = ""; inp.focus({preventScroll: true});
   inp.classList.remove("shake"); void inp.offsetWidth; if (!reduceMotion) inp.classList.add("shake");
@@ -1329,6 +1450,7 @@ function playCut(r) {
     $("cutSkip").textContent = lang === "en" ? "Tap to continue" : "Tippen, um weiterzufahren";
     $("cutPhoto").hidden = kind !== "legend";
     $("cutPhotoLbl").textContent = lang === "en" ? "CAUGHT ON CAMERA" : "GEBLITZT";
+    Sound.tier(kind);
     document.body.classList.add("cutting"); document.body.classList.toggle("cut-big", kind === "epic" || kind === "legend");
     void cut.offsetWidth; cut.classList.add("on");
     // Szene je nach Stufe
@@ -1442,6 +1564,7 @@ function showResult(animate) {
     else if (eu) Scene.place(S.places[6]);
     else Scene.sign(km >= ROUTE_MAX ? cityLabel("München").toUpperCase() : cityLabel(c[0]).toUpperCase(), km >= ROUTE_MAX ? t("goalSign") : t("endHere"));
     if (km >= 500) setTimeout(() => Scene.celebrate(km >= 650 ? "legend" : "epic"), 400);
+    setTimeout(() => Sound.finish(km), 300);
   }
   $("resLabel").textContent = inf ? "∞ " + t("mInf") : (lang === "en" ? "Day " : "Tag ") + roundNo;
   $("resMode").textContent = "Vollgas · " + (inf ? t("mInf") : eu ? t("mEu") : t("mDe"));
@@ -1570,6 +1693,9 @@ $("passBtn").onclick = () => { $("answerInput").value = ""; submit("", false); }
 $("nextBtn").onclick = next;
 $("switchBtn2").onclick = toModeSelect;
 $("boardBtn").onclick = () => openBoard(true);
+const soundIcon = () => { $("soundBtn").textContent = Sound.on ? "🔊" : "🔇"; $("soundBtn").setAttribute("aria-pressed", String(Sound.on)); $("soundBtn").setAttribute("aria-label", Sound.on ? (lang === "en" ? "Sound off" : "Ton aus") : (lang === "en" ? "Sound on" : "Ton an")); };
+$("soundBtn").onclick = () => { Sound.unlock(); Sound.toggle(); soundIcon(); };
+soundIcon();
 $("closeBoard").onclick = () => openBoard(false);
 $("scrim").onclick = () => openBoard(false);
 document.addEventListener("keydown", e => { if (e.key === "Escape") openBoard(false); });

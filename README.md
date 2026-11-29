@@ -10,6 +10,8 @@ Je weniger Leute deine Antwort geben würden, desto höher die Stufe und desto m
 - Jeder Modus einmal am Tag, neue Fragen um 0:00 Uhr (deutsche Zeit). Der Spielstand bleibt beim Neuladen erhalten.
 - Erkennt halb geschriebene Antworten („Gelsenk“ → Gelsenkirchen), Tippfehler und fehlende Umlaute.
 - Himmel nach Tageszeit (Tag, Dämmerung, Nacht), Konfetti bei epischen und legendären Antworten.
+- Winterkulisse vom 15. November bis Ende Februar: Schneefall, verschneite Landschaft, Tannen, Schneemänner, Lichterketten und Weihnachtsbäume.
+- Sound (selbst erzeugt, keine Dateien): Motor passend zum Tempo, eigener Klang pro Stufe, Fanfare bei Legendär, Stummschalter oben rechts.
 
 ## Aufbau
 
