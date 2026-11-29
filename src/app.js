@@ -243,7 +243,8 @@ function lev(a, b, max) {
   }
   return prev[b.length];
 }
-const QUESTIONS = ALL_RAW.concat(ALL_EU).map(([id, text, cat, list]) => {
+const QUESTIONS = ALL_RAW.concat(ALL_EU).map(([id, text, cat, list0]) => {
+  const list = typeof EXTRA !== "undefined" && EXTRA[id] ? list0 + "," + EXTRA[id] : list0;
   const seen = new Set();
   const answers = [];
   list.split(",").forEach(entry => {
