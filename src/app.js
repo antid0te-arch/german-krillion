@@ -376,7 +376,7 @@ const Scene = (function () {
   const cv = $("scene"), ctx = cv.getContext("2d");
   let W = 800, H = 600, speed = 0, target = 60, scroll = 0, last = 0, blade = 0, frameNo = 0, shakeT = 0;
   let signs = [], cones = [], confetti = [], clouds = [], stars = [], birds = [], skids = [];
-  let fxKind = null, fxT = 0;
+  let fxKind = null, fxT = 0, vehicles = [], bridges = [], vehT = 3, bridgeT = 12;
   const FX_COL = {rare: "#2fb35c", vrare: "#3d7ef0", epic: "#a35ce8", legend: "#ffb21f", common: "#ffffff"};
   let cur = {code: null, x: 0}, prev = null;
   let P = {}, L = 1, D = 0;
@@ -442,6 +442,50 @@ const Scene = (function () {
     });
     ctx.restore();
   }
+  function drawVehicle(v, x, y, s) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(s * (v.dir < 0 ? -1 : 1), s);
+    const body = nightMix(v.col, .45), dark = "#16181a", glass = P.night > .4 ? "#4b5b70" : "#2a3a4c";
+    ctx.lineWidth = 2; ctx.strokeStyle = dark; ctx.lineJoin = "round";
+    if (v.type === "truck") {
+      ctx.fillStyle = nightMix("#eceee8", .45); ctx.fillRect(0, -62, 150, 50); ctx.strokeRect(0, -62, 150, 50);
+      ctx.fillStyle = nightMix(v.logo || "#c0392b", .45); ctx.fillRect(14, -48, 60, 8);
+      ctx.fillStyle = body; ctx.beginPath(); ctx.moveTo(154, -12); ctx.lineTo(154, -52); ctx.lineTo(178, -52); ctx.lineTo(192, -34); ctx.lineTo(192, -12); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = glass; ctx.fillRect(170, -48, 14, 13);
+      [24, 52, 168].forEach(cx => { ctx.fillStyle = dark; ctx.beginPath(); ctx.arc(cx, -10, 11, 0, 7); ctx.fill(); ctx.fillStyle = "#8a9096"; ctx.beginPath(); ctx.arc(cx, -10, 4, 0, 7); ctx.fill(); });
+    } else if (v.type === "bus" || v.type === "tram") {
+      const h = v.type === "bus" && v.deck ? 72 : 46, len = v.type === "tram" ? 170 : 140;
+      ctx.fillStyle = body; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(0, -12 - h, len, h, 8) : ctx.rect(0, -12 - h, len, h); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = P.night > .4 ? "#f6d77e" : glass;
+      const rows = v.type === "bus" && v.deck ? 2 : 1;
+      for (let r = 0; r < rows; r++) for (let wx = 10; wx < len - 16; wx += 22) ctx.fillRect(wx, -12 - h + 8 + r * 32, 16, 14);
+      if (v.type === "tram") { ctx.fillStyle = nightMix(v.band || "#ffffff", .45); ctx.fillRect(0, -26, len, 6); ctx.strokeStyle = "#555"; ctx.beginPath(); ctx.moveTo(len / 2 - 20, -12 - h); ctx.lineTo(len / 2, -12 - h - 16); ctx.lineTo(len / 2 + 20, -12 - h); ctx.stroke(); }
+      [26, len - 26].forEach(cx => { ctx.fillStyle = dark; ctx.beginPath(); ctx.arc(cx, -10, 10, 0, 7); ctx.fill(); });
+    } else {
+      ctx.fillStyle = body; ctx.beginPath(); ctx.moveTo(0, -12); ctx.lineTo(0, -26); ctx.quadraticCurveTo(2, -30, 12, -31); ctx.lineTo(30, -32); ctx.lineTo(42, -44); ctx.lineTo(78, -44); ctx.lineTo(92, -32); ctx.lineTo(108, -30); ctx.quadraticCurveTo(114, -28, 114, -20); ctx.lineTo(114, -12); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = glass; ctx.beginPath(); ctx.moveTo(46, -41); ctx.lineTo(76, -41); ctx.lineTo(86, -32); ctx.lineTo(36, -32); ctx.closePath(); ctx.fill();
+      if (v.taxi) { ctx.fillStyle = "#f2c200"; ctx.fillRect(52, -50, 14, 6); }
+      [24, 90].forEach(cx => { ctx.fillStyle = dark; ctx.beginPath(); ctx.arc(cx, -10, 10, 0, 7); ctx.fill(); ctx.fillStyle = "#b8bec4"; ctx.beginPath(); ctx.arc(cx, -10, 4, 0, 7); ctx.fill(); });
+      if (P.night > .4) { ctx.fillStyle = "#ff4a3a"; ctx.fillRect(0, -26, 3, 4); ctx.fillStyle = "#fff3c4"; ctx.fillRect(110, -26, 4, 4); }
+    }
+    ctx.restore();
+  }
+  function spawnVehicle(city) {
+    const fast = speed > 110, code = cur.code;
+    const cols = ["#c0392b", "#2c5d8a", "#e6b422", "#2f6f4e", "#d9d9d9", "#3d3d44", "#8e44ad", "#e67e22"];
+    let v = {type: "car", col: cols[Math.floor(Math.random() * cols.length)], dir: 1};
+    if (!city && Math.random() < .35) v = {type: "truck", col: ["#2c5d8a", "#c0392b", "#eceee8", "#3d3d44"][Math.floor(Math.random() * 4)], logo: ["#c0392b", "#f2b705", "#2c5d8a"][Math.floor(Math.random() * 3)], dir: 1};
+    if (city) {
+      const r = Math.random();
+      if (code === "gb" && r < .45) v = {type: "bus", deck: 1, col: "#c8231b", dir: 1};
+      else if ((code === "pt" || code === "hu") && r < .45) v = {type: "tram", col: "#f2c200", band: "#ffffff", dir: 1};
+      else if ((code === "cz" || code === "at") && r < .4) v = {type: "tram", col: "#c8231b", band: "#f4efe0", dir: 1};
+      else if (r < .25) v = {type: "bus", col: ["#2c5d8a", "#e6b422", "#3a7d44"][Math.floor(Math.random() * 3)], dir: 1};
+      else if (r < .4) v = {type: "car", col: code === "gb" ? "#16181a" : "#f2c200", taxi: code !== "gb", dir: 1};
+    }
+    v.v = fast ? speed * (.55 + Math.random() * .2) : speed + 40 + Math.random() * 40;
+    v.x = fast ? W + 40 : -260;
+    vehicles.push(v);
+  }
   function drawTurbine(x, base, h, a) {
     ctx.strokeStyle = P.night > .5 ? "rgba(190,200,215,.6)" : "rgba(240,242,244,.9)"; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(x, base); ctx.lineTo(x, base - h); ctx.stroke();
@@ -462,9 +506,9 @@ const Scene = (function () {
       ctx.save(); ctx.scale(1.4, 1.4);
       R(-64, -6, 128, 6); for (let i = 0; i < 6; i++) R(-58 + i * 22, -48, 8, 42);
       R(-62, -58, 124, 10); R(-42, -66, 84, 8);
-      R(-14, -72, 28, 6); tri(-14, -72, -8, -84, -2, -72); tri(2, -72, 8, -84, 14, -72); R(-2, -90, 4, 18);
+      ctx.fillStyle = nightMix("#4f8a6e", .6); R(-14, -72, 28, 6); tri(-14, -72, -8, -84, -2, -72); tri(2, -72, 8, -84, 14, -72); R(-2, -90, 4, 18); ctx.fillStyle = c;
       ctx.restore();
-      R(125, -150, 7, 150); circ(128.5, -116, 13); R(127.5, -196, 2, 46); R(123, -134, 11, 4);
+      ctx.fillStyle = nightMix("#b8c0c8", .6); R(125, -150, 7, 150); circ(128.5, -116, 13); R(127.5, -196, 2, 46); R(123, -134, 11, 4); ctx.fillStyle = "rgba(255,255,255,.35)"; circ(124, -120, 4); ctx.fillStyle = c;
       if (P.night > .4) { ctx.fillStyle = "#ff4a3a"; circ(128.5, -196, 2); }
     },
     fr(c, sky) {
@@ -476,7 +520,7 @@ const Scene = (function () {
     gb(c, sky) {
       R(-130, -42, 72, 42); for (let i = 0; i < 4; i++) R(-128 + i * 20, -56, 7, 14);
       R(-56, -128, 26, 128); tri(-58, -128, -43, -166, -28, -128); R(-44.5, -178, 3, 12);
-      const f = ctx.fillStyle; ctx.fillStyle = P.night > .4 ? "#fff1b8" : sky; circ(-43, -110, 8); ctx.fillStyle = f;
+      const f = ctx.fillStyle; ctx.fillStyle = P.night > .4 ? "#fff1b8" : "#f3e2a6"; circ(-43, -110, 8); ctx.fillStyle = "#3a3020"; R(-43.6, -116, 1.2, 6); R(-43, -110.6, 5, 1.2); ctx.fillStyle = f;
       ctx.strokeStyle = c; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(55, -66, 54, 0, 7); ctx.stroke();
       for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6 + blade * .05; line([55, -66, 55 + Math.cos(a) * 54, -66 + Math.sin(a) * 54], 1); }
       for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8 + blade * .05; circ(55 + Math.cos(a) * 54, -66 + Math.sin(a) * 54, 3); }
@@ -519,7 +563,7 @@ const Scene = (function () {
       R(-120, -42, 62, 42); tri(-122, -42, -89, -66, -56, -42); R(-70, -86, 18, 86); tri(-72, -86, -61, -160, -50, -86);
       ctx.strokeStyle = c; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(55, -66, 48, 0, 7); ctx.stroke();
       for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8 + blade * .04; line([55, -66, 55 + Math.cos(a) * 48, -66 + Math.sin(a) * 48], 1); }
-      for (let i = 0; i < 15; i++) { const a = i * 2 * Math.PI / 15 + blade * .04; if (P.night > .4) ctx.fillStyle = "#f6d77e"; R(55 + Math.cos(a) * 48 - 3, -66 + Math.sin(a) * 48, 6, 5); ctx.fillStyle = c; }
+      for (let i = 0; i < 15; i++) { const a = i * 2 * Math.PI / 15 + blade * .04; ctx.fillStyle = P.night > .4 ? "#f6d77e" : "#c0392b"; R(55 + Math.cos(a) * 48 - 3, -66 + Math.sin(a) * 48, 6, 5); ctx.fillStyle = c; }
       line([55, -66, 30, 0], 4); line([55, -66, 80, 0], 4);
     },
     ch(c, sky) {
@@ -552,7 +596,7 @@ const Scene = (function () {
     cz(c, sky) { // Teynkirche + Karlsbrücke
       R(-150, -34, 170, 6); [-130, -90, -50, -10].forEach(x => arch(x, 26, 28, sky));
       ctx.fillStyle = c; R(-150, -34, 6, 34); R(14, -34, 6, 34);
-      [[40, 0], [84, 0]].forEach(([x]) => { R(x, -120, 26, 120); tri(x - 4, -120, x + 13, -175, x + 30, -120); [-6, 30].forEach(dx => tri(x + dx, -120, x + dx + 3, -138, x + dx + 6, -120)); tri(x + 7, -150, x + 13, -184, x + 19, -150); });
+      [[40, 0], [84, 0]].forEach(([x]) => { R(x, -120, 26, 120); tri(x - 4, -120, x + 13, -175, x + 30, -120); [-6, 30].forEach(dx => tri(x + dx, -120, x + dx + 3, -138, x + dx + 6, -120)); tri(x + 7, -150, x + 13, -184, x + 19, -150); ctx.fillStyle = "#e7b53a"; circ(x + 13, -186, 3); [-6, 30].forEach(dx => circ(x + dx + 3, -140, 1.8)); ctx.fillStyle = c; });
       R(60, -60, 30, 60); tri(56, -60, 75, -92, 94, -60);
       windows(44, 64, -110, -20, 9, 14); windows(88, 108, -110, -20, 9, 14);
     },
@@ -576,7 +620,7 @@ const Scene = (function () {
     },
     hu(c, sky) { // Parlament
       R(-150, -44, 300, 44); for (let x = -146; x < 150; x += 20) tri(x, -44, x + 4, -60, x + 8, -44);
-      R(-30, -80, 60, 36); ctx.beginPath(); ctx.ellipse(0, -80, 30, 34, 0, Math.PI, 0); ctx.fill(); R(-3, -130, 6, 20); tri(-4, -128, 0, -150, 4, -128);
+      R(-30, -80, 60, 36); ctx.fillStyle = nightMix("#b83a2c", .6); ctx.beginPath(); ctx.ellipse(0, -80, 30, 34, 0, Math.PI, 0); ctx.fill(); R(-3, -130, 6, 20); tri(-4, -128, 0, -150, 4, -128); ctx.fillStyle = c;
       [-120, -70, 70, 120].forEach(x => { R(x - 6, -84, 12, 40); tri(x - 7, -84, x, -110, x + 7, -84); });
       windows(-140, 140, -36, -8, 10, 12);
       if (P.night > .3) { ctx.globalAlpha = .25; ctx.fillStyle = "#ffd27a"; R(-150, -6, 300, 6); ctx.globalAlpha = 1; }
@@ -591,14 +635,51 @@ const Scene = (function () {
       R(120, -70, 40, 70); windows(124, 156, -62, -10, 9, 12);
     }
   };
+  const STONE = {de:"#cdb48c", fr:"#7d5a40", gb:"#c9a764", it:"#d6ae78", es:"#dcc49a", pt:"#8f98a3", nl:"#8d5a42", at:"#a8a094", ch:"#b07a4a", be:"#c3ccd4", gr:"#f0ead9", pl:"#cbbd9f", cz:"#3e434b", dk:"#7d8794", se:"#a9573c", hu:"#ece3cf", ie:"#c7cdd3"};
+  const CITY = {
+    de: {c: ["#d9cbb5", "#c8b89c", "#b9a98e"], r: "#8a3b2a", t: "gable"},
+    fr: {c: ["#efe6d2", "#e6dcc4", "#ddd1b6"], r: "#5d6b78", t: "mansard"},
+    gb: {c: ["#a8553a", "#b8664a", "#9a4a33"], r: "#3d3d44", t: "flat"},
+    it: {c: ["#d98c5f", "#e3b778", "#c7684a", "#e8c99a"], r: "#a2492f", t: "low"},
+    es: {c: ["#efe0c0", "#e6cfa6", "#f3e9d2"], r: "#b8613f", t: "low"},
+    pt: {c: ["#f2c94c", "#e57b5a", "#5aa3c8", "#f4efe6", "#e89aa8"], r: "#b8613f", t: "low"},
+    nl: {c: ["#8d5a42", "#6e4636", "#a8735a", "#4f3a30"], r: "#3b2f2a", t: "step"},
+    at: {c: ["#f0e2b8", "#e8d0a0", "#f4ead0"], r: "#5a6a5a", t: "mansard"},
+    ch: {c: ["#e8dcc6", "#d9c2a0", "#f1e8d8"], r: "#7a3b2a", t: "steep"},
+    be: {c: ["#b56a4a", "#c98a62", "#e4d3b8"], r: "#3b2f2a", t: "step"},
+    gr: {c: ["#f6f4ee", "#eef2f5", "#e9ecef"], r: "#2f6fb5", t: "dome"},
+    pl: {c: ["#e9c46a", "#e76f51", "#f4a261", "#cbd5c0"], r: "#7a3b2a", t: "gable"},
+    cz: {c: ["#e9d8b4", "#f0c987", "#d8a07a"], r: "#a2492f", t: "steep"},
+    dk: {c: ["#d9573b", "#e8b23a", "#3c78b5", "#e07a3f", "#5a9a6a"], r: "#3b2f2a", t: "gable"},
+    se: {c: ["#c8553a", "#e2b35b", "#d98c5f", "#9c3d2e"], r: "#3b2f2a", t: "gable"},
+    hu: {c: ["#e8dfcc", "#d9c7a8", "#efe7d8"], r: "#7a3b2a", t: "mansard"},
+    ie: {c: ["#2f6f4e", "#c0392b", "#2c5d8a", "#e6b422", "#6b3d7a"], r: "#3d3d44", t: "flat"}
+  };
+  const RIVER = {fr: 1, gb: 1, pt: 1, hu: 1, cz: 1, nl: 1, de: 1, se: 1, dk: 1, ie: 1, pl: 1};
+  const nightMix = (c, f) => mixHex(c, "#1a2340", P.night * (f == null ? .65 : f));
+  function house(x, w, h, ground, col, roof, type) {
+    ctx.fillStyle = col; ctx.fillRect(x, ground - h, w, h);
+    ctx.fillStyle = roof;
+    if (type === "gable" || type === "steep") { const rh = type === "steep" ? w * .7 : w * .45; ctx.beginPath(); ctx.moveTo(x - 2, ground - h); ctx.lineTo(x + w / 2, ground - h - rh); ctx.lineTo(x + w + 2, ground - h); ctx.fill(); }
+    else if (type === "mansard") { ctx.beginPath(); ctx.moveTo(x - 1, ground - h); ctx.lineTo(x + 4, ground - h - w * .28); ctx.lineTo(x + w - 4, ground - h - w * .28); ctx.lineTo(x + w + 1, ground - h); ctx.fill(); }
+    else if (type === "step") { const st = w / 5; for (let i = 0; i < 3; i++) ctx.fillRect(x + st * i, ground - h - st * (i + 1) * .9, w - st * i * 2, st * .9 + 1); ctx.fillStyle = col; }
+    else if (type === "low") { ctx.beginPath(); ctx.moveTo(x - 2, ground - h); ctx.lineTo(x + w / 2, ground - h - w * .2); ctx.lineTo(x + w + 2, ground - h); ctx.fill(); }
+    else if (type === "dome") { if (hash(Math.round(x * 7)) % 3 === 0) { ctx.beginPath(); ctx.arc(x + w / 2, ground - h, w * .32, Math.PI, 0); ctx.fill(); } }
+    else ctx.fillRect(x - 1, ground - h - 3, w + 2, 3);
+    ctx.fillStyle = P.night > .4 ? "#f6d77e" : "rgba(30,40,55,.35)";
+    for (let y = ground - h + 6; y < ground - 8; y += 10) for (let wx = x + 4; wx < x + w - 5; wx += 7) if (P.night < .4 || hash(Math.round(wx * 3 + y * 11)) % 3 !== 0) ctx.fillRect(wx, y, 3, 5);
+  }
   const HMAX = {de:196, fr:205, gb:178, it:76, es:92, pt:116, nl:85, at:160, ch:114, be:172, gr:122, pl:204, cz:184, dk:84, se:192, hu:150, ie:210};
-  function drawLandmark(code, x, base, k) {
+  function drawLandmark(code, x, base, k, mirror) {
     if (!code || !LM[code]) return;
     k = Math.min((base - 140) / HMAX[code], k * 1.8);
     if (k <= 0) return;
-    ctx.save(); ctx.translate(x, base); ctx.scale(k, k);
-    ctx.fillStyle = P.city; ctx.strokeStyle = P.city; ctx.lineCap = "round";
-    LM[code](P.city, P.bottom);
+    ctx.save(); ctx.translate(x, base); ctx.scale(k, mirror ? -k * .55 : k);
+    const base0 = nightMix(STONE[code] || "#4c5c70", .7);
+    const gr = ctx.createLinearGradient(0, -HMAX[code], 0, 0);
+    gr.addColorStop(0, mixHex(base0, "#ffffff", .22 * L)); gr.addColorStop(.6, base0); gr.addColorStop(1, mixHex(base0, "#000000", .28));
+    ctx.fillStyle = gr; ctx.strokeStyle = gr; ctx.lineCap = "round";
+    LM[code](gr, P.bottom);
     ctx.restore();
   }
   function cloud(x, y, s) {
@@ -621,6 +702,13 @@ const Scene = (function () {
       ctx.fillStyle = P.hill2; ctx.beginPath(); ctx.moveTo(0, horizon + 2);
       for (let x = 0; x <= W + 8; x += 8) { const u = x + scroll * .06; ctx.lineTo(x, horizon - 22 - 14 * Math.sin(u / 90) - 8 * Math.sin(u / 31)); }
       ctx.lineTo(W, horizon + 2); ctx.fill();
+      const vs = 900, vo = mod(scroll * .08, vs), vb = Math.floor((scroll * .08) / vs);
+      for (let i = -1; i < W / vs + 2; i++) {
+        const hv = hash(vb + i + 99); if (hv % 2) continue;
+        const vx = i * vs - vo + 300 + hv % 300, gy = horizon - 4;
+        for (let j = 0; j < 5; j++) { const hx = vx + j * 15 * s, hh = (8 + (hash(hv + j) % 5)) * s; ctx.fillStyle = nightMix("#e8e0d0", .7); ctx.fillRect(hx, gy - hh, 12 * s, hh); ctx.fillStyle = nightMix("#b0473a", .7); ctx.beginPath(); ctx.moveTo(hx - 1, gy - hh); ctx.lineTo(hx + 6 * s, gy - hh - 6 * s); ctx.lineTo(hx + 13 * s, gy - hh); ctx.fill(); if (P.night > .4 && j % 2) { ctx.fillStyle = "#f6d77e"; ctx.fillRect(hx + 4 * s, gy - hh + 3 * s, 3 * s, 3 * s); } }
+        const cx = vx + 76 * s; ctx.fillStyle = nightMix("#e8e0d0", .7); ctx.fillRect(cx, gy - 22 * s, 9 * s, 22 * s); ctx.fillStyle = nightMix("#4f7a6a", .7); ctx.beginPath(); ctx.moveTo(cx - 1, gy - 22 * s); ctx.lineTo(cx + 4.5 * s, gy - 38 * s); ctx.lineTo(cx + 10 * s, gy - 22 * s); ctx.fill();
+      }
       const span = 240;
       for (let i = -1; i < W / span + 2; i++) {
         const off = mod(scroll * .18, span), x = i * span - off + 60, idx = Math.floor((scroll * .18) / span) + i;
@@ -630,21 +718,51 @@ const Scene = (function () {
       for (let x = 0; x <= W + 8; x += 8) { const u = x + scroll * .35; ctx.lineTo(x, horizon + 8 - 9 * Math.sin(u / 70) - 5 * Math.sin(u / 21)); }
       ctx.lineTo(W, roadTop); ctx.fill();
       ctx.fillStyle = P.grass; ctx.fillRect(0, horizon + 14, W, roadTop - horizon - 14);
+      const fTop = horizon + 16, fH = (roadTop - horizon) * .32, fs = 220, fo = mod(scroll * .5, fs), fb = Math.floor((scroll * .5) / fs);
+      const FIELD = ["#e8c93a", "#7fb15e", "#5f9145", "#a08a5a", "#93c16a", "#e8c93a"];
+      for (let i = -1; i < W / fs + 2; i++) {
+        const hv = hash(fb + i + 7), fx = i * fs - fo, col = nightMix(FIELD[hv % FIELD.length], .7);
+        ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(fx, fTop + fH); ctx.lineTo(fx + 14, fTop); ctx.lineTo(fx + fs + 14, fTop); ctx.lineTo(fx + fs, fTop + fH); ctx.fill();
+        ctx.strokeStyle = "rgba(0,0,0,.08)"; ctx.lineWidth = 1; for (let l = 1; l < 4; l++) { const ly = fTop + fH * l / 4; ctx.beginPath(); ctx.moveTo(fx + 14 - 14 * l / 4, ly); ctx.lineTo(fx + fs + 14 - 14 * l / 4, ly); ctx.stroke(); }
+      }
       for (let x = -mod(scroll * .7, 90); x < W; x += 90) { const hv = hash(Math.floor((scroll * .7 + x) / 90)); if (hv % 3 === 0) { ctx.fillStyle = mixHex("#14301c", "#4f7e3f", L); ctx.beginPath(); ctx.arc(x, roadTop - 22 * s, 12 * s, 0, 7); ctx.fill(); ctx.fillRect(x - 2, roadTop - 14 * s, 4, 10 * s); } }
     } else {
-      const ground = roadTop - 10, slot = 38;
+      const ground = roadTop - 10, slot = 38, pal = CITY[cur.code] || CITY.de;
+      const river = RIVER[cur.code], waterH = river ? Math.max(16, H * .045) : 0, lmBase = ground - waterH;
       const off = mod(scroll * .12, slot), base = Math.floor((scroll * .12) / slot);
+      // ferne Skyline, leicht in den Farben der Stadt
       for (let i = -1; i < W / slot + 2; i++) {
-        const hv = hash(base + i), h = (H * .08) + (hv % 1000) / 1000 * H * .16, x = i * slot - off;
-        ctx.fillStyle = P.city2; ctx.fillRect(x, ground - h, slot - 3, h);
+        const hv = hash(base + i), h = (H * .08) + (hv % 1000) / 1000 * H * .15, x = i * slot - off;
+        const col = mixHex(P.city2, nightMix(pal.c[hv % pal.c.length]), .38);
+        ctx.fillStyle = col; ctx.fillRect(x, lmBase - h, slot - 3, h);
+        if (hv % 4 === 0) { ctx.fillStyle = mixHex(P.city2, nightMix(pal.r), .4); ctx.beginPath(); ctx.moveTo(x - 1, lmBase - h); ctx.lineTo(x + (slot - 3) / 2, lmBase - h - 10); ctx.lineTo(x + slot - 2, lmBase - h); ctx.fill(); }
         ctx.fillStyle = P.win;
-        for (let y = ground - h + 6; y < ground - 6; y += 11) for (let wx = x + 5; wx < x + slot - 8; wx += 8) if (hash((base + i) * 31 + y * 7 + wx) % 3 === 0) ctx.fillRect(wx, y, 3, 4);
+        for (let y = lmBase - h + 6; y < lmBase - 6; y += 11) for (let wx = x + 5; wx < x + slot - 8; wx += 8) if (hash((base + i) * 31 + y * 7 + wx) % 3 === 0) ctx.fillRect(wx, y, 3, 4);
       }
+      // Dunst am Horizont
+      const hz = ctx.createLinearGradient(0, lmBase - H * .2, 0, lmBase); hz.addColorStop(0, "rgba(255,255,255,0)"); hz.addColorStop(1, P.night > .5 ? "rgba(40,50,90,.25)" : "rgba(255,255,255,.22)"); ctx.fillStyle = hz; ctx.fillRect(0, lmBase - H * .2, W, H * .2);
       const k = s * .95;
-      if (prev) drawLandmark(prev.code, prev.x, ground, k);
-      drawLandmark(cur.code, cur.x, ground, k);
+      if (prev) drawLandmark(prev.code, prev.x, lmBase, k);
+      drawLandmark(cur.code, cur.x, lmBase, k);
+      if (river) {
+        const wg = ctx.createLinearGradient(0, lmBase, 0, ground); wg.addColorStop(0, nightMix("#5b88b0", .6)); wg.addColorStop(1, nightMix("#2c4f70", .6));
+        ctx.fillStyle = wg; ctx.fillRect(0, lmBase, W, waterH);
+        ctx.save(); ctx.beginPath(); ctx.rect(0, lmBase, W, waterH); ctx.clip(); ctx.globalAlpha = .28;
+        drawLandmark(cur.code, cur.x, lmBase, k, true); ctx.restore();
+        ctx.fillStyle = P.night > .4 ? "rgba(255,220,140,.45)" : "rgba(255,255,255,.55)";
+        for (let i = 0; i < 26; i++) { const wx = mod(i * 137 - scroll * .2 + Math.sin(blade + i) * 6, W + 40) - 20, wy = lmBase + 3 + (i * 7) % Math.max(4, waterH - 5); ctx.fillRect(wx, wy, 10 + (i % 3) * 8, 1.5); }
+        ctx.fillStyle = nightMix("#9a9488", .6); ctx.fillRect(0, lmBase - 2, W, 3);
+      } else {
+        // Häuserreihe vorne
+        const hs = 54, ho = mod(scroll * .35, hs), hb = Math.floor((scroll * .35) / hs);
+        for (let i = -1; i < W / hs + 2; i++) {
+          const hv = hash(hb + i + 500), w = 40 + hv % 12, hh = (H * .05) + (hv % 100) / 100 * H * .05;
+          house(i * hs - ho, w, hh, ground, nightMix(pal.c[hv % pal.c.length]), nightMix(pal.r), pal.t);
+        }
+      }
       ctx.fillStyle = P.pave; ctx.fillRect(0, ground, W, roadTop - ground);
     }
+    bridges.forEach(b => { ctx.fillStyle = nightMix("#9aa0a6", .6); ctx.fillRect(b.x + 20 * s, roadTop - 70 * s, 16 * s, 70 * s); });
     signs.forEach(sg => {
       const sw = Math.max(96, sg.w || 0), sx = sg.x, sy = roadTop - 62;
       ctx.fillStyle = P.rail; ctx.fillRect(sx + 10, sy + 30, 3, 32); ctx.fillRect(sx + sw - 13, sy + 30, 3, 32);
@@ -698,6 +816,16 @@ const Scene = (function () {
       ctx.fillStyle = "#16181a"; ctx.fillRect(c.x - 2, y - 1, 18, 3);
       if (P.night > .4 && (frameNo >> 4) % 2) { ctx.fillStyle = "#ffcf3a"; ctx.beginPath(); ctx.arc(c.x + 7, y - 22, 2.5, 0, 7); ctx.fill(); }
     });
+    const vsc = s * 1.02, vy = H - 9 * vsc;
+    vehicles.forEach(v => drawVehicle(v, v.x, vy, vsc));
+    bridges.forEach(b => {
+      const top = roadTop - 92 * s;
+      ctx.fillStyle = nightMix("#b9bec2", .6); ctx.fillRect(b.x, top, 240 * s, 22 * s);
+      ctx.fillStyle = nightMix("#8d9398", .6); ctx.fillRect(b.x, top + 22 * s, 240 * s, 6 * s);
+      ctx.fillStyle = nightMix("#c8ccd0", .6); for (let i = 0; i < 12; i++) ctx.fillRect(b.x + i * 20 * s, top - 10 * s, 3 * s, 10 * s); ctx.fillRect(b.x, top - 11 * s, 240 * s, 3 * s);
+      ctx.fillStyle = nightMix("#9aa0a6", .6); ctx.fillRect(b.x + 200 * s, top + 28 * s, 18 * s, H - top);
+      ctx.fillStyle = "rgba(0,0,0,.18)"; ctx.fillRect(b.x, roadTop, 240 * s, H - roadTop);
+    });
     confetti.forEach(p => { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore(); });
   }
   function frame(tm) {
@@ -710,6 +838,11 @@ const Scene = (function () {
     signs.forEach(sg => sg.x -= px); signs = signs.filter(sg => sg.x > -260);
     cones.forEach(c => c.x -= px); cones = cones.filter(c => c.x > -40);
     skids.forEach(k => k.x -= px); skids = skids.filter(k => k.x + k.len > -20);
+    const city = !!cur.code;
+    vehicles.forEach(v => { v.x += (v.v - speed) * 1.8 * dt * (reduceMotion ? .4 : 1); }); vehicles = vehicles.filter(v => v.x > -320 && v.x < W + 320);
+    vehT -= dt; if (vehT <= 0 && vehicles.length < 2 && speed > 20) { spawnVehicle(city); vehT = 3 + Math.random() * 6; }
+    bridges.forEach(b => b.x -= px); bridges = bridges.filter(b => b.x > -400);
+    if (!city) { bridgeT -= dt * (speed / 100); if (bridgeT <= 0) { bridges.push({x: W + 40}); bridgeT = 18 + Math.random() * 14; } } else bridges = [];
     if (fxT > 0) fxT -= dt;
     confetti.forEach(p => { p.vy += 420 * dt; p.x += (p.vx - px / dt * .3) * dt; p.y += p.vy * dt; p.r += p.vr * dt; }); confetti = confetti.filter(p => p.y < H + 20);
     const goal = W * (W > 1100 ? .7 : .64), e = Math.min(1, dt * 1.6);
@@ -730,7 +863,7 @@ const Scene = (function () {
     start() { daylight(); resize(); cur.x = W * .64; window.addEventListener("resize", resize); requestAnimationFrame(frame); },
     cruise(v) { target = v == null ? 100 : v; },
     boost(kmh) { target = kmh; },
-    place(code) { if (code === cur.code) return; if (cur.code) prev = cur; cur = {code, x: code ? W + 260 : W * .64}; },
+    place(code) { if (code === cur.code) return; vehicles = []; vehT = 2; if (cur.code) prev = cur; cur = {code, x: code ? W + 260 : W * .64}; },
     jam(t1, t2) {
       target = 0;
       const { s } = geo();
@@ -1496,7 +1629,7 @@ const saved0 = lsGet();
 lang = saved0.lang === "en" ? "en" : "de";
 if (saved0.nick) $("nickInput").value = saved0.nick;
 Scene.start();
-window.__vollgas = { match, QBYID, rotation, DE_IDS, EU_IDS };
+window.__vollgas = { match, QBYID, rotation, DE_IDS, EU_IDS, Scene };
 
 function boot(saved) {
   if (saved && saved.S && saved.day === TODAY && saved.S.mode) {
