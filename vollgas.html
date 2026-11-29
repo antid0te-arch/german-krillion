@@ -295,8 +295,7 @@ td.n, th.n { text-align: right; white-space: nowrap; }
 .cut.on .cut-title { animation: cutIn .55s cubic-bezier(.2,1.3,.3,1) forwards; }
 .cut-answer { font-family: var(--display); font-weight: 800; font-size: clamp(1.6rem, 6vw, 2.6rem); opacity: 0; }
 .cut-sub { font-family: var(--display); font-weight: 800; font-size: clamp(1.1rem, 4vw, 1.6rem); letter-spacing: .04em; opacity: 0; font-variant-numeric: tabular-nums; }
-.cut.on .cut-answer { animation: cutUp .45s .25s ease-out forwards; }
-.cut.on .cut-sub { animation: cutUp .45s .45s ease-out forwards; }
+.cut.on .cut-sub { animation: cutUp .45s .65s ease-out forwards; }
 .cut-skip { font-size: .8rem; color: rgba(255,255,255,.75); margin-top: 14px; opacity: 0; }
 .cut.on .cut-skip { animation: cutUp .4s 1s ease-out forwards; }
 .cut.out .cut-box { animation: cutOut .3s ease-in forwards; }
@@ -310,34 +309,70 @@ td.n, th.n { text-align: right; white-space: nowrap; }
 .cut.k-legend .cut-title { background: linear-gradient(180deg, #fffbe0 0%, #ffd34d 45%, #ffae00 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 0; text-shadow: none; filter: drop-shadow(0 0 18px rgba(255,190,40,.75)) drop-shadow(0 4px 6px rgba(0,0,0,.5)); }
 .cut.k-legend.on .cut-title { animation: cutInGold .55s cubic-bezier(.2,1.3,.3,1) forwards; }
 @keyframes cutInGold { 0% { opacity: 0; transform: scale(2.2); } 70% { opacity: 1; transform: scale(.95); } 100% { opacity: 1; transform: scale(1); } }
-.cut-photo { background: #f4f1e8; padding: 10px 10px 12px; border-radius: 4px; box-shadow: 0 18px 40px rgba(0,0,0,.45); transform: rotate(-6deg) scale(.4); opacity: 0; margin-bottom: 10px; color: #111; text-shadow: none; }
-.cut.on .cut-photo { animation: photo .6s .9s cubic-bezier(.2,1.5,.4,1) forwards; }
-.cut-pic { width: min(190px, 44vw); aspect-ratio: 4 / 3; background: linear-gradient(#5a6170, #2a2e36); position: relative; display: grid; place-items: center; overflow: hidden; filter: contrast(1.2) grayscale(.6); }
-.cut-pic svg { width: 70%; }
-.cut-pic b { position: absolute; right: 8px; bottom: 6px; font-family: ui-monospace, Menlo, monospace; color: #ff3b2f; font-size: 1.1rem; }
-.cut-pic b::after { content: " km/h"; font-size: .7em; }
-.cut-photo span { display: block; margin-top: 6px; font-family: var(--display); font-weight: 800; font-size: 1.25rem; letter-spacing: .08em; color: #c8231b; }
+.cut-photo { background: #f4f1e8; padding: 9px 9px 10px; border-radius: 4px; box-shadow: 0 18px 40px rgba(0,0,0,.45); transform: rotate(-5deg) scale(.4); opacity: 0; margin: 6px 0 4px; color: #111; text-shadow: none; }
+.cut.on .cut-photo { animation: photo .6s .55s cubic-bezier(.2,1.5,.4,1) forwards; }
+.cut-pic { width: min(250px, 64vw); aspect-ratio: 4 / 3; background: radial-gradient(ellipse at 50% 40%, #6b7280, #2a2e36 75%); position: relative; overflow: hidden; display: grid; place-items: center; filter: contrast(1.15) saturate(.7); }
+.bz-car { width: 86%; margin-top: 6%; }
+.plate { position: absolute; left: 50%; top: 66%; transform: translate(-50%, -50%); display: flex; align-items: stretch; background: #fff; border: 2px solid #111; border-radius: 4px; height: 17%; max-width: 74%; min-width: 46%; box-shadow: 0 2px 0 rgba(0,0,0,.4); }
+.plate-eu { background: #1f3f99; color: #fff; display: grid; place-items: center; padding: 0 3px; font-family: var(--display); line-height: 1; border-radius: 2px 0 0 2px; }
+.plate-eu i { font-style: normal; color: #f2c200; font-size: .45rem; }
+.plate-eu b { font-size: .62rem; }
+.plate-txt { flex: 1; display: grid; place-items: center; padding: 0 6px; font-family: var(--display); font-weight: 800; color: #111; text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; overflow: hidden; line-height: 1; }
+.bz-data { white-space: pre-line; position: absolute; left: 6px; top: 5px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .62rem; color: #ffe08a; letter-spacing: .02em; text-align: left; }
+.bz-speed { position: absolute; right: 6px; top: 4px; font-family: ui-monospace, Menlo, Consolas, monospace; color: #ff3b2f; font-size: 1rem; }
+.bz-flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+.cut.on .bz-flash { animation: bzflash .5s .6s ease-out; }
+@keyframes bzflash { 0% { opacity: .95; } 100% { opacity: 0; } }
+.bz-lbl { display: block; margin-top: 6px; font-family: var(--display); font-weight: 800; font-size: 1.25rem; letter-spacing: .1em; color: #c8231b; }
+/* Ortsschild mit dem eingegebenen Wort */
+.ortsschild { background: #f7c600; color: #111; border: 4px solid #111; outline: 4px solid #f7c600; border-radius: 8px; padding: 10px 22px 8px; min-width: min(280px, 70vw); max-width: 88vw; display: grid; justify-items: center; gap: 2px; box-shadow: 0 0 0 8px color-mix(in srgb, var(--cc, #000) 70%, transparent), 0 16px 34px rgba(0,0,0,.45); text-shadow: none; opacity: 0; transform: perspective(600px) rotateX(70deg) translateY(30px); margin: 4px 0; }
+.cut.on .ortsschild { animation: signIn .55s .25s cubic-bezier(.2,1.4,.4,1) forwards; }
+@keyframes signIn { to { opacity: 1; transform: none; } }
+.os-name { font-family: var(--display); font-weight: 800; font-size: clamp(1.6rem, 8vw, 2.8rem); line-height: 1.05; letter-spacing: .01em; overflow-wrap: anywhere; text-align: center; }
+.os-sub { font-family: var(--display); font-weight: 600; font-size: clamp(.8rem, 3.2vw, 1rem); letter-spacing: .05em; }
+.ortsschild.ende { position: relative; overflow: hidden; }
+.ortsschild.ende::after { content: ""; position: absolute; left: -10%; right: -10%; top: 50%; height: 12%; min-height: 8px; background: #d0251c; transform: rotate(-18deg); transform-origin: center; }
+.ortsschild.ende .os-name { color: #222; }
 @keyframes photo { to { opacity: 1; transform: rotate(-6deg) scale(1); } }
 body.cutting .stagewrap { opacity: 0; transform: translateY(24px) scale(.97); pointer-events: none; }
 .stagewrap { transition: opacity .35s, transform .35s; }
-body.cutting .routebar { opacity: .4; }
+body.cutting .routebar { opacity: .15; }
 .routebar { transition: opacity .35s; }
 #scene { transition: transform .9s cubic-bezier(.2,.8,.2,1); transform-origin: 14% 88%; }
 body.cutting #scene { transform: scale(1.12); }
 body.cutting.cut-big #scene { transform: scale(1.22); }
 @media (prefers-reduced-motion: reduce) {
-  .cut.on .cut-title, .cut.on .cut-answer, .cut.on .cut-sub, .cut.on .cut-skip, .cut.on .cut-photo, .cut.out .cut-box { animation: none; opacity: 1; transform: none; filter: none; }
+  .cut.on .cut-title, .cut.on .cut-sub, .cut.on .cut-skip, .cut.on .cut-photo, .cut.on .ortsschild, .cut.out .cut-box { animation: none; opacity: 1; transform: none; filter: none; }
   body.cutting #scene { transform: none; }
 }
+body.cutting .topbar { opacity: .15; }
+.topbar { transition: opacity .35s; }
+.cut.k-legend .cut-title { font-size: clamp(2.6rem, 12vw, 6rem); }
 </style>
 <canvas id="scene" role="img" aria-label=""></canvas>
 <div class="flashbox" id="flashbox"></div>
 <div class="cut" id="cut" aria-live="polite" hidden>
   <div class="cut-tint"></div>
   <div class="cut-box">
-    <div class="cut-photo" id="cutPhoto" hidden><div class="cut-pic"><svg viewBox="0 -52 124 56" aria-hidden="true"><path d="M0 -12L0 -26Q2 -30 10 -31L30 -32L44 -46Q48 -49 56 -49L80 -49Q86 -49 90 -44L100 -32L112 -30Q118 -29 118 -22L118 -12Z" fill="#e8e8e2" stroke="#111" stroke-width="3"/><circle cx="24" cy="-10" r="11" fill="#111"/><circle cx="94" cy="-10" r="11" fill="#111"/></svg><b id="cutPhotoKmh">300</b></div><span id="cutPhotoLbl">GEBLITZT</span></div>
     <div class="cut-title" id="cutTitle"></div>
-    <div class="cut-answer" id="cutAnswer"></div>
+    <div class="cut-photo" id="cutPhoto" hidden>
+      <div class="cut-pic">
+        <span class="bz-data" id="bzData"></span>
+        <svg class="bz-car" viewBox="0 0 240 150" aria-hidden="true">
+          <path d="M52 62 L72 22 Q76 14 86 14 L154 14 Q164 14 168 22 L188 62 Z" fill="#d9dbd4" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M66 58 L82 26 Q84 22 90 22 L150 22 Q156 22 158 26 L174 58 Z" fill="#20262e"/>
+          <path d="M20 66 Q20 58 32 58 L208 58 Q220 58 220 66 L224 112 Q224 120 214 120 L26 120 Q16 120 16 112 Z" fill="#e8e9e3" stroke="#111" stroke-width="4" stroke-linejoin="round"/>
+          <ellipse cx="46" cy="78" rx="18" ry="10" fill="#fff6c8" stroke="#111" stroke-width="3"/><ellipse cx="194" cy="78" rx="18" ry="10" fill="#fff6c8" stroke="#111" stroke-width="3"/>
+          <rect x="88" y="66" width="64" height="10" rx="4" fill="#20262e"/>
+          <rect x="22" y="120" width="34" height="22" rx="5" fill="#111"/><rect x="184" y="120" width="34" height="22" rx="5" fill="#111"/>
+        </svg>
+        <div class="plate" id="bzPlate"><span class="plate-eu"><i>★</i><b id="bzCountry">D</b></span><span class="plate-txt" id="bzWord"></span></div>
+        <b class="bz-speed" id="cutPhotoKmh">300 km/h</b>
+        <span class="bz-flash"></span>
+      </div>
+      <span class="bz-lbl" id="cutPhotoLbl">GEBLITZT</span>
+    </div>
+    <div class="ortsschild" id="cutSign"><span class="os-name" id="cutWord"></span><span class="os-sub" id="cutSignSub"></span></div>
     <div class="cut-sub" id="cutSub"></div>
     <div class="cut-skip" id="cutSkip"></div>
   </div>
@@ -1878,8 +1913,21 @@ function playCut(r) {
     cut.className = "cut k-" + kind; cut.hidden = false;
     cut.style.setProperty("--cc", x ? TIER_RGB[x.key] : "#ff6a00");
     $("cutTitle").textContent = x ? tName(x) + (x.i >= 1 ? "!" : "") : (r.timedOut ? t("bTime") : (r.tries && r.tries.length ? t("bPass") : t("bWrong")));
-    $("cutAnswer").textContent = r.name || (r.timedOut ? (lang === "en" ? "Engine off." : "Motor aus.") : (lang === "en" ? "Rest stop." : "Rastplatz."));
-    $("cutSub").textContent = x ? "+" + KM(r.pts) + " km · " + x.kmh + " km/h" : "0 km";
+    const word = r.name || (r.tries && r.tries.length ? r.tries[r.tries.length - 1] : (r.input || ""));
+    const sign = $("cutSign");
+    sign.hidden = kind === "legend";
+    sign.classList.toggle("ende", !x);
+    $("cutWord").textContent = word || (r.timedOut ? (lang === "en" ? "Engine off" : "Motor aus") : (lang === "en" ? "Rest stop" : "Rastplatz"));
+    $("cutSignSub").textContent = x ? "+" + KM(r.pts) + " km · " + tName(x) : (r.timedOut ? t("bTime") : "0 km");
+    $("cutSub").textContent = x ? x.kmh + " km/h" : "0 km/h";
+    if (kind === "legend") {
+      $("bzWord").textContent = word;
+      $("bzWord").style.fontSize = Math.max(.55, Math.min(1.35, 11 / Math.max(4, word.length))) + "rem";
+      $("bzCountry").textContent = S.mode === "eu" ? "EU" : "D";
+      const now = new Date(), pad = n => String(n).padStart(2, "0");
+      $("bzData").textContent = pad(now.getDate()) + "." + pad(now.getMonth() + 1) + "." + now.getFullYear() + "  " + pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds()) + "\n" + (S.mode === "eu" ? (lang === "en" ? "EUROPE" : "EUROPA") : "A7") + " · " + (lang === "en" ? "LIMIT" : "ERLAUBT") + " 120";
+      $("cutPhotoKmh").textContent = x.kmh + " km/h";
+    }
     $("cutSkip").textContent = lang === "en" ? "Tap to continue" : "Tippen, um weiterzufahren";
     $("cutPhoto").hidden = kind !== "legend";
     $("cutPhotoLbl").textContent = lang === "en" ? "CAUGHT ON CAMERA" : "GEBLITZT";

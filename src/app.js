@@ -1126,8 +1126,21 @@ function playCut(r) {
     cut.className = "cut k-" + kind; cut.hidden = false;
     cut.style.setProperty("--cc", x ? TIER_RGB[x.key] : "#ff6a00");
     $("cutTitle").textContent = x ? tName(x) + (x.i >= 1 ? "!" : "") : (r.timedOut ? t("bTime") : (r.tries && r.tries.length ? t("bPass") : t("bWrong")));
-    $("cutAnswer").textContent = r.name || (r.timedOut ? (lang === "en" ? "Engine off." : "Motor aus.") : (lang === "en" ? "Rest stop." : "Rastplatz."));
-    $("cutSub").textContent = x ? "+" + KM(r.pts) + " km · " + x.kmh + " km/h" : "0 km";
+    const word = r.name || (r.tries && r.tries.length ? r.tries[r.tries.length - 1] : (r.input || ""));
+    const sign = $("cutSign");
+    sign.hidden = kind === "legend";
+    sign.classList.toggle("ende", !x);
+    $("cutWord").textContent = word || (r.timedOut ? (lang === "en" ? "Engine off" : "Motor aus") : (lang === "en" ? "Rest stop" : "Rastplatz"));
+    $("cutSignSub").textContent = x ? "+" + KM(r.pts) + " km · " + tName(x) : (r.timedOut ? t("bTime") : "0 km");
+    $("cutSub").textContent = x ? x.kmh + " km/h" : "0 km/h";
+    if (kind === "legend") {
+      $("bzWord").textContent = word;
+      $("bzWord").style.fontSize = Math.max(.55, Math.min(1.35, 11 / Math.max(4, word.length))) + "rem";
+      $("bzCountry").textContent = S.mode === "eu" ? "EU" : "D";
+      const now = new Date(), pad = n => String(n).padStart(2, "0");
+      $("bzData").textContent = pad(now.getDate()) + "." + pad(now.getMonth() + 1) + "." + now.getFullYear() + "  " + pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds()) + "\n" + (S.mode === "eu" ? (lang === "en" ? "EUROPE" : "EUROPA") : "A7") + " · " + (lang === "en" ? "LIMIT" : "ERLAUBT") + " 120";
+      $("cutPhotoKmh").textContent = x.kmh + " km/h";
+    }
     $("cutSkip").textContent = lang === "en" ? "Tap to continue" : "Tippen, um weiterzufahren";
     $("cutPhoto").hidden = kind !== "legend";
     $("cutPhotoLbl").textContent = lang === "en" ? "CAUGHT ON CAMERA" : "GEBLITZT";
