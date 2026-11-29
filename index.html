@@ -1199,7 +1199,7 @@ const Scene = (function () {
   const cv = $("scene"), ctx = cv.getContext("2d");
   let W = 800, H = 600, speed = 0, target = 60, scroll = 0, last = 0, blade = 0, frameNo = 0, shakeT = 0;
   let signs = [], cones = [], confetti = [], clouds = [], stars = [], birds = [], skids = [];
-  let fxKind = null, fxT = 0, vehicles = [], bridges = [], vehT = 3, bridgeT = 12;
+  let fxKind = null, fxT = 0, carAdv = 0, carAdvT = 0, vehicles = [], bridges = [], vehT = 3, bridgeT = 12;
   const FX_COL = {rare: "#2fb35c", vrare: "#3d7ef0", epic: "#a35ce8", legend: "#ffb21f", common: "#ffffff"};
   let cur = {code: null, x: 0}, prev = null;
   let P = {}, L = 1, D = 0;
@@ -1613,7 +1613,7 @@ const Scene = (function () {
       ctx.strokeStyle = "rgba(255,255,255," + Math.min(.5, (speed - 160) / 260) + ")"; ctx.lineWidth = 1.5;
       for (let i = 0; i < 14; i++) { const y = 30 + mod(i * 67, H - 60), x = mod(W - (scroll * 2.4 + i * 151), W + 160) - 80; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 50 + speed / 5, y); ctx.stroke(); }
     }
-    const carX = Math.max(24, W * .1), carY = laneY - 4;
+    const carX = Math.max(24, W * .1) + carAdv, carY = laneY - 4;
     skids.forEach(k => { ctx.fillStyle = "rgba(15,15,15,.55)"; ctx.fillRect(k.x, carY - 3 * s, k.len, 3 * s); ctx.fillRect(k.x + 70 * s, carY - 3 * s, k.len, 3 * s); });
     if (fxT > 0 && fxKind && fxKind !== "wrong") {
       const col = FX_COL[fxKind] || "#fff", n = {common: 6, rare: 16, vrare: 26, epic: 40, legend: 55}[fxKind] || 10, a = Math.min(1, fxT * 1.5);
@@ -1667,6 +1667,8 @@ const Scene = (function () {
     bridges.forEach(b => b.x -= px); bridges = bridges.filter(b => b.x > -400);
     if (!city) { bridgeT -= dt * (speed / 100); if (bridgeT <= 0) { bridges.push({x: W + 40}); bridgeT = 18 + Math.random() * 14; } } else bridges = [];
     if (fxT > 0) fxT -= dt;
+    if (fxT <= 0 && carAdvT > 0) carAdvT = 0;
+    carAdv += (carAdvT - carAdv) * Math.min(1, dt * (carAdvT > carAdv ? 1.6 : 1.1));
     confetti.forEach(p => { p.vy += 420 * dt; p.x += (p.vx - px / dt * .3) * dt; p.y += p.vy * dt; p.r += p.vr * dt; }); confetti = confetti.filter(p => p.y < H + 20);
     const goal = W * (W > 1100 ? .7 : .64), e = Math.min(1, dt * 1.6);
     cur.x += (goal - cur.x) * e;
@@ -1697,12 +1699,16 @@ const Scene = (function () {
     },
     sign(t1, t2) { const l = signs[signs.length - 1]; signs.push({x: Math.max(W + 20, l ? l.x + Math.max(96, l.w || 130) + 40 : 0), t1, t2}); },
     clearSigns() { signs = []; cones = []; skids = []; },
-    fx(kind, dur) { fxKind = kind; fxT = dur; if (kind === "legend") shakeT = .6; if (kind === "epic") shakeT = .25; },
+    fx(kind, dur) {
+      fxKind = kind; fxT = dur; if (kind === "legend") shakeT = .6; if (kind === "epic") shakeT = .25;
+      const gs = geo().s, room = Math.max(0, Math.min(W * .62, W - 128 * gs - 18) - Math.max(24, W * .1));
+      carAdvT = reduceMotion ? 0 : room * ({common: .18, rare: .32, vrare: .5, epic: .72, legend: 1, wrong: 0}[kind] || 0);
+    },
     skid() { const { s } = geo(); skids.push({x: Math.max(24, W * .1) + 10 * s, len: 120 * s}); },
     celebrate(key) {
       if (reduceMotion) return;
       const { s, laneY } = geo(), n = key === "legend" ? 140 : 70, cols = key === "legend" ? ["#ffb21f", "#fff1a8", "#ff6a3d", "#ffffff", "#ffd84a"] : ["#a35ce8", "#d6b4ff", "#ffffff", "#7b3fd1", "#3d7ef0"];
-      const ox = Math.max(24, W * .1) + 60 * s, oy = laneY - 40 * s;
+      const ox = Math.max(24, W * .1) + carAdv + 60 * s, oy = laneY - 40 * s;
       for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + (Math.random() - .5) * 1.6, v = 300 + Math.random() * 420; confetti.push({x: ox, y: oy, vx: Math.cos(a) * v + 80, vy: Math.sin(a) * v, r: Math.random() * 6, vr: (Math.random() - .5) * 12, w: 4 + Math.random() * 5, h: 3 + Math.random() * 4, c: cols[i % cols.length]}); }
       if (key === "legend") shakeT = .5;
     },
