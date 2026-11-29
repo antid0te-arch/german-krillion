@@ -1,10 +1,13 @@
 (function () {
 "use strict";
 const CFG = (typeof window.VOLLGAS_CONFIG === "object" && window.VOLLGAS_CONFIG) || {};
-const ALL_RAW = RAW.concat(typeof RAW_NEU !== "undefined" ? RAW_NEU : []);
-const ALL_EU = EU_Q.map(q => [q[0], q[1], q[2], q[3]]);
-const EU_EN = Object.fromEntries(EU_Q.map(q => [q[0], {text: q[4], cat: q[5]}]));
-const RETIRED = ["amt", "wiesn", "jugend", "firmen", "erfind", "kompon", "dichter"];
+const ALL_RAW = RAW.concat(typeof RAW_NEU !== "undefined" ? RAW_NEU : [], DE_K.map(q => [q[0], q[1], q[2], q[3]]));
+const ALL_EU = EU_Q.concat(EU_K).map(q => [q[0], q[1], q[2], q[3]]);
+const EU_EN = Object.fromEntries(EU_Q.concat(EU_K, DE_K).map(q => [q[0], {text: q[4], cat: q[5]}]));
+const RETIRED = ["amt", "wiesn", "jugend", "firmen", "erfind", "kompon", "dichter",
+  // reine Erdkunde-Fragen: nicht im Krillion-Stil
+  "staedte", "landeshst", "laender", "kennz", "nachbarn", "hamburg", "berlin", "bayern", "nrw", "ostsee", "ringbahn", "flüsse", "inseln", "berge", "namen", "parteien",
+  "eu-hauptstadt", "eu-eu", "eu-euro", "eu-binnen", "eu-millionen", "eu-meer", "eu-fluss", "eu-berg", "eu-insel", "eu-essen"];
 
 /* ---------- Texte ---------- */
 const I18N = {
@@ -317,20 +320,21 @@ function seeded(str) {
   return function () { h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; };
 }
 function shuffle(arr, rand) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-const EU_IDS = EU_Q.map(q => q[0]);
+const EU_IDS = ALL_EU.map(q => q[0]).filter(id => !RETIRED.includes(id));
 /* Tagesfragen ohne Wiederholung: Jeden Tag kommen die 7 Fragen dran, die am längsten nicht gefragt wurden.
    So kommt keine Frage zwei Tage hintereinander, und jede erst wieder, wenn der ganze Katalog durch ist. */
 const ROT_START = "2026-11-29";
 const dayNo = d => Math.round((Date.parse(d + "T00:00:00Z") - Date.parse(ROT_START + "T00:00:00Z")) / 864e5);
 // Was vor der Umstellung schon dran war (alte Auslosung), damit es nicht direkt wiederkommt
+// chronologisch, älteste zuerst: 28.11., 29.11. (alte Auslosung), 29.11. (erste Rotation)
 const HISTORY = {
-  de: [["bierreim","berlin","kompon","vereine","berge","grimm","laender"], ["bands","landeshst","staedte","woerter","kompon","haribo","doener"]],
-  eu: [["eu-f1","eu-cl","eu-hauptstadt","eu-auto","eu-eu","eu-esc","eu-mode"], ["eu-insel","eu-berg","eu-millionen","eu-f1","eu-mode","eu-cl","eu-essen"]]
+  de: [["bands","landeshst","staedte","woerter","kompon","haribo","doener"], ["bierreim","berlin","kompon","vereine","berge","grimm","laender"], ["schnee","autos","sehens","suess","gerichte","praes","hamburg"]],
+  eu: [["eu-insel","eu-berg","eu-millionen","eu-f1","eu-mode","eu-cl","eu-essen"], ["eu-f1","eu-cl","eu-hauptstadt","eu-auto","eu-eu","eu-esc","eu-mode"], ["eu-fluss","eu-euro","eu-vulkan","eu-bauwerk","eu-kreuz","eu-tier","eu-sprache"]]
 };
 function rotation(ids, mode, date) {
   const last = {};
   ids.forEach(id => { last[id] = -1e9; });
-  HISTORY[mode].forEach((day, i) => day.forEach(id => { if (id in last) last[id] = -2 + i; })); // [heute alt = -2, gestern = -1]
+  const H = HISTORY[mode]; H.forEach((day, i) => day.forEach(id => { if (id in last) last[id] = i - H.length; }));
   const n = Math.max(0, dayNo(date));
   let pick = [];
   for (let d = 0; d <= n; d++) {

@@ -502,6 +502,46 @@ const RAW_NEU = [
 "Alaaf:12,Helau:12,Kamelle:6,Rosenmontag:6,Kostüm|Verkleidung:5,Konfetti:4,Funkenmariechen|Tanzmariechen:3,Prinz|Karnevalsprinz:3,Dreigestirn:3,Umzug|Rosenmontagszug|Zug:3,Weiberfastnacht:3,Büttenrede:2,Elferrat:2,Narr|Narren:2,Jeck|Jecken:2,Pappnase:1.5,Bützchen|Bützje:1.5,Kölsch:1.5,Prunksitzung|Sitzung:1.5,Schunkeln:1.5,Aschermittwoch:1.5,Elfter Elfter|11.11.:1.5,Clown:1,Kappe|Narrenkappe:1,Orden:1,Garde:.8,Jungfrau:.8,Bauer:.5,Strüßjer:.5,Nubbel|Nubbelverbrennung:.5,Rote Funken:.3,Stippeföttche:.2,Fastelovend:.3,Fasching:.5,Fastnacht:.5,Mottowagen|Festwagen:.5,Kamellebeutel:.1,Pirat:.2,Sessionsauftakt:.2,Hoppeditz:.3,Schmotziger Donnerstag:.2,Narrenzunft:.2,Häs:.1,Kehraus:.2"]
 ];
 
+// Fragen im Krillion-Stil, übertragen auf Deutschland: [id, Frage DE, Kategorie DE, "Antwort|Alias:Prozent,…", Frage EN, Kategorie EN]
+const DE_K = [
+["film","Nenne einen deutschen Film.","Film",
+"Das Boot:10,Good Bye Lenin!|Good Bye Lenin:8,Der Schuh des Manitu|Schuh des Manitu:8,Fack ju Göhte|Fack ju Goehte:8,Lola rennt:6,Das Leben der Anderen:5,Der Untergang:5,Im Westen nichts Neues:5,Keinohrhasen:4,(T)Raumschiff Surprise|Traumschiff Surprise:3,Die Welle:3,Das Parfum:3,Die unendliche Geschichte|Unendliche Geschichte:3,Metropolis:2,Nosferatu:2,Toni Erdmann:1.5,Das Wunder von Bern:1.5,Der bewegte Mann:1,Knockin' on Heaven's Door:1.5,Werner – Beinhart!|Werner Beinhart|Werner:1,Manta Manta:1,Sonnenallee:1,Herr Lehmann:.8,Soul Kitchen:.8,Gegen die Wand:.6,Tschick:1,Victoria:.5,Systemsprenger:.6,Kokowääh:1,Honig im Kopf:1,Der Baader Meinhof Komplex:.6,Sophie Scholl:.6,Wer früher stirbt ist länger tot:.4,Bang Boom Bang:.5,Lindenberg! Mach dein Ding|Lindenberg:.3,Bibi & Tina|Bibi und Tina:.8,Die Wilden Kerle:1,Rubinrot:.3,Türkisch für Anfänger:.6,Oh Boy:.2,Der Himmel über Berlin:.3,Fitzcarraldo:.2,Aguirre:.15,Lammbock:.3,Das weiße Band:.3,Er ist wieder da:.8,Ich bin dein Mensch:.15,Ballon:.2,M – Eine Stadt sucht einen Mörder|M:.3,Das Cabinet des Dr. Caligari|Caligari:.2,Die Vermessung der Welt:.2,Schtonk!|Schtonk:.3,Die Feuerzangenbowle|Feuerzangenbowle:1.5,Sissi:1.5,Der Hauptmann von Köpenick:.4,Das Experiment:.4,Lammbock 2|Lommbock:.1,Die fetten Jahre sind vorbei:.3,Almanya:.4,Contra:.2,Der Vorname:.3,Die Känguru-Chroniken:.5",
+"Name a German film.","Film"],
+["spiel","Nenne ein Videospiel aus Deutschland.","Games",
+"Anno:12,Die Siedler|Siedler:10,Crysis:8,Landwirtschafts-Simulator|Farming Simulator:8,Gothic:7,Far Cry:5,Moorhuhn:5,Risen:2,Spellforce:1.5,Spec Ops: The Line|Spec Ops:1,Turrican:1,The Great Giana Sisters|Giana Sisters:1,Die Gilde:1,Sacred:1.5,Desperados:1,Shadow Tactics:.6,Deponia:1,Port Royale:.6,Patrizier:.6,Hunt: Showdown|Hunt Showdown:1,Ryse:.4,Warface:.3,Anstoss:.8,Bundesliga Manager:.5,Der Planer:.2,Mad TV:.3,Die Fugger:.1,Lords of the Fallen:.5,Bus-Simulator|Bus Simulator:.8,Sudden Strike:.3,The Surge:.3,Elex:.5,Two Worlds:.3,Edna bricht aus:.4,The Inner World:.2",
+"Name a video game made in Germany.","Games"],
+["kohl","Nenne ein Gericht mit Kohl oder Kraut.","Essen",
+"Sauerkraut:15,Kohlroulade|Kohlrouladen|Krautwickel:12,Rotkohl|Blaukraut|Rotkraut:10,Grünkohl|Grünkohl mit Pinkel:10,Krautsalat:6,Coleslaw:3,Bigos:2,Gołąbki|Golabki:.8,Krautfleckerl:.5,Krautstrudel:.3,Choucroute:.6,Colcannon:.3,Bubble and Squeak:.2,Sarma:.4,Schtschi|Kohlsuppe:1,Weißkohleintopf|Kohleintopf:2,Wirsingrouladen|Wirsing:1.5,Rosenkohl:3,Krautkrapfen:.2,Krautspätzle|Krautschupfnudeln:.5,Pizzoccheri:.05,Ribollita:.1,Caldo Verde:.3,Boerenkool|Stamppot:.3,Szegediner Gulasch:.5,Kimchi:1,Okonomiyaki:.2,Frühlingsrollen:.3,Krautburger:.05,Schupfnudeln mit Sauerkraut:.5,Kassler mit Sauerkraut:.8,Eisbein mit Sauerkraut:.8,Bratwurst mit Sauerkraut:.5",
+"Name a dish made with cabbage.","Food"],
+["gruen","Nenne grünes Obst oder Gemüse.","Essen",
+"Gurke:15,Brokkoli:10,Erbsen:6,Zucchini:6,Salat|Kopfsalat:5,Spinat:4,Apfel|grüner Apfel:4,Kiwi:4,Limette:3,Avocado:4,Paprika|grüne Paprika:3,Bohnen|grüne Bohnen:3,Rosenkohl:2,Grünkohl:1.5,Lauch|Porree:1.5,Sellerie|Staudensellerie:1,Weintrauben|Trauben:1.5,Birne:1,Stachelbeere|Stachelbeeren:.8,Kohlrabi:.8,Spargel|grüner Spargel:.8,Artischocke:.6,Mangold:.4,Rucola:.5,Feldsalat:.4,Wirsing:.4,Okra:.3,Edamame:.2,Pak Choi:.2,Chili|Peperoni:.4,Jalapeño|Jalapeno:.2,Zuckerschoten:.3,Fenchel:.3,Eisbergsalat:.4,Romanesco:.15,Olive|Oliven:.5,Reneklode|Reineclaude:.08,Honigmelone:.2,Wassermelone:.3,Tomatillo:.03,Mungbohnen:.05,Pistazie:.2,Feige:.1,Kiwano:.03,Limone:.2,Bärlauch:.3,Petersilie:.2,Schnittlauch:.2,Kresse:.1,Brennnessel:.05,Sauerampfer:.03,Grüne Tomate:.05,Luffa:.01",
+"Name a green fruit or vegetable.","Food"],
+["blaskapelle","Nenne ein Instrument, das man in einer Blaskapelle hört.","Musik",
+"Trompete:25,Tuba:15,Posaune:12,Klarinette:8,Trommel|kleine Trommel:5,Saxophon:4,Flügelhorn:4,Tenorhorn:3,Waldhorn|Horn:3,Querflöte|Flöte:2,große Trommel|Basstrommel:2,Becken:2,Bariton:1.5,Pauke:1,Euphonium:.8,Sousaphon:.6,Piccolo|Piccoloflöte:.4,Oboe:.4,Fagott:.3,Glockenspiel|Lyra:.4,Helikon:.2,Kornett:.3,Triangel:.3,Xylophon:.2,Es-Klarinette:.05,Basstrompete:.05,Schlagzeug:1,Bassklarinette:.1,Altsaxophon:.2,Tenorsaxophon:.1,Marschtrommel:.1,Schellenbaum:.05,Wirbeltrommel:.05",
+"Name an instrument you'd hear in a brass band.","Music"],
+["sternzeichen","Nenne ein Sternzeichen.","Astrologie",
+"Löwe|Leo:12,Skorpion|Scorpio:12,Widder|Aries:10,Stier|Taurus:10,Zwillinge|Gemini:9,Jungfrau|Virgo:8,Waage|Libra:8,Fische|Pisces:8,Steinbock|Capricorn:6,Wassermann|Aquarius:7,Krebs|Cancer:5,Schütze|Sagittarius:5,Schlangenträger|Ophiuchus:.1",
+"Name a sign of the zodiac.","Astrology"],
+["koenig","Nenne einen deutschen Kaiser oder König.","Geschichte",
+"Wilhelm II.|Wilhelm II|Kaiser Wilhelm:20,Karl der Große|Karl der Grosse|Charlemagne:15,Friedrich Barbarossa|Barbarossa:10,Wilhelm I.|Wilhelm I:8,Ludwig II.|Ludwig II|Märchenkönig:8,Otto der Große|Otto I.|Otto I:5,Friedrich der Große|Friedrich II. von Preußen|Alter Fritz:6,Friedrich II.|Friedrich II:2,Heinrich IV.|Heinrich IV:2,Karl V.|Karl V:1.5,Maximilian I.|Maximilian I:1,Rudolf von Habsburg|Rudolf I.:1,Karl IV.|Karl IV:.8,Ludwig der Bayer|Ludwig IV.:.6,Friedrich III.|Friedrich III:.6,Heinrich I.|Heinrich der Vogler:.5,Otto III.|Otto III:.3,Konrad II.|Konrad II:.2,Heinrich II.|Heinrich II:.2,Lothar III.:.05,Sigismund:.2,Joseph II.|Joseph II:.3,Franz II.|Franz II:.15,Leopold I.:.1,Friedrich Wilhelm I.|Soldatenkönig:.8,Friedrich Wilhelm IV.:.15,Ludwig I.|Ludwig I:.5,Maximilian II.:.1,Ludwig III.:.1,Konrad III.:.05,Heinrich VI.:.05,Ludwig der Fromme:.2,Otto II.:.1,Heinrich V.:.05,Albrecht I.:.03",
+"Name a German emperor or king.","History"],
+["kinderbuch","Nenne eine Figur aus einem deutschen Kinderbuch, Comic oder einer Kindersendung.","Kindheit",
+"Pumuckl:10,Das Sams|Sams:6,Räuber Hotzenplotz|Hotzenplotz:6,Jim Knopf:6,Biene Maja|Maja:6,Benjamin Blümchen:6,Bibi Blocksberg|Bibi:5,Max und Moritz|Max|Moritz:5,Momo:3,Struwwelpeter:3,Sandmännchen:3,Die Maus|Maus:3,Lukas der Lokomotivführer|Lukas:2,Bastian:.8,Fuchur:.8,Atreju:.5,Werner:1.5,Das kleine Gespenst:1,Die kleine Hexe:1,Krabat:.6,Emil:.6,Pünktchen und Anton|Pünktchen|Anton:.4,Das doppelte Lottchen|Lottchen:.5,Urmel:.8,Wum:.3,Bernd das Brot:2,Pittiplatsch:1,Schnatterinchen:.4,Moppi:.1,Conni:2,Rabe Socke|Der kleine Rabe Socke:1,Lauras Stern|Laura:.5,Justus Jonas|Die drei ???:1,TKKG|Klößchen:.8,Hui Buh:.6,Tabaluga:1.5,Prinzessin Lillifee|Lillifee:.8,Käpt'n Blaubär|Blaubär:1.5,Hein Blöd:.8,Fix und Foxi:.5,Lupo:.1,Nick Knatterton:.2,Mecki:.1,Die Olchis|Olchi:.5,Hexe Lilli:.5,Karla Kolumna:.5,Willi:.5,Flip:.3,Peter Lustig:.8,Kasperl|Kasper:1,Ritter Rost:.5,Der kleine Drache Kokosnuss|Kokosnuss:.8,Elefant|Der Elefant:.3,Ente|Die Ente:.2,Felix|Hase Felix:.5,Das Neinhorn|Neinhorn:.3,Löwenzahn:.3,Ernie|Bert:.5,Samson:.2,Tiffy:.2",
+"Name a character from a German children's book, comic or kids' show.","Childhood"],
+["silvester","Nenne etwas, das in Deutschland zu Silvester gehört.","Feiertage",
+"Feuerwerk|Böller|Raketen|Böllern:25,Bleigießen|Wachsgießen:10,Dinner for One:8,Sekt:8,Raclette:6,Countdown:3,Fondue:3,Berliner|Krapfen|Pfannkuchen:3,Party:3,Vorsätze|gute Vorsätze:3,Wunderkerzen:2,Glücksbringer:1.5,Glücksschwein:1,Schornsteinfeger:.8,Kleeblatt:.8,Anstoßen:1,Küssen|Kuss:.8,Tischfeuerwerk:.6,Partyhütchen:.3,Luftschlangen:.4,Konfetti:.6,Neujahrskonzert:.2,Kracher:.3,Feuerzangenbowle:.5,Kartoffelsalat mit Würstchen|Würstchen:.4,Brandenburger Tor:.3,Mitternacht:.5,Glockenläuten|Glocken:.2,Bowle:.2,Blei:.2,Hufeisen:.2,Linsen:.1,Hering|Heringssalat:.1,Ausschlafen:.1,Kater:.4,Silvesterlauf:.1,Tanzen:.2,Fliegenpilz:.1",
+"Name something that's part of New Year's Eve in Germany.","Holidays"],
+["raststaette","Nenne etwas, das man an einer deutschen Autobahnraststätte findet.","Autobahn",
+"Toilette|Klo|WC:20,Tankstelle|Zapfsäule|Benzin:15,Kaffee:8,Sanifair:6,Currywurst:5,Parkplatz:4,LKW|Lastwagen:4,Bockwurst:2,Shop|Tankstellenshop:2,Snacks:1.5,Brötchen|belegte Brötchen:1.5,Burger King:2,McDonald's|McDonalds:2,Zeitung|Zeitschriften:1,Picknickbank|Bank|Bänke:1,Mülleimer:.8,Duschen|Dusche:.6,Spielplatz:.8,Schokoriegel:.5,Energy Drink:.4,Kaffeeautomat:.5,Restaurant:1,Autobahnkirche:.3,Luftdruck|Luft:.5,Waschanlage:.4,Trucker|LKW-Fahrer:.4,Wasser:.3,Tank & Rast|Tank und Rast:.3,Serways:.2,Bon|Wertbon|Sanifair-Bon:.5,Kiosk:.3,Hotel:.2,Ladesäule|E-Ladesäule:.5,Hund|Hundewiese:.1,Kaugummi:.1,Sonnenbrillen:.1,Rasthof:.5,Laugenbrezel|Brezel:.4,Kinderspielecke:.1,Handyladekabel:.05",
+"Name something you'd find at a German motorway service station.","Autobahn"],
+["bundes","Nenne ein Wort, das mit „Bundes“ anfängt.","Sprache",
+"Bundesliga:20,Bundestag:12,Bundeskanzler:8,Bundesland:8,Bundesregierung:5,Bundeswehr:5,Bundespräsident:5,Bundesrat:4,Bundesadler:2,Bundesstraße:2,Bundesverfassungsgericht:1.5,Bundesagentur für Arbeit|Bundesagentur:1,Bundesbank:1,Bundespolizei:1.5,Bundesjugendspiele:1.5,Bundesrepublik:2,Bundesminister:1,Bundesamt:.6,Bundesgerichtshof:.5,Bundesnachrichtendienst:.4,Bundeskriminalamt:.5,Bundestagswahl:.8,Bundesversammlung:.3,Bundesverdienstkreuz:.4,Bundesgartenschau:.3,Bundesbahn:.3,Bundesflagge:.3,Bundesheer:.2,Bundesbürger:.2,Bundeshauptstadt:.2,Bundesfreiwilligendienst:.2,Bundeshaushalt:.2,Bundesautobahn:.2,Bundesgesetzblatt:.05,Bundesgenosse:.05,Bundeslade:.03,Bundesstaat:.3,Bundeskabinett:.2,Bundesministerium:.3,Bundesanstalt:.1,Bundesgebiet:.1,Bundesrecht:.05,Bundestrainer:.5,Bundesligist:.1,Bundesschatzbrief:.02,Bundesdatenschutzgesetz:.02,Bundesverkehrsminister:.1,Bundesgesundheitsminister:.1,Bundeszentrale:.05",
+"Name a German word that starts with „Bundes“.","Language"],
+["biersorte","Nenne eine Biersorte.","Trinken",
+"Pils|Pilsner:20,Weizen|Weißbier|Hefeweizen:15,Helles:8,Export:4,Kölsch:6,Alt|Altbier:4,Bock|Bockbier:3,Dunkles|Dunkel:3,Radler|Alsterwasser:5,Märzen:1.5,Schwarzbier:1.5,Rauchbier:.8,Lager:1.5,Berliner Weiße:.8,Gose:.4,Kellerbier|Zwickel:.8,Doppelbock:.4,Eisbock:.2,Maibock:.2,Dinkelbier:.1,Roggenbier:.1,Kristallweizen:.5,Leichtbier:.3,Alkoholfreies|Alkoholfrei:.5,Diesel|Colabier|Cola-Bier:.4,Russ|Russn:.3,Weizenbock:.2,Festbier|Oktoberfestbier|Wiesnbier:.4,Landbier:.3,Zoigl:.1,Ungespundet:.05,Pale Ale:.3,IPA:.6,Stout:.4,Porter:.2,Ale:.3,Lambic:.05,Craft Beer:.3,Malzbier:.8,Fassbrause:.3,Zwickelbier:.05,Märzenbier:.1",
+"Name a type of beer.","Drinks"]
+];
+
 // Fragen für den Europa-Modus: [id, Frage DE, Kategorie DE, "Antwort|Alias:Prozent,…", Frage EN, Kategorie EN]
 const EU_Q = [
 ["eu-hauptstadt","Nenne eine europäische Hauptstadt.","Geografie",
@@ -569,15 +609,55 @@ const EU_Q = [
 "Name a European country with a cross on its flag.","Geography"]
 ];
 
+// Fragen im Krillion-Stil für Europa: nur europäische Antworten zählen
+const EU_K = [
+["eu-film","Nenne einen europäischen Film.","Film",
+"Ziemlich beste Freunde|Intouchables:10,Die fabelhafte Welt der Amélie|Amélie|Amelie:8,Das Boot:4,Good Bye Lenin!|Good Bye Lenin:4,Lola rennt:3,Das Leben ist schön|La vita è bella:5,Harry Potter:6,James Bond:5,Love Actually|Tatsächlich… Liebe:4,Notting Hill:3,Trainspotting:2,Mamma Mia!|Mamma Mia:3,Willkommen bei den Sch'tis|Sch'tis:2,Das fünfte Element:2,Léon – Der Profi|Leon der Profi:1.5,Asterix und Obelix|Asterix:3,Mr. Bean|Mr Bean:3,Cinema Paradiso:1,Der Untergang:2,Das Leben der Anderen:1.5,Im Westen nichts Neues:2,Slumdog Millionär|Slumdog Millionaire:1,Billy Elliot:.8,Vier Hochzeiten und ein Todesfall:.8,Shaun of the Dead:.6,Bridget Jones:1.5,The King's Speech:.6,Pans Labyrinth:.6,Volver:.3,Melancholia:.2,Das Fest|Festen:.15,Dancer in the Dark:.2,Paddington:1.5,Wallace & Gromit|Wallace und Gromit:.8,Monty Python:1,Das Parfum:1,Lock Stock and Two Smoking Barrels|Bube Dame König grAS:.4,Snatch:.6,Der Name der Rose:.8,Metropolis:.5,Nosferatu:.6,Taxi:.4,Der Schuh des Manitu:1,Fack ju Göhte:1,La Grande Bellezza:.15,Toni Erdmann:.3,Das Mädchen mit dem Perlenohrring:.2,Der Pianist:.5,Das Wunder von Bern:.3,1917:.5,Dunkirk:.4,Bohemian Rhapsody:.5,Brügge sehen… und sterben?|Brügge sehen und sterben:.3,Ein Fisch namens Wanda:.3,Sissi:.5,Drei Haselnüsse für Aschenbrödel|Aschenbrödel:2,Pippi Langstrumpf:1,Ronja Räubertochter:.5,Michel aus Lönneberga:.5,Die Olsenbande:.5,Triangle of Sadness:.1,Anatomie eines Falls:.15,Dogville:.2,Jagten|Die Jagd:.15",
+"Name a European film.","Film"],
+["eu-spiel","Nenne ein Videospiel aus Europa.","Games",
+"Minecraft:15,The Witcher|Witcher:8,Grand Theft Auto|GTA:8,Assassin's Creed|Assassins Creed:5,Cyberpunk 2077|Cyberpunk:4,Battlefield:4,Candy Crush:4,Angry Birds:4,Tomb Raider:3,Anno:3,Die Siedler|Siedler:2,Landwirtschafts-Simulator|Farming Simulator:2,Euro Truck Simulator:2,Clash of Clans:2,Clash Royale:1,Hitman:1.5,Rayman:1,Worms:1,Lemmings:.5,Mafia:.8,Crysis:1,Far Cry:1.5,Gothic:1,Kingdom Come: Deliverance|Kingdom Come:.6,Arma:.4,DayZ:.5,Dying Light:.6,Frostpunk:.3,S.T.A.L.K.E.R.|Stalker:.5,Metro 2033|Metro:.5,Tetris:1.5,Cities: Skylines|Cities Skylines:.6,Europa Universalis:.3,Hearts of Iron:.4,It Takes Two:.5,Valheim:.5,Goat Simulator:.4,Limbo:.4,Inside:.2,Fall Guys:.6,Football Manager:.6,Sea of Thieves:.4,LittleBigPlanet:.3,Max Payne:.4,Alan Wake:.3,Mount & Blade:.2,Commandos:.2,Blasphemous:.1,Tropico:.3,Monument Valley:.2,Two Point Hospital:.2,Moorhuhn:.6,Dead Island:.3,Just Dance:.4,Prince of Persia:.3,Brawl Stars:.6,Hay Day:.3,Subway Surfers:.8",
+"Name a video game made in Europe.","Games"],
+["eu-kohl","Nenne ein europäisches Gericht mit Kohl oder Kraut.","Essen",
+"Sauerkraut:20,Kohlroulade|Krautwickel|Kohlrouladen:12,Rotkohl|Blaukraut:6,Grünkohl|Grünkohl mit Pinkel:6,Bigos:5,Gołąbki|Golabki:2,Coleslaw|Krautsalat:5,Colcannon:1.5,Bubble and Squeak:1.5,Choucroute:2,Sarma:1.5,Schtschi|Kohlsuppe:1.5,Krautfleckerl:.5,Krautstrudel:.4,Pizzoccheri:.2,Ribollita:.4,Caldo Verde:.6,Boerenkool|Stamppot:.8,Szegediner Gulasch:.6,Rosenkohl:2,Wirsing|Wirsingrouladen:.8,Halušky|Haluschki:.3,Kapusniak|Kapuśniak:.2,Töltött káposzta:.15,Lahanodolmades:.05,Fårikål:.1,Zelňačka:.05,Bratwurst mit Sauerkraut:.4",
+"Name a European dish made with cabbage.","Food"],
+["eu-grenzfluss","Nenne einen Fluss, der durch mindestens zwei europäische Länder fließt.","Geografie",
+"Donau|Danube:30,Rhein|Rhine:25,Elbe:6,Oder:4,Mosel|Moselle:3,Inn:2,Maas|Meuse:2,Rhône|Rhone:2,Neiße|Neisse:1,Schelde|Scheldt:.8,Douro|Duero:.8,Tajo|Tejo|Tagus:.8,Minho|Miño:.2,Guadiana:.2,Dnepr|Dnipro|Dnieper:.6,Dnister|Dniester:.3,Pruth|Prut:.2,Theiß|Tisza:.4,Drau|Drava:.4,Save|Sava:.4,Mur:.3,March|Morava:.2,Bug:.2,Memel|Neman:.15,Düna|Daugava:.15,Narva:.05,Torne|Tornio:.05,Tessin|Ticino:.1,Saar:.5,Salzach:.2,Lech:.1,Isar:.1,Eger|Ohře:.05,Our:.05,Sauer|Sûre:.05,Struma:.05,Maritza|Evros:.05,Vardar:.05,Drina:.1,Una:.03",
+"Name a river that flows through at least two European countries.","Geography"],
+["eu-element","Nenne ein chemisches Element, das nach einem Land, einer Stadt oder einer Region in Europa benannt ist.","Wissenschaft",
+"Germanium:20,Francium:12,Polonium:12,Europium:10,Gallium:6,Darmstadtium:4,Hassium:3,Rhenium:3,Hafnium:2,Holmium:2,Lutetium:2,Ruthenium:2,Scandium:2,Thulium:1,Strontium:1,Ytterbium:1,Yttrium:1,Erbium:1,Terbium:1,Magnesium:1,Kupfer|Copper:.5,Dubnium:.5,Moscovium:.5,Mangan:.1",
+"Name a chemical element named after a European country, city or region.","Science"],
+["eu-kaiser","Nenne einen römischen Kaiser.","Geschichte",
+"Augustus:15,Nero:15,Caligula:8,Konstantin|Konstantin der Große|Constantine:6,Marc Aurel|Marcus Aurelius:6,Hadrian:5,Trajan:4,Claudius:4,Tiberius:3,Vespasian:2,Titus:2,Domitian:1.5,Commodus:2,Diokletian|Diocletian:1.5,Septimius Severus:.8,Caracalla:1,Elagabal|Heliogabal|Elagabalus:.4,Justinian:.6,Theodosius:.6,Galba:.2,Otho:.2,Vitellius:.2,Nerva:.4,Antoninus Pius:.5,Lucius Verus:.15,Valerian:.2,Aurelian:.3,Julian|Julian Apostata:.3,Valentinian:.15,Romulus Augustulus:.4,Maximinus Thrax:.1,Gordian:.1,Philippus Arabs:.05,Decius:.05,Probus:.05,Gallienus:.05,Maxentius:.1,Konstantin XI.:.03",
+"Name a Roman emperor.","History"],
+["eu-comic","Nenne eine Figur aus einem europäischen Comic oder Kinderbuch.","Kindheit",
+"Asterix:12,Obelix:8,Tim|Tintin:5,Struppi|Snowy:3,Pippi Langstrumpf|Pippi:6,Die Schlümpfe|Schlumpf|Schlümpfe:5,Papa Schlumpf:1,Schlumpfine:1,Gargamel:.8,Lucky Luke:4,Harry Potter:5,Pumuckl:2,Biene Maja:2,Heidi:2,Idefix:2,Miraculix:1.5,Kapitän Haddock|Haddock:1,Jolly Jumper:.5,Die Daltons|Daltons:.5,Gaston:.4,Spirou:.4,Marsupilami:.6,Michel aus Lönneberga|Michel:1,Mumins|Mumin|Mumintrolle:1,Pettersson:1,Findus:1,Nils Holgersson:1,Pinocchio:3,Peter Pan:2,Paddington:2,Winnie Puuh|Pu der Bär:2,Mr. Bean|Mr Bean:1,Wallace:.5,Gromit:.5,Shaun das Schaf|Shaun:.8,Alice:1,Sherlock Holmes:1,Max und Moritz:1,Werner:.8,Clever & Smart|Clever und Smart:.6,Isnogud:.3,Yakari:.4,Blake und Mortimer:.05,Corto Maltese:.05,Diabolik:.05,Nijntje|Miffy:.4,Barbapapa:.5,Babar:.4,Der kleine Prinz:1.5,Der kleine Nick:.3,Rasmus Klump|Petzi:.3,Bamse:.1,Ronja Räubertochter|Ronja:.5,Karlsson vom Dach|Karlsson:.5,Lotta:.2,Bibi Blocksberg:.8,Benjamin Blümchen:.8,Tabaluga:.4,Das Sams:.4,Jim Knopf:.6,Momo:.4,Räuber Hotzenplotz:.5,Grüffelo|Gruffalo:.6,Peppa Wutz|Peppa Pig:1,Thomas die Lokomotive:.5,Postman Pat|Postbote Pat:.2,Bob der Baumeister:.5,Teletubbies:.3",
+"Name a character from a European comic or children's book.","Childhood"],
+["eu-instrument","Nenne ein Musikinstrument, das typisch für ein europäisches Land ist.","Musik",
+"Dudelsack|Bagpipes:20,Alphorn:12,Akkordeon|Ziehharmonika|Schifferklavier:10,Balalaika:8,Mandoline:4,Bouzouki:4,Harfe:3,Gitarre|Flamencogitarre|Spanische Gitarre:5,Kastagnetten:3,Zither:2,Hackbrett:1,Mundharmonika:1.5,Drehleier:.6,Uilleann Pipes:.2,Bodhrán|Bodhran:.4,Tin Whistle:.4,Nyckelharpa:.1,Hardangerfiedel:.1,Zimbal|Cimbalom:.3,Tamburica:.1,Gusle:.1,Panflöte:.8,Kantele:.15,Portugiesische Gitarre|Fadogitarre:.3,Alpenhorn:.2,Blockflöte:.5,Violine|Geige:.8,Klavier:.5,Orgel:.3,Laute:.3,Tuba:.3,Trompete:.3,Dulcimer:.1,Okarina:.1,Waldhorn:.2,Fiddle:.3,Bandoneon:.2,Sackpfeife:.2,Glockenspiel:.1,Maultrommel:.1,Krummhorn:.03",
+"Name a musical instrument typical of a European country.","Music"],
+["eu-suess","Nenne eine Süßigkeit oder Schokolade aus Europa.","Essen",
+"Haribo|Gummibärchen:10,Milka:8,Toblerone:6,Lindt:6,Kinder|Kinderschokolade:5,Nutella:6,Ferrero Rocher:4,Ritter Sport:4,Mozartkugel|Mozartkugeln:3,KitKat|Kit Kat:3,Cadbury:2,Twix:2,Bounty:1.5,Smarties:1.5,After Eight:1,Maltesers:1,Raffaello:1.5,Toffifee:1.5,Merci:1,Manner|Manner Schnitten:1.5,Daim:1,Marabou:.4,Fazer:.4,Côte d'Or|Cote d'Or:.4,Leonidas:.3,Neuhaus:.2,Godiva:.3,Guylian:.3,Tony's Chocolonely|Tonys:.6,Stroopwafel:.6,Turrón|Turron:.4,Lakritz|Drop:1,Baci|Baci Perugina:.2,Pocket Coffee:.1,Werther's|Werthers:1,Mentos:1,Chupa Chups:.8,Fisherman's Friend:.4,Ricola:.6,Läkerol:.1,Kinder Bueno|Bueno:1.5,Duplo:.5,Hanuta:.6,Quality Street:.5,Celebrations:.3,Knoppers:.8,Maoam:.6,Trolli:.4,Katjes:.5,Ahoj-Brause:.2,Sachertorte:.3,Baklava:.4,Lokum|Türkischer Honig:.3,Marzipan|Lübecker Marzipan:1,Dominosteine:.2,Lebkuchen:.5",
+"Name a sweet or chocolate from Europe.","Food"],
+["eu-geschenk","Nenne eine Figur, die irgendwo in Europa an Weihnachten oder im Advent Geschenke bringt.","Feiertage",
+"Weihnachtsmann|Santa Claus:30,Christkind:20,Nikolaus|Sankt Nikolaus|St. Nikolaus:15,Sinterklaas:5,Befana|La Befana:3,Knecht Ruprecht:2,Père Noël:2,Father Christmas:2,Väterchen Frost|Ded Moroz:2,Julenisse|Nisse:1,Tomte|Jultomte:1,Joulupukki:.8,Heilige Drei Könige|Drei Könige|Los Reyes Magos:2,Olentzero:.2,Caga Tió|Tió de Nadal:.2,Yule Lads|Jólasveinar:.3,Snegurotschka|Schneeflöckchen:.3,Ježíšek|Jezulatko:.3,Mikulás:.2,Moș Crăciun|Mos Craciun:.1,Djed Mraz:.1,Agios Vasilis|Heiliger Basilius:.2,Pai Natal:.1,Papá Noel:.2",
+"Name a figure who brings presents at Christmas or in Advent somewhere in Europe.","Holidays"],
+["eu-musik","Nenne einen weltberühmten Musiker oder eine Band aus Europa.","Musik",
+"ABBA:10,The Beatles|Beatles:10,Queen:6,Rammstein:5,The Rolling Stones|Rolling Stones:4,Ed Sheeran:4,Adele:4,Coldplay:3,Elton John:3,David Bowie:2,Måneskin|Maneskin:2,Daft Punk:2,U2:2,Scorpions:1.5,Kraftwerk:1,Stromae:1,Avicii:1.5,Dua Lipa:2,Harry Styles:1.5,One Direction:2,Spice Girls:1.5,Oasis:2,Pink Floyd:2,Led Zeppelin:1.5,Black Sabbath:1,Depeche Mode:1.5,Modern Talking:1,Tokio Hotel:1,Amy Winehouse:1.5,Sting:.8,Phil Collins:1,Édith Piaf|Edith Piaf:1,Charles Aznavour:.4,Andrea Bocelli:.8,Eros Ramazzotti:.8,Laura Pausini:.3,Rosalía|Rosalia:.6,Julio Iglesias:.4,Enrique Iglesias:.5,Nena:.5,Falco:.5,DJ BoBo|DJ Bobo:.3,Roxette:.6,Ace of Base:.4,Europe:.3,Nightwish:.3,HIM:.2,Lordi:.3,Björk|Bjork:.6,Sigur Rós:.1,a-ha|A-ha:.6,Kygo:.4,Alan Walker:.4,Martin Garrix:.4,Tiësto|Tiesto:.4,Armin van Buuren:.2,David Guetta:.8,The Cure:.4,Muse:.4,Radiohead:.6,Arctic Monkeys:.8,Gorillaz:.4,Robbie Williams:1,Take That:.5,George Michael:.6,Mozart:.3,Beethoven:.3,Helene Fischer:.8,Udo Lindenberg:.3,Herbert Grönemeyer:.3,Loreen:.2,Nemo:.1,Lena:.3,Gigi D'Agostino:.2,Eiffel 65:.1"
+,"Name a world-famous musician or band from Europe.","Music"]
+];
+
 </script>
 <script>
 (function () {
 "use strict";
 const CFG = (typeof window.VOLLGAS_CONFIG === "object" && window.VOLLGAS_CONFIG) || {};
-const ALL_RAW = RAW.concat(typeof RAW_NEU !== "undefined" ? RAW_NEU : []);
-const ALL_EU = EU_Q.map(q => [q[0], q[1], q[2], q[3]]);
-const EU_EN = Object.fromEntries(EU_Q.map(q => [q[0], {text: q[4], cat: q[5]}]));
-const RETIRED = ["amt", "wiesn", "jugend", "firmen", "erfind", "kompon", "dichter"];
+const ALL_RAW = RAW.concat(typeof RAW_NEU !== "undefined" ? RAW_NEU : [], DE_K.map(q => [q[0], q[1], q[2], q[3]]));
+const ALL_EU = EU_Q.concat(EU_K).map(q => [q[0], q[1], q[2], q[3]]);
+const EU_EN = Object.fromEntries(EU_Q.concat(EU_K, DE_K).map(q => [q[0], {text: q[4], cat: q[5]}]));
+const RETIRED = ["amt", "wiesn", "jugend", "firmen", "erfind", "kompon", "dichter",
+  // reine Erdkunde-Fragen: nicht im Krillion-Stil
+  "staedte", "landeshst", "laender", "kennz", "nachbarn", "hamburg", "berlin", "bayern", "nrw", "ostsee", "ringbahn", "flüsse", "inseln", "berge", "namen", "parteien",
+  "eu-hauptstadt", "eu-eu", "eu-euro", "eu-binnen", "eu-millionen", "eu-meer", "eu-fluss", "eu-berg", "eu-insel", "eu-essen"];
 
 /* ---------- Texte ---------- */
 const I18N = {
@@ -890,20 +970,21 @@ function seeded(str) {
   return function () { h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; };
 }
 function shuffle(arr, rand) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-const EU_IDS = EU_Q.map(q => q[0]);
+const EU_IDS = ALL_EU.map(q => q[0]).filter(id => !RETIRED.includes(id));
 /* Tagesfragen ohne Wiederholung: Jeden Tag kommen die 7 Fragen dran, die am längsten nicht gefragt wurden.
    So kommt keine Frage zwei Tage hintereinander, und jede erst wieder, wenn der ganze Katalog durch ist. */
 const ROT_START = "2026-11-29";
 const dayNo = d => Math.round((Date.parse(d + "T00:00:00Z") - Date.parse(ROT_START + "T00:00:00Z")) / 864e5);
 // Was vor der Umstellung schon dran war (alte Auslosung), damit es nicht direkt wiederkommt
+// chronologisch, älteste zuerst: 28.11., 29.11. (alte Auslosung), 29.11. (erste Rotation)
 const HISTORY = {
-  de: [["bierreim","berlin","kompon","vereine","berge","grimm","laender"], ["bands","landeshst","staedte","woerter","kompon","haribo","doener"]],
-  eu: [["eu-f1","eu-cl","eu-hauptstadt","eu-auto","eu-eu","eu-esc","eu-mode"], ["eu-insel","eu-berg","eu-millionen","eu-f1","eu-mode","eu-cl","eu-essen"]]
+  de: [["bands","landeshst","staedte","woerter","kompon","haribo","doener"], ["bierreim","berlin","kompon","vereine","berge","grimm","laender"], ["schnee","autos","sehens","suess","gerichte","praes","hamburg"]],
+  eu: [["eu-insel","eu-berg","eu-millionen","eu-f1","eu-mode","eu-cl","eu-essen"], ["eu-f1","eu-cl","eu-hauptstadt","eu-auto","eu-eu","eu-esc","eu-mode"], ["eu-fluss","eu-euro","eu-vulkan","eu-bauwerk","eu-kreuz","eu-tier","eu-sprache"]]
 };
 function rotation(ids, mode, date) {
   const last = {};
   ids.forEach(id => { last[id] = -1e9; });
-  HISTORY[mode].forEach((day, i) => day.forEach(id => { if (id in last) last[id] = -2 + i; })); // [heute alt = -2, gestern = -1]
+  const H = HISTORY[mode]; H.forEach((day, i) => day.forEach(id => { if (id in last) last[id] = i - H.length; }));
   const n = Math.max(0, dayNo(date));
   let pick = [];
   for (let d = 0; d <= n; d++) {

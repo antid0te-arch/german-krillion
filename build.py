@@ -6,7 +6,9 @@ import pathlib
 R = pathlib.Path(__file__).parent
 src = lambda n: (R / "src" / n).read_text(encoding="utf8")
 style, body = src("style.css"), src("body.html")
-data = "\n".join(src(n) for n in ["data-de.js", "data-de-neu.js", "data-europa.js"])
+import re as _re
+data = "\n".join(src(n) for n in ["data-de.js", "data-de-neu.js", "data-de-krillion.js", "data-europa.js", "data-eu-krillion.js"])
+data = _re.sub(r',[^,"]*\? :\.0', '', data)  # Notizen wie "Snickers? :.0" entfernen
 app = src("app.js")
 FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap">'
 def scripts(extra=""):
