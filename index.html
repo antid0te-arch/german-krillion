@@ -255,6 +255,42 @@ td.n, th.n { text-align: right; white-space: nowrap; }
   .route .done, .route .car, .drawer, .gauge .needle { transition: none; }
   .flashbox.go { animation: none; }
 }
+
+/* Ergebnis-Karte */
+.scorecard { background: radial-gradient(120% 80% at 50% 0%, #2a3350 0%, #151925 60%, #0f1219 100%); color: #f2f3ef; border-radius: 16px; padding: 18px 18px 16px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 12px 30px rgba(0,0,0,.25); position: relative; overflow: hidden; }
+.scorecard::before { content: ""; position: absolute; inset: 0 0 auto; height: 5px; background: linear-gradient(90deg, #16181a 0 33.3%, #d0251c 33.3% 66.6%, #f2b705 66.6%); }
+.mode-eu .scorecard::before { background: linear-gradient(90deg, #1f3f99, #f2c200, #1f3f99); }
+.sc-head { display: flex; justify-content: space-between; gap: 10px; font-family: var(--display); font-weight: 600; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: rgba(242,243,239,.7); }
+.sc-total { font-family: var(--display); font-weight: 800; font-size: clamp(3.4rem, 15vw, 5rem); line-height: .95; margin-top: 8px; font-variant-numeric: tabular-nums; }
+.sc-total small { font-size: .32em; color: rgba(242,243,239,.65); margin-left: 6px; letter-spacing: .02em; }
+.sc-where { margin: 6px 0 14px; color: rgba(242,243,239,.85); font-size: .98rem; }
+.tiles { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.tile { position: relative; aspect-ratio: 3 / 4; border-radius: 10px; background: var(--tc); color: #111; display: grid; align-content: center; justify-items: center; gap: 2px; font-family: var(--display); line-height: 1; box-shadow: inset 0 -4px 0 rgba(0,0,0,.18), 0 4px 12px color-mix(in srgb, var(--tc) 40%, transparent); animation: tileIn .5s cubic-bezier(.2,1.5,.4,1) both; min-width: 0; }
+.tile .tf { font-size: 1rem; }
+.tile .tn { font-size: .62rem; font-weight: 600; opacity: .7; }
+.tile .tk { font-weight: 800; font-size: clamp(.85rem, 3.6vw, 1.25rem); font-variant-numeric: tabular-nums; }
+.tile .tt { font-size: .55rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; opacity: .8; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 2px; }
+@media (max-width: 520px) { .tile .tt { display: none; } }
+.tile.t-legend { box-shadow: inset 0 -4px 0 rgba(0,0,0,.18), 0 0 18px rgba(255,178,31,.7); }
+.tile.wrong { background: repeating-linear-gradient(135deg, #f2b705 0 7px, #1d2026 7px 14px); color: #fff; box-shadow: none; }
+.tile.wrong .tk { background: #1d2026; padding: 2px 5px; border-radius: 4px; }
+.tile.wrong .tn, .tile.wrong .tf { background: #1d2026; padding: 1px 4px; border-radius: 4px; opacity: 1; }
+@keyframes tileIn { from { opacity: 0; transform: translateY(14px) scale(.7); } to { opacity: 1; transform: none; } }
+.tally { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 12px; font-size: .85rem; color: rgba(242,243,239,.85); }
+.tally span { display: inline-flex; align-items: center; gap: 5px; }
+.tally i { width: 10px; height: 10px; border-radius: 50%; background: var(--tc); display: inline-block; }
+.sharerow { margin-top: 14px; }
+.ans-title { display: block; margin: 18px 0 8px; }
+.answers { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ans { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--glass-strong); border: 1px solid var(--line); border-left: 5px solid var(--tc); }
+.ans .aq { grid-column: 1 / -1; font-size: .82rem; color: var(--muted); }
+.ans .aa { font-family: var(--display); font-weight: 800; font-size: 1.2rem; line-height: 1.15; min-width: 0; overflow-wrap: anywhere; }
+.ans .aa.miss { color: var(--muted); font-weight: 600; font-size: 1rem; }
+.ans .ar { display: flex; align-items: center; gap: 8px; }
+.ans .akm { font-family: var(--display); font-weight: 800; font-variant-numeric: tabular-nums; min-width: 3.2em; text-align: right; }
+.ans .friends { grid-column: 1 / -1; }
+.share-src { position: absolute; left: -9999px; top: 0; white-space: pre-wrap; }
+@media (prefers-reduced-motion: reduce) { .tile { animation: none; } }
 </style>
 </head>
 <body>
@@ -361,20 +397,23 @@ td.n, th.n { text-align: right; white-space: nowrap; }
       </section>
 
       <section id="vResult" hidden>
-        <span class="label" id="resLabel"></span>
-        <div class="total" id="resTotal"></div>
-        <p class="hint" id="resWhere"></p>
-        <div class="tablewrap"><table>
-          <thead><tr><th data-i="thQ"></th><th data-i="thA"></th><th data-i="thR"></th><th class="n">km</th></tr></thead>
-          <tbody id="resRows"></tbody>
-        </table></div>
-        <div class="share" id="shareText"></div>
-        <div class="row">
-          <button type="button" class="cta" id="copyBtn" data-i="copy"></button>
-                    <button type="button" class="ghost" id="switchBtn2" data-i="switchMode"></button>
+        <div class="scorecard" id="scorecard">
+          <div class="sc-head"><span class="sc-label" id="resLabel"></span><span class="sc-mode" id="resMode"></span></div>
+          <div class="sc-total" id="resTotal"></div>
+          <p class="sc-where" id="resWhere"></p>
+          <div class="tiles" id="resTiles"></div>
+          <div class="tally" id="resTally"></div>
+        </div>
+        <div class="row sharerow">
+          <button type="button" class="cta" id="shareBtn" data-i="share"></button>
+          <button type="button" class="ghost" id="copyBtn" data-i="copyText"></button>
+          <button type="button" class="ghost small" id="switchBtn2" data-i="switchMode"></button>
         </div>
         <div class="toast" id="copyToast" role="status"></div>
         <p class="countdown" aria-live="off"></p>
+        <span class="label ans-title" data-i="yourAnswers"></span>
+        <ol class="answers" id="resRows"></ol>
+        <pre class="share-src" id="shareText" aria-hidden="true"></pre>
       </section>
 
       <section id="vInstall" hidden>
@@ -724,6 +763,7 @@ de: {
   bau: "BAUSTELLE", bauSub: "Antwort ungültig", endHere: "Endstation für heute", goalSign: "Ziel erreicht!",
   pct: "{p} der Spieler", pctMin: "ab {a}", pctRange: "{a} bis {b}", pctMax: "unter {a}",
   sceneDe: "Animation: dein Auto fährt über die Autobahn Richtung München", sceneEu: "Animation: dein Auto fährt durch europäische Hauptstädte",
+  share: "Teilen", copyText: "Text kopieren", yourAnswers: "Deine Antworten", shared: "Geteilt!", correctN: "{n} von 7 richtig", mDe: "Deutschland", mEu: "Europa", shareFail: "Teilen geht hier nicht, Text ist kopiert.",
   install: "App installieren", iosHead: "Vollgas auf den Home-Bildschirm", iosStep1: "Tippe unten in Safari auf das Teilen-Symbol (Quadrat mit Pfeil nach oben).", iosStep2: "Wähle „Zum Home-Bildschirm“.", iosStep3: "Tippe auf „Hinzufügen“. Vollgas startet dann wie eine App, ohne Browserleiste.", back: "Zurück", installed: "Installiert!",
   sign1: "A7 · Frage {n}", impressum: "Impressum", privacy: "Datenschutz", guest: "Gast"
 },
@@ -771,6 +811,7 @@ en: {
   bau: "ROADWORKS", bauSub: "Answer not valid", endHere: "End of the road today", goalSign: "You made it!",
   pct: "{p} of players", pctMin: "{a} or more", pctRange: "{a} to {b}", pctMax: "under {a}",
   sceneDe: "Animation: your car drives along the Autobahn towards Munich", sceneEu: "Animation: your car drives through European capitals",
+  share: "Share", copyText: "Copy text", yourAnswers: "Your answers", shared: "Shared!", correctN: "{n} of 7 right", mDe: "Germany", mEu: "Europe", shareFail: "Sharing isn't available here, text copied instead.",
   install: "Install app", iosHead: "Add Vollgas to your home screen", iosStep1: "In Safari, tap the Share icon (square with an arrow pointing up).", iosStep2: "Choose “Add to Home Screen”.", iosStep3: "Tap “Add”. Vollgas then opens like an app, without the browser bar.", back: "Back", installed: "Installed!",
   sign1: "A7 · Question {n}", impressum: "Legal notice", privacy: "Privacy", guest: "Guest"
 }};
@@ -1802,9 +1843,18 @@ function next() {
   if (!S.train) saveResult(S.mode, S.results);
   showResult(true);
 }
+function resultSummary() {
+  const km = kmOf(S.results), c = lastCity(km), eu = S.mode === "eu";
+  const right = S.results.filter(r => r.pts > 0).length;
+  const counts = TIERS.map(x => S.results.filter(r => r.pts > 0 && tierByPts(r.pts) === x).length);
+  const wrong = S.results.filter(r => r.pts === 0).length;
+  const where = eu ? t("correctN", {n: right}) : (km >= ROUTE_MAX ? t("allWay") : t("reached", {c: cityLabel(c[0])}));
+  const head = "Vollgas " + (eu ? t("mEu") : t("mDe")) + " · " + (lang === "en" ? "Day " : "Tag ") + roundNo;
+  return { km, c, eu, right, counts, wrong, where, head };
+}
 function showResult(animate) {
   show("result");
-  const km = kmOf(S.results), c = lastCity(km), eu = S.mode === "eu";
+  const R = resultSummary(), { km, c, eu } = R;
   setProgress(km, 6);
   if (animate) {
     Scene.cruise(eu ? 30 : (km >= ROUTE_MAX ? 0 : 40));
@@ -1812,45 +1862,113 @@ function showResult(animate) {
     else Scene.sign(km >= ROUTE_MAX ? cityLabel("München").toUpperCase() : cityLabel(c[0]).toUpperCase(), km >= ROUTE_MAX ? t("goalSign") : t("endHere"));
     if (km >= 500) setTimeout(() => Scene.celebrate(km >= 650 ? "legend" : "epic"), 400);
   }
-  $("resLabel").textContent = S.train ? t("resPractice") : t("resLabel", {n: roundNo});
+  $("resLabel").textContent = (lang === "en" ? "Day " : "Tag ") + roundNo;
+  $("resMode").textContent = "Vollgas · " + (eu ? t("mEu") : t("mDe"));
   const tot = $("resTotal"); tot.textContent = "";
   const num = document.createElement("span"); tot.appendChild(num);
-  const sm = document.createElement("small"); sm.textContent = t("ofKm"); tot.appendChild(sm);
+  const sm = document.createElement("small"); sm.textContent = t("ofKm").trim(); tot.appendChild(sm);
   if (animate && !reduceMotion) { const t0 = performance.now(); const step = (now) => { const f = Math.min(1, (now - t0) / 1100); num.textContent = Math.round(km * (1 - Math.pow(1 - f, 3))); if (f < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
   else num.textContent = km;
-  if (eu) $("resWhere").textContent = t("euRes", {n: S.results.filter(r => r.pts > 0).length});
-  else { const n = nextCity(km); $("resWhere").textContent = km >= ROUTE_MAX ? t("allWay") : t("reached", {c: cityLabel(c[0])}) + (n ? t("missing", {c: cityLabel(n[0]), km: n[1] - km}) : ""); }
+  if (eu) $("resWhere").textContent = R.where;
+  else { const n = nextCity(km); $("resWhere").textContent = R.where + (km < ROUTE_MAX && n ? t("missing", {c: cityLabel(n[0]), km: n[1] - km}) : ""); }
+  // Kacheln
+  const tiles = $("resTiles"); tiles.textContent = "";
+  S.results.forEach((r, i) => {
+    const x = r.pts > 0 ? tierByPts(r.pts) : null;
+    const d = document.createElement("div"); d.className = "tile" + (x ? " t-" + x.key : " wrong");
+    if (x) d.style.setProperty("--tc", TIER_RGB[x.key]);
+    d.style.animationDelay = (animate ? 250 + i * 110 : 0) + "ms";
+    d.title = x ? tName(x) : t("bWrong");
+    const top = document.createElement("span"); top.className = eu ? "tf" : "tn"; top.textContent = eu ? CBY[S.places[i]].flag : String(i + 1);
+    const k = document.createElement("span"); k.className = "tk"; k.textContent = x ? "+" + KM(r.pts) : "0";
+    const tt = document.createElement("span"); tt.className = "tt"; tt.textContent = x ? tName(x) : t("bWrong");
+    d.append(top, k, tt); tiles.appendChild(d);
+  });
+  // Zusammenfassung nach Stufen
+  const tally = $("resTally"); tally.textContent = "";
+  TIERS.slice().reverse().forEach(x => { const n = R.counts[x.i]; if (!n) return; const s = document.createElement("span"); const dot = document.createElement("i"); dot.style.setProperty("--tc", TIER_RGB[x.key]); s.append(dot, n + "× " + tName(x)); tally.appendChild(s); });
+  if (R.wrong) { const s = document.createElement("span"); const dot = document.createElement("i"); dot.style.setProperty("--tc", "#ff6a00"); s.append(dot, R.wrong + "× " + t("bWrong")); tally.appendChild(s); }
   renderRows();
-  const marks = S.results.map((r, i) => (eu ? CBY[S.places[i]].flag : "") + (r.pts === 0 ? "🚧" : tierByPts(r.pts).emoji)).join(eu ? " " : "");
-  const head = "🏎️ Vollgas " + (eu ? (lang === "en" ? "Europe" : "Europa") : (lang === "en" ? "Germany" : "Deutschland")) + " · " + (S.train ? t("practice") : (lang === "en" ? "Day " : "Tag ") + roundNo);
-  const url = CFG.publicUrl ? "\n" + CFG.publicUrl : "";
-  $("shareText").textContent = head + "\n" + marks + "\n" + km + " km" + (eu ? "" : " · " + (lang === "en" ? "to " : "bis ") + cityLabel(km >= ROUTE_MAX ? "München" : c[0])) + url;
+  const tallyTxt = TIERS.slice().reverse().filter(x => R.counts[x.i]).map(x => R.counts[x.i] + "× " + tName(x)).concat(R.wrong ? [R.wrong + "× " + t("bWrong")] : []).join(" · ");
+  $("shareText").textContent = R.head + "\n" + km + " km · " + (eu ? t("correctN", {n: R.right}) : (lang === "en" ? "to " : "bis ") + cityLabel(km >= ROUTE_MAX ? "München" : c[0])) + "\n" + tallyTxt + (CFG.publicUrl ? "\n" + CFG.publicUrl : "");
   $("copyToast").textContent = "";
 }
 function renderRows() {
   if (S.view !== "result") return;
-  const tb = $("resRows"); tb.textContent = "";
+  const ol = $("resRows"); ol.textContent = "";
   S.results.forEach((r, i) => {
-    const q = QBYID[r.qid];
-    const tr = document.createElement("tr");
-    const td1 = document.createElement("td"); td1.textContent = qText(q);
-    const td2 = document.createElement("td"); td2.textContent = r.name || (r.input ? "„" + r.input + "“ 🚧" : "–");
+    const q = QBYID[r.qid], x = r.pts > 0 ? tierByPts(r.pts) : null;
+    const li = document.createElement("li"); li.className = "ans"; li.style.setProperty("--tc", x ? TIER_RGB[x.key] : "#ff6a00");
+    const aq = document.createElement("div"); aq.className = "aq"; aq.textContent = (i + 1) + " · " + qText(q);
+    const aa = document.createElement("div"); aa.className = "aa" + (r.name ? "" : " miss");
+    aa.textContent = r.name || (r.tries && r.tries.length ? r.tries.join(", ") : (r.input || "—"));
+    const ar = document.createElement("div"); ar.className = "ar";
+    const pill = document.createElement("span"); pill.className = "pill";
+    if (x) { pill.style.setProperty("--tc", x.css); pill.textContent = tName(x); } else { pill.style.setProperty("--tc", "var(--muted)"); pill.textContent = t("bWrong"); }
+    const akm = document.createElement("span"); akm.className = "akm"; akm.textContent = (x ? "+" : "") + KM(r.pts) + " km";
+    ar.append(pill, akm);
+    li.append(aq, aa, ar);
     if (!S.train && backend !== "local") {
       const key = dayKey(S.mode);
       const others = players.filter(p => p.id !== myId && p.tage && p.tage[key] && p.tage[key].antworten).map(p => {
         const a = p.tage[key].antworten[i];
-        return a && a.q === r.qid ? nameOf(p) + ": " + (a.n || "🚧") + " (" + KM(a.p) + " km)" : null;
+        return a && a.q === r.qid ? nameOf(p) + ": " + (a.n || "–") + " (" + KM(a.p) + " km)" : null;
       }).filter(Boolean).slice(0, 12);
-      if (others.length) { const d = document.createElement("div"); d.className = "friends"; d.textContent = others.join(" · "); td2.appendChild(d); }
+      if (others.length) { const d = document.createElement("div"); d.className = "friends"; d.textContent = others.join(" · "); li.appendChild(d); }
     }
-    const td3 = document.createElement("td");
-    const pill = document.createElement("span"); pill.className = "pill";
-    const x = r.pts > 0 ? tierByPts(r.pts) : null;
-    if (x) { pill.style.setProperty("--tc", x.css); pill.textContent = tName(x); } else { pill.classList.add("none"); pill.textContent = "–"; }
-    td3.appendChild(pill);
-    const td4 = document.createElement("td"); td4.className = "n"; td4.textContent = KM(r.pts);
-    tr.append(td1, td2, td3, td4); tb.appendChild(tr);
+    ol.appendChild(li);
   });
+}
+/* Ergebnisbild zum Teilen */
+async function shareImage() {
+  const R = resultSummary(), W = 1080, H = 1350;
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const g = cv.getContext("2d");
+  try { await Promise.all([document.fonts.load("800 100px 'Barlow Semi Condensed'"), document.fonts.load("600 40px 'Barlow'")]); } catch (e) {}
+  const D = "'Barlow Semi Condensed', 'Arial Narrow', sans-serif", B = "'Barlow', Arial, sans-serif";
+  const bg = g.createRadialGradient(W / 2, 0, 50, W / 2, 300, 1300); bg.addColorStop(0, "#2c3656"); bg.addColorStop(.55, "#151925"); bg.addColorStop(1, "#0d1017");
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  if (R.eu) { g.fillStyle = "#1f3f99"; g.fillRect(0, 0, W, 18); g.fillStyle = "#f2c200"; for (let i = 0; i < 12; i++) { g.beginPath(); g.arc(90 + i * 82, 9, 5, 0, 7); g.fill(); } }
+  else { ["#16181a", "#d0251c", "#f2b705"].forEach((c, i) => { g.fillStyle = c; g.fillRect(i * W / 3, 0, W / 3 + 1, 18); }); }
+  g.fillStyle = "#f2f3ef"; g.textBaseline = "alphabetic";
+  g.font = "800 120px " + D; g.fillText("VOLL", 80, 200); const w1 = g.measureText("VOLL").width;
+  g.fillStyle = R.eu ? "#6f95ff" : "#ff5a4e"; g.fillText("GAS", 80 + w1, 200);
+  g.fillStyle = "rgba(242,243,239,.7)"; g.font = "600 40px " + D; g.fillText((R.eu ? t("mEu") : t("mDe")).toUpperCase() + "  ·  " + (lang === "en" ? "DAY " : "TAG ") + roundNo, 84, 262);
+  g.fillStyle = "#f2f3ef"; g.font = "800 300px " + D; const kmTxt = String(R.km); g.fillText(kmTxt, 74, 590);
+  const kw = g.measureText(kmTxt).width; g.font = "800 90px " + D; g.fillStyle = "rgba(242,243,239,.7)"; g.fillText("km", 100 + kw, 590);
+  g.fillStyle = "rgba(242,243,239,.9)"; g.font = "600 48px " + B;
+  g.fillText(R.eu ? t("correctN", {n: R.right}) : (R.km >= ROUTE_MAX ? (lang === "en" ? "All the way to Munich!" : "Bis nach München!") : t("reached", {c: cityLabel(R.c[0])})), 84, 670);
+  const tw = 122, gap = 16, x0 = (W - (7 * tw + 6 * gap)) / 2, y0 = 760, th = 170;
+  S.results.forEach((r, i) => {
+    const x = r.pts > 0 ? tierByPts(r.pts) : null, X = x0 + i * (tw + gap);
+    g.save(); g.beginPath(); g.roundRect ? g.roundRect(X, y0, tw, th, 20) : g.rect(X, y0, tw, th); g.clip();
+    if (x) { g.fillStyle = TIER_RGB[x.key]; g.fillRect(X, y0, tw, th); g.fillStyle = "rgba(0,0,0,.18)"; g.fillRect(X, y0 + th - 10, tw, 10); }
+    else { g.fillStyle = "#1d2026"; g.fillRect(X, y0, tw, th); g.strokeStyle = "#f2b705"; g.lineWidth = 12; for (let k = -th; k < tw + th; k += 30) { g.beginPath(); g.moveTo(X + k, y0); g.lineTo(X + k - th, y0 + th); g.stroke(); } }
+    g.restore();
+    g.textAlign = "center"; g.fillStyle = x ? "#111" : "#fff"; g.font = "800 50px " + D;
+    const ky = R.eu ? y0 + 135 : y0 + th / 2 + 18;
+    if (!x) { g.fillStyle = "#1d2026"; g.fillRect(X + tw / 2 - 32, ky - 44, 64, 54); g.fillStyle = "#fff"; }
+    g.fillText(x ? "+" + KM(r.pts) : "0", X + tw / 2, ky);
+    if (R.eu) { g.font = "40px sans-serif"; g.fillText(CBY[S.places[i]].flag, X + tw / 2, y0 + 62); }
+    g.textAlign = "left";
+  });
+  let ly = 1030; g.font = "600 40px " + B;
+  const items = TIERS.slice().reverse().filter(x => R.counts[x.i]).map(x => [TIER_RGB[x.key], R.counts[x.i] + "× " + tName(x)]).concat(R.wrong ? [["#ff6a00", R.wrong + "× " + t("bWrong")]] : []);
+  let lx = 84;
+  items.forEach(([c, txt]) => { const w = g.measureText(txt).width + 60; if (lx + w > W - 60) { lx = 84; ly += 60; } g.fillStyle = c; g.beginPath(); g.arc(lx + 14, ly - 14, 14, 0, 7); g.fill(); g.fillStyle = "rgba(242,243,239,.9)"; g.fillText(txt, lx + 40, ly); lx += w + 20; });
+  g.fillStyle = "rgba(242,243,239,.55)"; g.font = "600 36px " + B; g.fillText(CFG.publicUrl ? CFG.publicUrl.replace(/^https?:\/\//, "").replace(/\/$/, "") : (lang === "en" ? "The quiz for rare answers" : "Das Quiz für seltene Antworten"), 84, H - 80);
+  const blob = await new Promise(res => cv.toBlob(res, "image/png"));
+  const text = $("shareText").textContent;
+  const file = blob ? new File([blob], "vollgas-" + TODAY + ".png", {type: "image/png"}) : null;
+  if (file && navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file], text, title: "Vollgas"}); return "shared"; }
+  if (navigator.share) { await navigator.share({text, title: "Vollgas"}); return "shared"; }
+  throw new Error("no-share");
+}
+function copyText(msgKey) {
+  const text = $("shareText").textContent;
+  const ok = () => { $("copyToast").textContent = t(msgKey || "copied"); };
+  const fallback = () => { const r = document.createRange(); r.selectNodeContents($("shareText")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); try { document.execCommand("copy"); ok(); } catch (e) { $("copyToast").textContent = t("copySel"); } };
+  try { navigator.clipboard.writeText(text).then(ok, fallback); } catch (e) { fallback(); }
 }
 
 /* ---------- Ereignisse ---------- */
@@ -1866,11 +1984,10 @@ $("boardBtn").onclick = () => openBoard(true);
 $("closeBoard").onclick = () => openBoard(false);
 $("scrim").onclick = () => openBoard(false);
 document.addEventListener("keydown", e => { if (e.key === "Escape") openBoard(false); });
-$("copyBtn").onclick = () => {
-  const text = $("shareText").textContent;
-  const ok = () => { $("copyToast").textContent = t("copied"); };
-  const fallback = () => { const r = document.createRange(); r.selectNodeContents($("shareText")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $("copyToast").textContent = t("copySel"); };
-  try { navigator.clipboard.writeText(text).then(ok, fallback); } catch (e) { fallback(); }
+$("copyBtn").onclick = () => copyText();
+$("shareBtn").onclick = async () => {
+  try { const r = await shareImage(); if (r === "shared") $("copyToast").textContent = t("shared"); }
+  catch (e) { if (e && e.name === "AbortError") return; copyText("shareFail"); }
 };
 $("tabDe").onclick = () => setTab("de");
 $("tabEu").onclick = () => setTab("eu");

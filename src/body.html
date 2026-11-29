@@ -101,20 +101,23 @@
       </section>
 
       <section id="vResult" hidden>
-        <span class="label" id="resLabel"></span>
-        <div class="total" id="resTotal"></div>
-        <p class="hint" id="resWhere"></p>
-        <div class="tablewrap"><table>
-          <thead><tr><th data-i="thQ"></th><th data-i="thA"></th><th data-i="thR"></th><th class="n">km</th></tr></thead>
-          <tbody id="resRows"></tbody>
-        </table></div>
-        <div class="share" id="shareText"></div>
-        <div class="row">
-          <button type="button" class="cta" id="copyBtn" data-i="copy"></button>
-                    <button type="button" class="ghost" id="switchBtn2" data-i="switchMode"></button>
+        <div class="scorecard" id="scorecard">
+          <div class="sc-head"><span class="sc-label" id="resLabel"></span><span class="sc-mode" id="resMode"></span></div>
+          <div class="sc-total" id="resTotal"></div>
+          <p class="sc-where" id="resWhere"></p>
+          <div class="tiles" id="resTiles"></div>
+          <div class="tally" id="resTally"></div>
+        </div>
+        <div class="row sharerow">
+          <button type="button" class="cta" id="shareBtn" data-i="share"></button>
+          <button type="button" class="ghost" id="copyBtn" data-i="copyText"></button>
+          <button type="button" class="ghost small" id="switchBtn2" data-i="switchMode"></button>
         </div>
         <div class="toast" id="copyToast" role="status"></div>
         <p class="countdown" aria-live="off"></p>
+        <span class="label ans-title" data-i="yourAnswers"></span>
+        <ol class="answers" id="resRows"></ol>
+        <pre class="share-src" id="shareText" aria-hidden="true"></pre>
       </section>
 
       <section id="vInstall" hidden>
