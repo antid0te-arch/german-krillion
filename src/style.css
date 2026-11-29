@@ -270,3 +270,13 @@ td.n, th.n { text-align: right; white-space: nowrap; }
 .ans .friends { grid-column: 1 / -1; }
 .share-src { position: absolute; left: -9999px; top: 0; white-space: pre-wrap; }
 @media (prefers-reduced-motion: reduce) { .tile { animation: none; } }
+
+.sc-rank { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.12); display: grid; gap: 8px; }
+.sc-rank:empty { display: none; }
+.rk-main { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.rk-main b { font-family: var(--display); font-weight: 800; font-size: 2rem; line-height: 1; color: #ffd166; font-variant-numeric: tabular-nums; }
+.rk-main span { color: rgba(242,243,239,.9); }
+.rk-bar { height: 8px; border-radius: 4px; background: rgba(255,255,255,.12); overflow: hidden; }
+.rk-bar i { display: block; height: 100%; width: 0; border-radius: 4px; background: linear-gradient(90deg, #3d7ef0, #a35ce8, #ffb21f); transition: width 1.2s cubic-bezier(.3,.7,.2,1); }
+.rk-sub { font-size: .85rem; color: rgba(242,243,239,.7); }
+@media (prefers-reduced-motion: reduce) { .rk-bar i { transition: none; } }

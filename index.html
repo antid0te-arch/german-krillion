@@ -291,6 +291,16 @@ td.n, th.n { text-align: right; white-space: nowrap; }
 .ans .friends { grid-column: 1 / -1; }
 .share-src { position: absolute; left: -9999px; top: 0; white-space: pre-wrap; }
 @media (prefers-reduced-motion: reduce) { .tile { animation: none; } }
+
+.sc-rank { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.12); display: grid; gap: 8px; }
+.sc-rank:empty { display: none; }
+.rk-main { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.rk-main b { font-family: var(--display); font-weight: 800; font-size: 2rem; line-height: 1; color: #ffd166; font-variant-numeric: tabular-nums; }
+.rk-main span { color: rgba(242,243,239,.9); }
+.rk-bar { height: 8px; border-radius: 4px; background: rgba(255,255,255,.12); overflow: hidden; }
+.rk-bar i { display: block; height: 100%; width: 0; border-radius: 4px; background: linear-gradient(90deg, #3d7ef0, #a35ce8, #ffb21f); transition: width 1.2s cubic-bezier(.3,.7,.2,1); }
+.rk-sub { font-size: .85rem; color: rgba(242,243,239,.7); }
+@media (prefers-reduced-motion: reduce) { .rk-bar i { transition: none; } }
 </style>
 </head>
 <body>
@@ -403,6 +413,7 @@ td.n, th.n { text-align: right; white-space: nowrap; }
           <p class="sc-where" id="resWhere"></p>
           <div class="tiles" id="resTiles"></div>
           <div class="tally" id="resTally"></div>
+          <div class="sc-rank" id="resRank"></div>
         </div>
         <div class="row sharerow">
           <button type="button" class="cta" id="shareBtn" data-i="share"></button>
@@ -763,6 +774,7 @@ de: {
   bau: "BAUSTELLE", bauSub: "Antwort ungültig", endHere: "Endstation für heute", goalSign: "Ziel erreicht!",
   pct: "{p} der Spieler", pctMin: "ab {a}", pctRange: "{a} bis {b}", pctMax: "unter {a}",
   sceneDe: "Animation: dein Auto fährt über die Autobahn Richtung München", sceneEu: "Animation: dein Auto fährt durch europäische Hauptstädte",
+  betterThan: "besser als {p} % der Spieler heute", rankOf: "Platz {r} von {n}", allTimeRank: "Insgesamt {km} km: besser als {p} % aller Spieler (Platz {r} von {n})", allTimeSolo: "Insgesamt {km} km", fewPlayers: "Sobald heute noch andere gefahren sind, siehst du hier, wie viel Prozent du schlägst.", noShared: "Der Vergleich mit allen Spielern braucht die gemeinsame Rangliste.", best: "Bestwert heute!",
   share: "Teilen", copyText: "Text kopieren", yourAnswers: "Deine Antworten", shared: "Geteilt!", correctN: "{n} von 7 richtig", mDe: "Deutschland", mEu: "Europa", shareFail: "Teilen geht hier nicht, Text ist kopiert.",
   install: "App installieren", iosHead: "Vollgas auf den Home-Bildschirm", iosStep1: "Tippe unten in Safari auf das Teilen-Symbol (Quadrat mit Pfeil nach oben).", iosStep2: "Wähle „Zum Home-Bildschirm“.", iosStep3: "Tippe auf „Hinzufügen“. Vollgas startet dann wie eine App, ohne Browserleiste.", back: "Zurück", installed: "Installiert!",
   sign1: "A7 · Frage {n}", impressum: "Impressum", privacy: "Datenschutz", guest: "Gast"
@@ -811,6 +823,7 @@ en: {
   bau: "ROADWORKS", bauSub: "Answer not valid", endHere: "End of the road today", goalSign: "You made it!",
   pct: "{p} of players", pctMin: "{a} or more", pctRange: "{a} to {b}", pctMax: "under {a}",
   sceneDe: "Animation: your car drives along the Autobahn towards Munich", sceneEu: "Animation: your car drives through European capitals",
+  betterThan: "better than {p} % of today's players", rankOf: "Rank {r} of {n}", allTimeRank: "All time {km} km: better than {p} % of all players (rank {r} of {n})", allTimeSolo: "All time {km} km", fewPlayers: "Once others have driven today, you'll see what percentage you beat.", noShared: "Comparing with all players needs the shared leaderboard.", best: "Best today!",
   share: "Share", copyText: "Copy text", yourAnswers: "Your answers", shared: "Shared!", correctN: "{n} of 7 right", mDe: "Germany", mEu: "Europe", shareFail: "Sharing isn't available here, text copied instead.",
   install: "Install app", iosHead: "Add Vollgas to your home screen", iosStep1: "In Safari, tap the Share icon (square with an arrow pointing up).", iosStep2: "Choose “Add to Home Screen”.", iosStep3: "Tap “Add”. Vollgas then opens like an app, without the browser bar.", back: "Back", installed: "Installed!",
   sign1: "A7 · Question {n}", impressum: "Legal notice", privacy: "Privacy", guest: "Guest"
@@ -1549,7 +1562,7 @@ async function sbLoad() {
       p.tage[r.day] = Object.assign(p.tage[r.day] || {}, { km: r.km, punkte: r.detail ? r.detail.punkte : Math.round(r.km / 1.1) }, r.detail ? { antworten: r.detail.antworten } : {});
     });
     players = Object.values(map); boardMsg = null; renderBoard();
-    if (S.view === "result") renderRows();
+    if (S.view === "result") { renderRows(); renderRank(); }
   } catch (e) { boardMsg = "unreach"; renderBoard(); }
 }
 async function initShared() {
@@ -1571,7 +1584,7 @@ async function initShared() {
         if (me && me.name && document.activeElement !== $("nickInput") && !$("nickInput").value) $("nickInput").value = me.name;
         resolveNames(); renderBoard();
         if (S.view === "start") renderStart();
-        if (S.view === "result") renderRows();
+        if (S.view === "result") { renderRows(); renderRank(); }
       }, () => { clearTimeout(tmo); boardMsg = "unreach"; renderBoard(); });
       return;
     }
@@ -1587,7 +1600,7 @@ async function resolveNames() {
   try {
     const ps = await user.profiles(need);
     need.forEach(id => { profileNames[id] = (ps[id] && ps[id].name) || ""; });
-    renderBoard(); if (S.view === "result") renderRows();
+    renderBoard(); if (S.view === "result") { renderRows(); renderRank(); }
   } catch (e) {}
 }
 const nameOf = p => (p.name && String(p.name).trim()) || profileNames[p.id] || "?";
@@ -1852,6 +1865,39 @@ function resultSummary() {
   const head = "Vollgas " + (eu ? t("mEu") : t("mDe")) + " · " + (lang === "en" ? "Day " : "Tag ") + roundNo;
   return { km, c, eu, right, counts, wrong, where, head };
 }
+/* Vergleich mit allen Spielern: heute und alle Tage zusammengerechnet */
+function standing() {
+  if (S.train || backend === "local") return null;
+  const key = dayKey(S.mode), mine = kmOf(S.results);
+  const others = players.filter(p => p.id !== myId && p.tage && p.tage[key]).map(p => entryKm(p.tage[key]));
+  const totals = players.map(p => ({ id: p.id, km: Object.values(p.tage || {}).reduce((s, e) => s + entryKm(e), 0) }));
+  const meTotal = Math.max(mine, (totals.find(x => x.id === myId) || {}).km || 0);
+  const otherTotals = totals.filter(x => x.id !== myId && x.km > 0).map(x => x.km);
+  const pct = (arr, v) => arr.length ? Math.round(100 * arr.filter(k => k < v).length / arr.length) : null;
+  return {
+    n: others.length + 1, rank: others.filter(k => k > mine).length + 1, pct: pct(others, mine),
+    totalKm: meTotal, totalN: otherTotals.length + 1, totalRank: otherTotals.filter(k => k > meTotal).length + 1, totalPct: pct(otherTotals, meTotal)
+  };
+}
+function renderRank(animate) {
+  const box = $("resRank"); if (!box || S.view !== "result") return;
+  box.textContent = "";
+  if (S.train) return;
+  const st = standing();
+  const sub = (txt) => { const d = document.createElement("div"); d.className = "rk-sub"; d.textContent = txt; box.appendChild(d); };
+  if (!st) { sub(t("noShared")); return; }
+  if (st.pct === null) { sub(t("fewPlayers")); }
+  else {
+    const m = document.createElement("div"); m.className = "rk-main";
+    const b = document.createElement("b"); b.textContent = (st.rank === 1 ? "🏆 " : "") + (lang === "en" ? "Better than " : "Besser als ") + st.pct + " %";
+    const sp = document.createElement("span");
+    sp.textContent = (lang === "en" ? "of today's players · " : "der Spieler heute · ") + t("rankOf", {r: st.rank, n: st.n});
+    m.append(b, sp); box.appendChild(m);
+    const bar = document.createElement("div"); bar.className = "rk-bar"; const fill = document.createElement("i"); bar.appendChild(fill); box.appendChild(bar);
+    requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = st.pct + "%"; }));
+  }
+  sub(st.totalPct === null ? t("allTimeSolo", {km: st.totalKm}) : t("allTimeRank", {km: st.totalKm, p: st.totalPct, r: st.totalRank, n: st.totalN}));
+}
 function showResult(animate) {
   show("result");
   const R = resultSummary(), { km, c, eu } = R;
@@ -1888,9 +1934,10 @@ function showResult(animate) {
   const tally = $("resTally"); tally.textContent = "";
   TIERS.slice().reverse().forEach(x => { const n = R.counts[x.i]; if (!n) return; const s = document.createElement("span"); const dot = document.createElement("i"); dot.style.setProperty("--tc", TIER_RGB[x.key]); s.append(dot, n + "× " + tName(x)); tally.appendChild(s); });
   if (R.wrong) { const s = document.createElement("span"); const dot = document.createElement("i"); dot.style.setProperty("--tc", "#ff6a00"); s.append(dot, R.wrong + "× " + t("bWrong")); tally.appendChild(s); }
-  renderRows();
+  renderRows(); renderRank(animate);
   const tallyTxt = TIERS.slice().reverse().filter(x => R.counts[x.i]).map(x => R.counts[x.i] + "× " + tName(x)).concat(R.wrong ? [R.wrong + "× " + t("bWrong")] : []).join(" · ");
-  $("shareText").textContent = R.head + "\n" + km + " km · " + (eu ? t("correctN", {n: R.right}) : (lang === "en" ? "to " : "bis ") + cityLabel(km >= ROUTE_MAX ? "München" : c[0])) + "\n" + tallyTxt + (CFG.publicUrl ? "\n" + CFG.publicUrl : "");
+  const st0 = standing(), pctLine = st0 && st0.pct !== null ? "\n" + (lang === "en" ? "Better than " : "Besser als ") + st0.pct + " % " + (lang === "en" ? "of players" : "der Spieler") : "";
+  $("shareText").textContent = R.head + pctLine + "\n" + km + " km · " + (eu ? t("correctN", {n: R.right}) : (lang === "en" ? "to " : "bis ") + cityLabel(km >= ROUTE_MAX ? "München" : c[0])) + "\n" + tallyTxt + (CFG.publicUrl ? "\n" + CFG.publicUrl : "");
   $("copyToast").textContent = "";
 }
 function renderRows() {
@@ -1952,11 +1999,13 @@ async function shareImage() {
     if (R.eu) { g.font = "40px sans-serif"; g.fillText(CBY[S.places[i]].flag, X + tw / 2, y0 + 62); }
     g.textAlign = "left";
   });
+  const st = standing();
+  if (st && st.pct !== null) { g.fillStyle = "#ffd166"; g.font = "800 64px " + D; g.fillText((lang === "en" ? "Better than " : "Besser als ") + st.pct + " %", 84, 1200); g.fillStyle = "rgba(242,243,239,.75)"; g.font = "600 34px " + B; g.fillText(lang === "en" ? "of today's players · rank " + st.rank + " of " + st.n : "der Spieler heute · Platz " + st.rank + " von " + st.n, 84, 1245); }
   let ly = 1030; g.font = "600 40px " + B;
   const items = TIERS.slice().reverse().filter(x => R.counts[x.i]).map(x => [TIER_RGB[x.key], R.counts[x.i] + "× " + tName(x)]).concat(R.wrong ? [["#ff6a00", R.wrong + "× " + t("bWrong")]] : []);
   let lx = 84;
   items.forEach(([c, txt]) => { const w = g.measureText(txt).width + 60; if (lx + w > W - 60) { lx = 84; ly += 60; } g.fillStyle = c; g.beginPath(); g.arc(lx + 14, ly - 14, 14, 0, 7); g.fill(); g.fillStyle = "rgba(242,243,239,.9)"; g.fillText(txt, lx + 40, ly); lx += w + 20; });
-  g.fillStyle = "rgba(242,243,239,.55)"; g.font = "600 36px " + B; g.fillText(CFG.publicUrl ? CFG.publicUrl.replace(/^https?:\/\//, "").replace(/\/$/, "") : (lang === "en" ? "The quiz for rare answers" : "Das Quiz für seltene Antworten"), 84, H - 80);
+  g.fillStyle = "rgba(242,243,239,.55)"; g.font = "600 32px " + B; g.fillText(CFG.publicUrl ? CFG.publicUrl.replace(/^https?:\/\//, "").replace(/\/$/, "") : (lang === "en" ? "The quiz for rare answers" : "Das Quiz für seltene Antworten"), 84, H - 50);
   const blob = await new Promise(res => cv.toBlob(res, "image/png"));
   const text = $("shareText").textContent;
   const file = blob ? new File([blob], "vollgas-" + TODAY + ".png", {type: "image/png"}) : null;
