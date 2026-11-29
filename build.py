@@ -7,7 +7,7 @@ R = pathlib.Path(__file__).parent
 src = lambda n: (R / "src" / n).read_text(encoding="utf8")
 style, body = src("style.css"), src("body.html")
 import re as _re
-data = "\n".join(src(n) for n in ["data-de.js", "data-de-neu.js", "data-de-krillion.js", "data-europa.js", "data-eu-krillion.js", "data-extra.js"])
+data = "\n".join(src(n) for n in ["data-de.js", "data-de-neu.js", "data-de-krillion.js", "data-europa.js", "data-eu-krillion.js", "data-de-neu2.js", "data-eu-neu2.js", "data-extra.js"])
 data = _re.sub(r',[^,"]*\? :\.0', '', data)  # Notizen wie "Snickers? :.0" entfernen
 data = _re.sub(r'(?<=")[^,"]*\? :\.0,', '', data)  # dieselben Notizen am Anfang einer Liste
 app = src("app.js")

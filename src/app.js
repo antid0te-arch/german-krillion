@@ -1,9 +1,11 @@
 (function () {
 "use strict";
 const CFG = (typeof window.VOLLGAS_CONFIG === "object" && window.VOLLGAS_CONFIG) || {};
-const ALL_RAW = RAW.concat(typeof RAW_NEU !== "undefined" ? RAW_NEU : [], DE_K.map(q => [q[0], q[1], q[2], q[3]]));
-const ALL_EU = EU_Q.concat(EU_K).map(q => [q[0], q[1], q[2], q[3]]);
-const EU_EN = Object.fromEntries(EU_Q.concat(EU_K, DE_K).map(q => [q[0], {text: q[4], cat: q[5]}]));
+const ALL_RAW = RAW.concat(typeof RAW_NEU !== "undefined" ? RAW_NEU : [], DE_K.map(q => [q[0], q[1], q[2], q[3]]), DE_N2.map(q => [q[0], q[1], q[2], q[3]]));
+const ALL_EU = EU_Q.concat(EU_K, EU_N2).map(q => [q[0], q[1], q[2], q[3]]);
+const EU_EN = Object.fromEntries(EU_Q.concat(EU_K, DE_K, EU_N2).map(q => [q[0], {text: q[4], cat: q[5]}]).concat(Object.entries(DE_N2_EN).map(([id, v]) => [id, {text: v[0], cat: v[1]}])));
+/* Fragen, die erst ab einem bestimmten Rotationstag in die Tagesfragen kommen (damit bereits gespielte Tage gleich bleiben) */
+const NEW_FROM = Object.fromEntries(DE_N2.concat(EU_N2).map(q => [q[0], 1]));
 const RETIRED = ["amt", "wiesn", "jugend", "firmen", "erfind", "kompon", "dichter",
   // reine Erdkunde-Fragen: nicht im Krillion-Stil
   "staedte", "landeshst", "laender", "kennz", "nachbarn", "hamburg", "berlin", "bayern", "nrw", "ostsee", "ringbahn", "flüsse", "inseln", "berge", "namen", "parteien",
@@ -344,7 +346,7 @@ function rotation(ids, mode, date) {
   let pick = [];
   for (let d = 0; d <= n; d++) {
     const rand = seeded("vollgas-rot-" + mode + "-" + d);
-    const order = ids.map(id => [id, last[id], rand()]).sort((a, b) => a[1] - b[1] || a[2] - b[2]);
+    const order = ids.map(id => [id, last[id], rand()]).filter(x => (NEW_FROM[x[0]] || 0) <= d).sort((a, b) => a[1] - b[1] || a[2] - b[2]);
     pick = order.slice(0, 7).map(x => x[0]);
     pick.forEach(id => { last[id] = d; });
   }
