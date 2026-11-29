@@ -285,9 +285,63 @@ td.n, th.n { text-align: right; white-space: nowrap; }
 .rk-bar i { display: block; height: 100%; width: 0; border-radius: 4px; background: linear-gradient(90deg, #3d7ef0, #a35ce8, #ffb21f); transition: width 1.2s cubic-bezier(.3,.7,.2,1); }
 .rk-sub { font-size: .85rem; color: rgba(242,243,239,.7); }
 @media (prefers-reduced-motion: reduce) { .rk-bar i { transition: none; } }
+
+/* Zwischensequenz nach jeder Antwort */
+.cut { position: fixed; inset: 0; z-index: 7; display: grid; place-items: center; padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(var(--road-h) + 20px) max(16px, env(safe-area-inset-left, 0px)); cursor: pointer; }
+.cut-tint { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--cc, #000) 35%, transparent), transparent 70%); opacity: 0; transition: opacity .35s; }
+.cut.on .cut-tint { opacity: 1; }
+.cut-box { position: relative; text-align: center; display: grid; justify-items: center; gap: 6px; color: #fff; text-shadow: 0 3px 18px rgba(0,0,0,.55), 0 1px 2px rgba(0,0,0,.6); }
+.cut-title { font-family: var(--display); font-weight: 800; font-size: clamp(3rem, 15vw, 7.5rem); line-height: .9; text-transform: uppercase; letter-spacing: .01em; color: var(--cc, #fff); -webkit-text-stroke: 2px rgba(0,0,0,.35); opacity: 0; transform: scale(2.2); filter: blur(10px); }
+.cut.on .cut-title { animation: cutIn .55s cubic-bezier(.2,1.3,.3,1) forwards; }
+.cut-answer { font-family: var(--display); font-weight: 800; font-size: clamp(1.6rem, 6vw, 2.6rem); opacity: 0; }
+.cut-sub { font-family: var(--display); font-weight: 800; font-size: clamp(1.1rem, 4vw, 1.6rem); letter-spacing: .04em; opacity: 0; font-variant-numeric: tabular-nums; }
+.cut.on .cut-answer { animation: cutUp .45s .25s ease-out forwards; }
+.cut.on .cut-sub { animation: cutUp .45s .45s ease-out forwards; }
+.cut-skip { font-size: .8rem; color: rgba(255,255,255,.75); margin-top: 14px; opacity: 0; }
+.cut.on .cut-skip { animation: cutUp .4s 1s ease-out forwards; }
+.cut.out .cut-box { animation: cutOut .3s ease-in forwards; }
+.cut.out .cut-tint { opacity: 0; }
+@keyframes cutIn { 0% { opacity: 0; transform: scale(2.2); filter: blur(10px); } 70% { opacity: 1; transform: scale(.95); filter: blur(0); } 100% { opacity: 1; transform: scale(1); filter: blur(0); } }
+@keyframes cutUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes cutOut { to { opacity: 0; transform: scale(.9) translateY(-20px); } }
+.cut.k-wrong .cut-title { background: repeating-linear-gradient(135deg, #f2b705 0 16px, #1d2026 16px 32px); -webkit-text-stroke: 0; color: #fff; padding: 4px 18px; border-radius: 10px; font-size: clamp(2.4rem, 11vw, 5.5rem); text-shadow: 0 2px 0 #000, 0 0 12px #000; }
+.cut.k-wrong.on .cut-tint { animation: hazard .5s steps(2) 4; }
+@keyframes hazard { 50% { background: rgba(255,120,0,.35); } }
+.cut.k-legend .cut-title { background: linear-gradient(180deg, #fffbe0 0%, #ffd34d 45%, #ffae00 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 0; text-shadow: none; filter: drop-shadow(0 0 18px rgba(255,190,40,.75)) drop-shadow(0 4px 6px rgba(0,0,0,.5)); }
+.cut.k-legend.on .cut-title { animation: cutInGold .55s cubic-bezier(.2,1.3,.3,1) forwards; }
+@keyframes cutInGold { 0% { opacity: 0; transform: scale(2.2); } 70% { opacity: 1; transform: scale(.95); } 100% { opacity: 1; transform: scale(1); } }
+.cut-photo { background: #f4f1e8; padding: 10px 10px 12px; border-radius: 4px; box-shadow: 0 18px 40px rgba(0,0,0,.45); transform: rotate(-6deg) scale(.4); opacity: 0; margin-bottom: 10px; color: #111; text-shadow: none; }
+.cut.on .cut-photo { animation: photo .6s .9s cubic-bezier(.2,1.5,.4,1) forwards; }
+.cut-pic { width: min(190px, 44vw); aspect-ratio: 4 / 3; background: linear-gradient(#5a6170, #2a2e36); position: relative; display: grid; place-items: center; overflow: hidden; filter: contrast(1.2) grayscale(.6); }
+.cut-pic svg { width: 70%; }
+.cut-pic b { position: absolute; right: 8px; bottom: 6px; font-family: ui-monospace, Menlo, monospace; color: #ff3b2f; font-size: 1.1rem; }
+.cut-pic b::after { content: " km/h"; font-size: .7em; }
+.cut-photo span { display: block; margin-top: 6px; font-family: var(--display); font-weight: 800; font-size: 1.25rem; letter-spacing: .08em; color: #c8231b; }
+@keyframes photo { to { opacity: 1; transform: rotate(-6deg) scale(1); } }
+body.cutting .stagewrap { opacity: 0; transform: translateY(24px) scale(.97); pointer-events: none; }
+.stagewrap { transition: opacity .35s, transform .35s; }
+body.cutting .routebar { opacity: .4; }
+.routebar { transition: opacity .35s; }
+#scene { transition: transform .9s cubic-bezier(.2,.8,.2,1); transform-origin: 14% 88%; }
+body.cutting #scene { transform: scale(1.12); }
+body.cutting.cut-big #scene { transform: scale(1.22); }
+@media (prefers-reduced-motion: reduce) {
+  .cut.on .cut-title, .cut.on .cut-answer, .cut.on .cut-sub, .cut.on .cut-skip, .cut.on .cut-photo, .cut.out .cut-box { animation: none; opacity: 1; transform: none; filter: none; }
+  body.cutting #scene { transform: none; }
+}
 </style>
 <canvas id="scene" role="img" aria-label=""></canvas>
 <div class="flashbox" id="flashbox"></div>
+<div class="cut" id="cut" aria-live="polite" hidden>
+  <div class="cut-tint"></div>
+  <div class="cut-box">
+    <div class="cut-photo" id="cutPhoto" hidden><div class="cut-pic"><svg viewBox="0 -52 124 56" aria-hidden="true"><path d="M0 -12L0 -26Q2 -30 10 -31L30 -32L44 -46Q48 -49 56 -49L80 -49Q86 -49 90 -44L100 -32L112 -30Q118 -29 118 -22L118 -12Z" fill="#e8e8e2" stroke="#111" stroke-width="3"/><circle cx="24" cy="-10" r="11" fill="#111"/><circle cx="94" cy="-10" r="11" fill="#111"/></svg><b id="cutPhotoKmh">300</b></div><span id="cutPhotoLbl">GEBLITZT</span></div>
+    <div class="cut-title" id="cutTitle"></div>
+    <div class="cut-answer" id="cutAnswer"></div>
+    <div class="cut-sub" id="cutSub"></div>
+    <div class="cut-skip" id="cutSkip"></div>
+  </div>
+</div>
 
 <div class="ui">
   <div class="topbar">
@@ -382,8 +436,6 @@ td.n, th.n { text-align: right; white-space: nowrap; }
               <p class="hint" id="vSub"></p>
             </div>
           </div>
-          <span class="label" data-i="rarer"></span>
-          <ul class="chips" id="rareChips"></ul>
           <button type="button" class="cta" id="nextBtn"></button>
         </div>
       </section>
@@ -1075,7 +1127,9 @@ const reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: r
 const Scene = (function () {
   const cv = $("scene"), ctx = cv.getContext("2d");
   let W = 800, H = 600, speed = 0, target = 60, scroll = 0, last = 0, blade = 0, frameNo = 0, shakeT = 0;
-  let signs = [], cones = [], confetti = [], clouds = [], stars = [], birds = [];
+  let signs = [], cones = [], confetti = [], clouds = [], stars = [], birds = [], skids = [];
+  let fxKind = null, fxT = 0;
+  const FX_COL = {rare: "#2fb35c", vrare: "#3d7ef0", epic: "#a35ce8", legend: "#ffb21f", common: "#ffffff"};
   let cur = {code: null, x: 0}, prev = null;
   let P = {}, L = 1, D = 0;
   const speedEl = $("speedNum"), speedBox = $("speedBox"), needle = $("needle"), arc = $("gaugeArc");
@@ -1371,6 +1425,18 @@ const Scene = (function () {
       for (let i = 0; i < 14; i++) { const y = 30 + mod(i * 67, H - 60), x = mod(W - (scroll * 2.4 + i * 151), W + 160) - 80; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 50 + speed / 5, y); ctx.stroke(); }
     }
     const carX = Math.max(24, W * .1), carY = laneY - 4;
+    skids.forEach(k => { ctx.fillStyle = "rgba(15,15,15,.55)"; ctx.fillRect(k.x, carY - 3 * s, k.len, 3 * s); ctx.fillRect(k.x + 70 * s, carY - 3 * s, k.len, 3 * s); });
+    if (fxT > 0 && fxKind && fxKind !== "wrong") {
+      const col = FX_COL[fxKind] || "#fff", n = {common: 6, rare: 16, vrare: 26, epic: 40, legend: 55}[fxKind] || 10, a = Math.min(1, fxT * 1.5);
+      ctx.strokeStyle = col; ctx.globalAlpha = .55 * a; ctx.lineWidth = fxKind === "legend" || fxKind === "epic" ? 3 : 2;
+      for (let i = 0; i < n; i++) { const y = 20 + ((i * 97 + frameNo * 3) % (H - 40)), x = ((W + 300) - ((i * 211 + frameNo * (24 + i % 5 * 6)) % (W + 600))); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 80 + (i % 4) * 50, y); ctx.stroke(); }
+      ctx.globalAlpha = .45 * a; const gl = ctx.createRadialGradient(carX + 60 * s, carY, 4, carX + 60 * s, carY, 130 * s); gl.addColorStop(0, col); gl.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = gl; ctx.fillRect(carX - 80 * s, carY - 120 * s, 280 * s, 160 * s);
+      ctx.globalAlpha = 1;
+      if (fxKind !== "common" && fxKind !== "rare") { const len = (40 + Math.random() * 40 + (fxKind === "legend" ? 60 : fxKind === "epic" ? 40 : 0)) * s, fc = fxKind === "vrare" ? ["#7fc0ff", "#e8f4ff"] : fxKind === "epic" ? ["#c58bff", "#ffffff"] : ["#ff9b1a", "#fff3a0"];
+        ctx.fillStyle = fc[0]; ctx.beginPath(); ctx.moveTo(carX, carY - 24 * s); ctx.lineTo(carX - len, carY - 19 * s); ctx.lineTo(carX, carY - 14 * s); ctx.fill();
+        ctx.fillStyle = fc[1]; ctx.beginPath(); ctx.moveTo(carX, carY - 22 * s); ctx.lineTo(carX - len * .55, carY - 19 * s); ctx.lineTo(carX, carY - 16 * s); ctx.fill(); }
+    }
+    if (fxT > 0 && fxKind === "wrong" && (frameNo >> 3) % 2) { ctx.fillStyle = "#ff8a00"; ctx.fillRect(carX - 2, carY - 30 * s, 6, 6); ctx.fillRect(carX + 112 * s, carY - 30 * s, 6, 6); }
     if (speed > 235) {
       const len = (10 + Math.random() * 16 + (speed - 235) / 4) * s;
       ctx.fillStyle = "#ff9b1a"; ctx.beginPath(); ctx.moveTo(carX, carY - 22 * s); ctx.lineTo(carX - len, carY - 19 * s); ctx.lineTo(carX, carY - 16 * s); ctx.fill();
@@ -1395,6 +1461,8 @@ const Scene = (function () {
     scroll += px; blade += dt * (1.2 + speed / 200);
     signs.forEach(sg => sg.x -= px); signs = signs.filter(sg => sg.x > -260);
     cones.forEach(c => c.x -= px); cones = cones.filter(c => c.x > -40);
+    skids.forEach(k => k.x -= px); skids = skids.filter(k => k.x + k.len > -20);
+    if (fxT > 0) fxT -= dt;
     confetti.forEach(p => { p.vy += 420 * dt; p.x += (p.vx - px / dt * .3) * dt; p.y += p.vy * dt; p.r += p.vr * dt; }); confetti = confetti.filter(p => p.y < H + 20);
     const goal = W * (W > 1100 ? .7 : .64), e = Math.min(1, dt * 1.6);
     cur.x += (goal - cur.x) * e;
@@ -1424,7 +1492,9 @@ const Scene = (function () {
       signs.push({x: cx - 30, t1, t2, kind: "bau"});
     },
     sign(t1, t2) { const l = signs[signs.length - 1]; signs.push({x: Math.max(W + 20, l ? l.x + Math.max(96, l.w || 130) + 40 : 0), t1, t2}); },
-    clearSigns() { signs = []; cones = []; },
+    clearSigns() { signs = []; cones = []; skids = []; },
+    fx(kind, dur) { fxKind = kind; fxT = dur; if (kind === "legend") shakeT = .6; if (kind === "epic") shakeT = .25; },
+    skid() { const { s } = geo(); skids.push({x: Math.max(24, W * .1) + 10 * s, len: 120 * s}); },
     celebrate(key) {
       if (reduceMotion) return;
       const { s, laneY } = geo(), n = key === "legend" ? 140 : 70, cols = key === "legend" ? ["#ffb21f", "#fff1a8", "#ff6a3d", "#ffffff", "#ffd84a"] : ["#a35ce8", "#d6b4ff", "#ffffff", "#7b3fd1", "#3d7ef0"];
@@ -1783,7 +1853,8 @@ function submit(input, timedOut) {
   stopTimer();
   S.results[S.idx] = r; S.answered = true;
   saveProg({});
-  renderVerdict(r, true);
+  $("answerInput").blur();
+  playCut(r).then(() => { if (S.view === "game" && S.results[S.idx] === r) renderVerdict(r, true); });
 }
 function wrongTry(typed) {
   const inp = $("answerInput"), k = norm(typed);
@@ -1796,6 +1867,47 @@ function wrongTry(typed) {
   setTimeout(() => { if (!S.answered && S.view === "game") Scene.cruise(S.mode === "eu" ? 70 : 100); }, 800);
 }
 function fmtP(p) { return (p >= 1 ? String(Math.round(p)) : String(p).replace(".", lang === "de" ? "," : ".")) + " %"; }
+/* Zwischensequenz: das Fragefenster verschwindet, die Szene zeigt groß, was die Antwort bewirkt */
+let cutDone = null;
+function playCut(r) {
+  return new Promise(resolve => {
+    const x = r.name ? (tierByPts(r.pts) || tierOf(r.p)) : null;
+    const kind = x ? x.key : "wrong";
+    const dur = reduceMotion ? 900 : ({common: 1500, rare: 1900, vrare: 2200, epic: 2600, legend: 3400, wrong: 2000})[kind];
+    const cut = $("cut");
+    cut.className = "cut k-" + kind; cut.hidden = false;
+    cut.style.setProperty("--cc", x ? TIER_RGB[x.key] : "#ff6a00");
+    $("cutTitle").textContent = x ? tName(x) + (x.i >= 1 ? "!" : "") : (r.timedOut ? t("bTime") : (r.tries && r.tries.length ? t("bPass") : t("bWrong")));
+    $("cutAnswer").textContent = r.name || (r.timedOut ? (lang === "en" ? "Engine off." : "Motor aus.") : (lang === "en" ? "Rest stop." : "Rastplatz."));
+    $("cutSub").textContent = x ? "+" + KM(r.pts) + " km · " + x.kmh + " km/h" : "0 km";
+    $("cutSkip").textContent = lang === "en" ? "Tap to continue" : "Tippen, um weiterzufahren";
+    $("cutPhoto").hidden = kind !== "legend";
+    $("cutPhotoLbl").textContent = lang === "en" ? "CAUGHT ON CAMERA" : "GEBLITZT";
+    document.body.classList.add("cutting"); document.body.classList.toggle("cut-big", kind === "epic" || kind === "legend");
+    void cut.offsetWidth; cut.classList.add("on");
+    // Szene je nach Stufe
+    if (x) {
+      Scene.boost(x.kmh); Scene.fx(kind, dur / 1000);
+      if (kind === "legend") { setTimeout(() => Scene.celebrate("legend"), 500); setTimeout(Scene.flash, 900); }
+      else if (kind === "epic") setTimeout(() => Scene.celebrate("epic"), 450);
+    } else {
+      Scene.fx("wrong", dur / 1000);
+      if (r.timedOut || r.input) { Scene.skid(); Scene.jam(t("bau"), t("bauSub")); } else Scene.cruise(0);
+    }
+    let finished = false;
+    const finish = () => {
+      if (finished) return; finished = true; cutDone = null;
+      cut.classList.add("out");
+      document.body.classList.remove("cutting", "cut-big");
+      setTimeout(() => { cut.hidden = true; cut.className = "cut"; }, 300);
+      resolve();
+    };
+    cutDone = finish;
+    const timerId = setTimeout(finish, dur);
+    cut.onclick = () => { clearTimeout(timerId); finish(); };
+  });
+}
+document.addEventListener("keydown", e => { if (cutDone && (e.key === "Enter" || e.key === " " || e.key === "Escape")) { e.preventDefault(); cutDone(); } });
 function renderVerdict(r, animate) {
   const q = QBYID[r.qid];
   $("askBox").hidden = true; $("verdictBox").hidden = false;
@@ -1808,27 +1920,15 @@ function renderVerdict(r, animate) {
     $("bTier").textContent = tName(x); $("bKm").textContent = "+" + KM(r.pts) + " km"; $("bKmh").textContent = x.kmh + " km/h";
     $("vHead").textContent = (x.key === "legend" ? t("blitz") : "") + r.name + (r.input && norm(r.name) !== norm(r.input) ? t("recog", {x: r.input}) : "");
     $("vSub").textContent = r.p != null ? t("est", {p: fmtP(r.p)}) : "";
-    if (animate) {
-      Scene.boost(x.kmh);
-      if (x.key === "legend") { setTimeout(Scene.flash, 650); setTimeout(() => Scene.celebrate("legend"), 300); }
-      else if (x.key === "epic") setTimeout(() => Scene.celebrate("epic"), 300);
-    }
   } else {
     b.style.setProperty("--tc", "var(--muted)");
     $("bTier").textContent = r.timedOut ? t("bTime") : (r.tries && r.tries.length ? t("bPass") : (r.input ? t("bWrong") : t("bPass"))); $("bKm").textContent = "0 km"; $("bKmh").textContent = "0 km/h";
     $("vHead").textContent = r.timedOut ? t("timeHead") : (r.input && !(r.tries && r.tries.length) ? t("wrongHead", {x: r.input}) : t("passHead"));
     const top = q.answers.slice().sort((x, y) => y.p - x.p)[0];
     $("vSub").textContent = (r.tries && r.tries.length ? t("triedLbl") + r.tries.join(", ") + ". " : "") + t("topWas", {x: top.name});
-    if (animate) { if (r.input && (r.timedOut || !(r.tries && r.tries.length))) { Scene.jam(t("bau"), t("bauSub")); const p = $("panel"); p.classList.remove("shake"); void p.offsetWidth; if (!reduceMotion) p.classList.add("shake"); } else Scene.cruise(0); }
   }
   if (animate) { void b.offsetWidth; b.classList.add("pop"); }
   setTimeout(() => setProgress(after, S.mode === "eu" ? S.idx + 1 : 0), animate ? 350 : 0);
-  if (animate || !S.rare || S.rare.idx !== S.idx) {
-    S.rare = { idx: S.idx, list: q.answers.filter(a => r.p == null || a.p < r.p).sort(() => Math.random() - .5).slice(0, 6).sort((x, y) => x.p - y.p).map(a => [a.name, a.p]) };
-  }
-  const chips = $("rareChips"); chips.textContent = "";
-  if (!S.rare.list.length) { const li = document.createElement("li"); li.textContent = t("noRarer"); chips.appendChild(li); }
-  S.rare.list.forEach(([name, p]) => { const x = tierOf(p); const li = document.createElement("li"); li.style.setProperty("--tc", x.css); li.textContent = name; const s = document.createElement("small"); s.textContent = tName(x); li.appendChild(s); chips.appendChild(li); });
   $("nextBtn").textContent = S.idx === 6 ? t("arrive") : t("next");
   setTimeout(() => $("nextBtn").focus({preventScroll: true}), 30);
 }

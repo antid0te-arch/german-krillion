@@ -375,7 +375,9 @@ const reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: r
 const Scene = (function () {
   const cv = $("scene"), ctx = cv.getContext("2d");
   let W = 800, H = 600, speed = 0, target = 60, scroll = 0, last = 0, blade = 0, frameNo = 0, shakeT = 0;
-  let signs = [], cones = [], confetti = [], clouds = [], stars = [], birds = [];
+  let signs = [], cones = [], confetti = [], clouds = [], stars = [], birds = [], skids = [];
+  let fxKind = null, fxT = 0;
+  const FX_COL = {rare: "#2fb35c", vrare: "#3d7ef0", epic: "#a35ce8", legend: "#ffb21f", common: "#ffffff"};
   let cur = {code: null, x: 0}, prev = null;
   let P = {}, L = 1, D = 0;
   const speedEl = $("speedNum"), speedBox = $("speedBox"), needle = $("needle"), arc = $("gaugeArc");
@@ -671,6 +673,18 @@ const Scene = (function () {
       for (let i = 0; i < 14; i++) { const y = 30 + mod(i * 67, H - 60), x = mod(W - (scroll * 2.4 + i * 151), W + 160) - 80; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 50 + speed / 5, y); ctx.stroke(); }
     }
     const carX = Math.max(24, W * .1), carY = laneY - 4;
+    skids.forEach(k => { ctx.fillStyle = "rgba(15,15,15,.55)"; ctx.fillRect(k.x, carY - 3 * s, k.len, 3 * s); ctx.fillRect(k.x + 70 * s, carY - 3 * s, k.len, 3 * s); });
+    if (fxT > 0 && fxKind && fxKind !== "wrong") {
+      const col = FX_COL[fxKind] || "#fff", n = {common: 6, rare: 16, vrare: 26, epic: 40, legend: 55}[fxKind] || 10, a = Math.min(1, fxT * 1.5);
+      ctx.strokeStyle = col; ctx.globalAlpha = .55 * a; ctx.lineWidth = fxKind === "legend" || fxKind === "epic" ? 3 : 2;
+      for (let i = 0; i < n; i++) { const y = 20 + ((i * 97 + frameNo * 3) % (H - 40)), x = ((W + 300) - ((i * 211 + frameNo * (24 + i % 5 * 6)) % (W + 600))); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 80 + (i % 4) * 50, y); ctx.stroke(); }
+      ctx.globalAlpha = .45 * a; const gl = ctx.createRadialGradient(carX + 60 * s, carY, 4, carX + 60 * s, carY, 130 * s); gl.addColorStop(0, col); gl.addColorStop(1, "rgba(0,0,0,0)"); ctx.fillStyle = gl; ctx.fillRect(carX - 80 * s, carY - 120 * s, 280 * s, 160 * s);
+      ctx.globalAlpha = 1;
+      if (fxKind !== "common" && fxKind !== "rare") { const len = (40 + Math.random() * 40 + (fxKind === "legend" ? 60 : fxKind === "epic" ? 40 : 0)) * s, fc = fxKind === "vrare" ? ["#7fc0ff", "#e8f4ff"] : fxKind === "epic" ? ["#c58bff", "#ffffff"] : ["#ff9b1a", "#fff3a0"];
+        ctx.fillStyle = fc[0]; ctx.beginPath(); ctx.moveTo(carX, carY - 24 * s); ctx.lineTo(carX - len, carY - 19 * s); ctx.lineTo(carX, carY - 14 * s); ctx.fill();
+        ctx.fillStyle = fc[1]; ctx.beginPath(); ctx.moveTo(carX, carY - 22 * s); ctx.lineTo(carX - len * .55, carY - 19 * s); ctx.lineTo(carX, carY - 16 * s); ctx.fill(); }
+    }
+    if (fxT > 0 && fxKind === "wrong" && (frameNo >> 3) % 2) { ctx.fillStyle = "#ff8a00"; ctx.fillRect(carX - 2, carY - 30 * s, 6, 6); ctx.fillRect(carX + 112 * s, carY - 30 * s, 6, 6); }
     if (speed > 235) {
       const len = (10 + Math.random() * 16 + (speed - 235) / 4) * s;
       ctx.fillStyle = "#ff9b1a"; ctx.beginPath(); ctx.moveTo(carX, carY - 22 * s); ctx.lineTo(carX - len, carY - 19 * s); ctx.lineTo(carX, carY - 16 * s); ctx.fill();
@@ -695,6 +709,8 @@ const Scene = (function () {
     scroll += px; blade += dt * (1.2 + speed / 200);
     signs.forEach(sg => sg.x -= px); signs = signs.filter(sg => sg.x > -260);
     cones.forEach(c => c.x -= px); cones = cones.filter(c => c.x > -40);
+    skids.forEach(k => k.x -= px); skids = skids.filter(k => k.x + k.len > -20);
+    if (fxT > 0) fxT -= dt;
     confetti.forEach(p => { p.vy += 420 * dt; p.x += (p.vx - px / dt * .3) * dt; p.y += p.vy * dt; p.r += p.vr * dt; }); confetti = confetti.filter(p => p.y < H + 20);
     const goal = W * (W > 1100 ? .7 : .64), e = Math.min(1, dt * 1.6);
     cur.x += (goal - cur.x) * e;
@@ -724,7 +740,9 @@ const Scene = (function () {
       signs.push({x: cx - 30, t1, t2, kind: "bau"});
     },
     sign(t1, t2) { const l = signs[signs.length - 1]; signs.push({x: Math.max(W + 20, l ? l.x + Math.max(96, l.w || 130) + 40 : 0), t1, t2}); },
-    clearSigns() { signs = []; cones = []; },
+    clearSigns() { signs = []; cones = []; skids = []; },
+    fx(kind, dur) { fxKind = kind; fxT = dur; if (kind === "legend") shakeT = .6; if (kind === "epic") shakeT = .25; },
+    skid() { const { s } = geo(); skids.push({x: Math.max(24, W * .1) + 10 * s, len: 120 * s}); },
     celebrate(key) {
       if (reduceMotion) return;
       const { s, laneY } = geo(), n = key === "legend" ? 140 : 70, cols = key === "legend" ? ["#ffb21f", "#fff1a8", "#ff6a3d", "#ffffff", "#ffd84a"] : ["#a35ce8", "#d6b4ff", "#ffffff", "#7b3fd1", "#3d7ef0"];
@@ -1083,7 +1101,8 @@ function submit(input, timedOut) {
   stopTimer();
   S.results[S.idx] = r; S.answered = true;
   saveProg({});
-  renderVerdict(r, true);
+  $("answerInput").blur();
+  playCut(r).then(() => { if (S.view === "game" && S.results[S.idx] === r) renderVerdict(r, true); });
 }
 function wrongTry(typed) {
   const inp = $("answerInput"), k = norm(typed);
@@ -1096,6 +1115,47 @@ function wrongTry(typed) {
   setTimeout(() => { if (!S.answered && S.view === "game") Scene.cruise(S.mode === "eu" ? 70 : 100); }, 800);
 }
 function fmtP(p) { return (p >= 1 ? String(Math.round(p)) : String(p).replace(".", lang === "de" ? "," : ".")) + " %"; }
+/* Zwischensequenz: das Fragefenster verschwindet, die Szene zeigt groß, was die Antwort bewirkt */
+let cutDone = null;
+function playCut(r) {
+  return new Promise(resolve => {
+    const x = r.name ? (tierByPts(r.pts) || tierOf(r.p)) : null;
+    const kind = x ? x.key : "wrong";
+    const dur = reduceMotion ? 900 : ({common: 1500, rare: 1900, vrare: 2200, epic: 2600, legend: 3400, wrong: 2000})[kind];
+    const cut = $("cut");
+    cut.className = "cut k-" + kind; cut.hidden = false;
+    cut.style.setProperty("--cc", x ? TIER_RGB[x.key] : "#ff6a00");
+    $("cutTitle").textContent = x ? tName(x) + (x.i >= 1 ? "!" : "") : (r.timedOut ? t("bTime") : (r.tries && r.tries.length ? t("bPass") : t("bWrong")));
+    $("cutAnswer").textContent = r.name || (r.timedOut ? (lang === "en" ? "Engine off." : "Motor aus.") : (lang === "en" ? "Rest stop." : "Rastplatz."));
+    $("cutSub").textContent = x ? "+" + KM(r.pts) + " km · " + x.kmh + " km/h" : "0 km";
+    $("cutSkip").textContent = lang === "en" ? "Tap to continue" : "Tippen, um weiterzufahren";
+    $("cutPhoto").hidden = kind !== "legend";
+    $("cutPhotoLbl").textContent = lang === "en" ? "CAUGHT ON CAMERA" : "GEBLITZT";
+    document.body.classList.add("cutting"); document.body.classList.toggle("cut-big", kind === "epic" || kind === "legend");
+    void cut.offsetWidth; cut.classList.add("on");
+    // Szene je nach Stufe
+    if (x) {
+      Scene.boost(x.kmh); Scene.fx(kind, dur / 1000);
+      if (kind === "legend") { setTimeout(() => Scene.celebrate("legend"), 500); setTimeout(Scene.flash, 900); }
+      else if (kind === "epic") setTimeout(() => Scene.celebrate("epic"), 450);
+    } else {
+      Scene.fx("wrong", dur / 1000);
+      if (r.timedOut || r.input) { Scene.skid(); Scene.jam(t("bau"), t("bauSub")); } else Scene.cruise(0);
+    }
+    let finished = false;
+    const finish = () => {
+      if (finished) return; finished = true; cutDone = null;
+      cut.classList.add("out");
+      document.body.classList.remove("cutting", "cut-big");
+      setTimeout(() => { cut.hidden = true; cut.className = "cut"; }, 300);
+      resolve();
+    };
+    cutDone = finish;
+    const timerId = setTimeout(finish, dur);
+    cut.onclick = () => { clearTimeout(timerId); finish(); };
+  });
+}
+document.addEventListener("keydown", e => { if (cutDone && (e.key === "Enter" || e.key === " " || e.key === "Escape")) { e.preventDefault(); cutDone(); } });
 function renderVerdict(r, animate) {
   const q = QBYID[r.qid];
   $("askBox").hidden = true; $("verdictBox").hidden = false;
@@ -1108,27 +1168,15 @@ function renderVerdict(r, animate) {
     $("bTier").textContent = tName(x); $("bKm").textContent = "+" + KM(r.pts) + " km"; $("bKmh").textContent = x.kmh + " km/h";
     $("vHead").textContent = (x.key === "legend" ? t("blitz") : "") + r.name + (r.input && norm(r.name) !== norm(r.input) ? t("recog", {x: r.input}) : "");
     $("vSub").textContent = r.p != null ? t("est", {p: fmtP(r.p)}) : "";
-    if (animate) {
-      Scene.boost(x.kmh);
-      if (x.key === "legend") { setTimeout(Scene.flash, 650); setTimeout(() => Scene.celebrate("legend"), 300); }
-      else if (x.key === "epic") setTimeout(() => Scene.celebrate("epic"), 300);
-    }
   } else {
     b.style.setProperty("--tc", "var(--muted)");
     $("bTier").textContent = r.timedOut ? t("bTime") : (r.tries && r.tries.length ? t("bPass") : (r.input ? t("bWrong") : t("bPass"))); $("bKm").textContent = "0 km"; $("bKmh").textContent = "0 km/h";
     $("vHead").textContent = r.timedOut ? t("timeHead") : (r.input && !(r.tries && r.tries.length) ? t("wrongHead", {x: r.input}) : t("passHead"));
     const top = q.answers.slice().sort((x, y) => y.p - x.p)[0];
     $("vSub").textContent = (r.tries && r.tries.length ? t("triedLbl") + r.tries.join(", ") + ". " : "") + t("topWas", {x: top.name});
-    if (animate) { if (r.input && (r.timedOut || !(r.tries && r.tries.length))) { Scene.jam(t("bau"), t("bauSub")); const p = $("panel"); p.classList.remove("shake"); void p.offsetWidth; if (!reduceMotion) p.classList.add("shake"); } else Scene.cruise(0); }
   }
   if (animate) { void b.offsetWidth; b.classList.add("pop"); }
   setTimeout(() => setProgress(after, S.mode === "eu" ? S.idx + 1 : 0), animate ? 350 : 0);
-  if (animate || !S.rare || S.rare.idx !== S.idx) {
-    S.rare = { idx: S.idx, list: q.answers.filter(a => r.p == null || a.p < r.p).sort(() => Math.random() - .5).slice(0, 6).sort((x, y) => x.p - y.p).map(a => [a.name, a.p]) };
-  }
-  const chips = $("rareChips"); chips.textContent = "";
-  if (!S.rare.list.length) { const li = document.createElement("li"); li.textContent = t("noRarer"); chips.appendChild(li); }
-  S.rare.list.forEach(([name, p]) => { const x = tierOf(p); const li = document.createElement("li"); li.style.setProperty("--tc", x.css); li.textContent = name; const s = document.createElement("small"); s.textContent = tName(x); li.appendChild(s); chips.appendChild(li); });
   $("nextBtn").textContent = S.idx === 6 ? t("arrive") : t("next");
   setTimeout(() => $("nextBtn").focus({preventScroll: true}), 30);
 }

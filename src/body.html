@@ -1,5 +1,15 @@
 <canvas id="scene" role="img" aria-label=""></canvas>
 <div class="flashbox" id="flashbox"></div>
+<div class="cut" id="cut" aria-live="polite" hidden>
+  <div class="cut-tint"></div>
+  <div class="cut-box">
+    <div class="cut-photo" id="cutPhoto" hidden><div class="cut-pic"><svg viewBox="0 -52 124 56" aria-hidden="true"><path d="M0 -12L0 -26Q2 -30 10 -31L30 -32L44 -46Q48 -49 56 -49L80 -49Q86 -49 90 -44L100 -32L112 -30Q118 -29 118 -22L118 -12Z" fill="#e8e8e2" stroke="#111" stroke-width="3"/><circle cx="24" cy="-10" r="11" fill="#111"/><circle cx="94" cy="-10" r="11" fill="#111"/></svg><b id="cutPhotoKmh">300</b></div><span id="cutPhotoLbl">GEBLITZT</span></div>
+    <div class="cut-title" id="cutTitle"></div>
+    <div class="cut-answer" id="cutAnswer"></div>
+    <div class="cut-sub" id="cutSub"></div>
+    <div class="cut-skip" id="cutSkip"></div>
+  </div>
+</div>
 
 <div class="ui">
   <div class="topbar">
@@ -94,8 +104,6 @@
               <p class="hint" id="vSub"></p>
             </div>
           </div>
-          <span class="label" data-i="rarer"></span>
-          <ul class="chips" id="rareChips"></ul>
           <button type="button" class="cta" id="nextBtn"></button>
         </div>
       </section>
