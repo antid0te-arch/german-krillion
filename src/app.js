@@ -4,7 +4,7 @@ const CFG = (typeof window.VOLLGAS_CONFIG === "object" && window.VOLLGAS_CONFIG)
 const ALL_RAW = RAW.concat(typeof RAW_NEU !== "undefined" ? RAW_NEU : []);
 const ALL_EU = EU_Q.map(q => [q[0], q[1], q[2], q[3]]);
 const EU_EN = Object.fromEntries(EU_Q.map(q => [q[0], {text: q[4], cat: q[5]}]));
-const RETIRED = ["amt", "wiesn", "jugend", "firmen", "erfind"];
+const RETIRED = ["amt", "wiesn", "jugend", "firmen", "erfind", "kompon", "dichter"];
 
 /* ---------- Texte ---------- */
 const I18N = {
@@ -12,7 +12,7 @@ de: {
   sub_de: "Deutschland", sub_eu: "Europa", sub_none: "Das Quiz für seltene Antworten",
   chooseLabel: "Spielmodus", chooseHead: "Wohin geht die Fahrt?",
   chooseIntro: "Jeden Tag 7 Fragen. Richtig ist gut, selten ist besser: Je weniger Leute deine Antwort geben würden, desto mehr Gas gibst du.",
-  modeDeTitle: "Deutschland", modeDeSub: "Über die Autobahn von Hamburg nach München. Fragen rund um Deutschland.",
+  modeDeTitle: "Deutschland", modeDeSub: "Über die Autobahn von Hamburg nach München. Fragen rund um Deutschland, jeden Tag andere.",
   modeDeLang: "Startet auf Deutsch", modeEuTitle: "Europa",
   modeEuSub: "Fragen rund um ganz Europa, und bei jeder Frage fährst du durch eine andere Hauptstadt: Paris, Rom, Lissabon, Prag …",
   modeEuLang: "Startet auf Englisch",
@@ -317,13 +317,39 @@ function seeded(str) {
   return function () { h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; };
 }
 function shuffle(arr, rand) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-const pickDe = rand => ({ qids: shuffle(DE_IDS, rand).slice(0, 7), places: null });
 const EU_IDS = EU_Q.map(q => q[0]);
+/* Tagesfragen ohne Wiederholung: Jeden Tag kommen die 7 Fragen dran, die am längsten nicht gefragt wurden.
+   So kommt keine Frage zwei Tage hintereinander, und jede erst wieder, wenn der ganze Katalog durch ist. */
+const ROT_START = "2026-11-29";
+const dayNo = d => Math.round((Date.parse(d + "T00:00:00Z") - Date.parse(ROT_START + "T00:00:00Z")) / 864e5);
+// Was vor der Umstellung schon dran war (alte Auslosung), damit es nicht direkt wiederkommt
+const HISTORY = {
+  de: [["bierreim","berlin","kompon","vereine","berge","grimm","laender"], ["bands","landeshst","staedte","woerter","kompon","haribo","doener"]],
+  eu: [["eu-f1","eu-cl","eu-hauptstadt","eu-auto","eu-eu","eu-esc","eu-mode"], ["eu-insel","eu-berg","eu-millionen","eu-f1","eu-mode","eu-cl","eu-essen"]]
+};
+function rotation(ids, mode, date) {
+  const last = {};
+  ids.forEach(id => { last[id] = -1e9; });
+  HISTORY[mode].forEach((day, i) => day.forEach(id => { if (id in last) last[id] = -2 + i; })); // [heute alt = -2, gestern = -1]
+  const n = Math.max(0, dayNo(date));
+  let pick = [];
+  for (let d = 0; d <= n; d++) {
+    const rand = seeded("vollgas-rot-" + mode + "-" + d);
+    const order = ids.map(id => [id, last[id], rand()]).sort((a, b) => a[1] - b[1] || a[2] - b[2]);
+    pick = order.slice(0, 7).map(x => x[0]);
+    pick.forEach(id => { last[id] = d; });
+  }
+  return shuffle(pick, seeded("vollgas-order-" + mode + "-" + date));
+}
+const pickDe = rand => ({ qids: shuffle(DE_IDS, rand).slice(0, 7), places: null });
 function pickEu(rand) {
   const cs = shuffle(COUNTRIES, rand).slice(0, 7);
   return { qids: shuffle(EU_IDS, rand).slice(0, 7), places: cs.map(c => c.code) };
 }
-const DAILY = { de: pickDe(seeded("vollgas-de-" + TODAY)), eu: pickEu(seeded("vollgas-eu-" + TODAY)) };
+const DAILY = {
+  de: { qids: rotation(DE_IDS, "de", TODAY), places: null },
+  eu: { qids: rotation(EU_IDS, "eu", TODAY), places: shuffle(COUNTRIES, seeded("vollgas-eu-places-" + TODAY)).slice(0, 7).map(c => c.code) }
+};
 
 const LS_KEY = "vollgas-v2";
 function lsGet() { try { return JSON.parse(localStorage.getItem(LS_KEY)) || {}; } catch (e) { return {}; } }
@@ -1223,7 +1249,7 @@ const saved0 = lsGet();
 lang = saved0.lang === "en" ? "en" : "de";
 if (saved0.nick) $("nickInput").value = saved0.nick;
 Scene.start();
-window.__vollgas = { match, QBYID };
+window.__vollgas = { match, QBYID, rotation, DE_IDS, EU_IDS };
 
 function boot(saved) {
   if (saved && saved.S && saved.day === TODAY && saved.S.mode) {
