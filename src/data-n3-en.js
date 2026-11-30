@@ -1,7 +1,7 @@
 // Englische Texte zu EU_N3
 const EU_N3_EN = {
-  "eu-pizza": ["Name an Italian pizza or pizza topping.", "Pizza"], "eu-wurst": ["Name a sausage or salami from a European country (not Germany).", "Sausage"],
-  "eu-brot": ["Name a bread or pastry from a European country (not Germany).", "Bread"], "eu-franz": ["Name a French dish.", "French food"],
+  "eu-pizza": ["Name an Italian pizza or pizza topping.", "Pizza"], "eu-wurst": ["Name a sausage or salami from a European country.", "Sausage"],
+  "eu-brot": ["Name a bread or pastry from a European country.", "Bread"], "eu-franz": ["Name a French dish.", "French food"],
   "eu-tapas": ["Name a Spanish dish or tapa.", "Spanish food"], "eu-griech": ["Name a Greek dish.", "Greek food"],
   "eu-brit": ["Name a British or Irish dish.", "British food"], "eu-ital": ["Name an Italian dish (not a pasta shape).", "Italian food"],
   "eu-ost": ["Name a dish from Eastern Europe.", "Eastern European food"], "eu-skandi": ["Name something typical of Scandinavia.", "Scandinavia"],
@@ -11,7 +11,7 @@ const EU_N3_EN = {
   "eu-sporterfind": ["Name a sport that was invented in Europe.", "Sport"], "eu-tour": ["Name a European road cyclist (past or present).", "Cycling"],
   "eu-winter": ["Name a European winter sports athlete.", "Winter sports"], "eu-darts": ["Name a European darts or snooker player.", "Darts & snooker"],
   "eu-torwart": ["Name a European goalkeeper (past or present).", "Football"], "eu-trainer": ["Name a European football manager (past or present).", "Football"],
-  "eu-stadion": ["Name a famous football stadium in Europe.", "Stadiums"], "eu-saengerin": ["Name a female singer from Europe (not Germany).", "Music"],
+  "eu-stadion": ["Name a famous football stadium in Europe.", "Stadiums"], "eu-saengerin": ["Name a female singer from Europe.", "Music"],
   "eu-ukband": ["Name a band from the UK or Ireland.", "Bands"], "eu-beatles": ["Name a Beatles song.", "Beatles"],
   "eu-abba": ["Name an ABBA song.", "ABBA"], "eu-queen": ["Name a song by Queen.", "Queen"],
   "eu-dj": ["Name a European DJ or electronic music producer.", "DJs"], "eu-hp": ["Name a character from “Harry Potter”.", "Harry Potter"],
@@ -19,25 +19,25 @@ const EU_N3_EN = {
   "eu-asterix": ["Name a character from “Asterix”.", "Asterix"], "eu-schluempfe": ["Name a Smurf or a character from “The Smurfs”.", "Smurfs"],
   "eu-lindgren": ["Name a character created by Astrid Lindgren.", "Astrid Lindgren"], "eu-disney": ["Name a Disney film based on a European fairy tale or book.", "Disney"],
   "eu-andersen": ["Name a fairy tale by Hans Christian Andersen.", "Andersen"], "eu-fabelwesen": ["Name a mythical creature from European legends and fairy tales.", "Mythical creatures"],
-  "eu-detektiv": ["Name a famous detective from European books, films or series.", "Crime"], "eu-brettspiel": ["Name a board or card game from a European country (not Germany).", "Games"],
+  "eu-detektiv": ["Name a famous detective from European books, films or series.", "Crime"], "eu-brettspiel": ["Name a board or card game from a European country.", "Games"],
   "eu-spielzeug": ["Name a European toy brand.", "Toys"], "eu-gamefigur": ["Name a character from a video game developed in Europe.", "Video games"],
   "eu-luxus": ["Name a European luxury brand (fashion, jewellery, watches, bags).", "Luxury"], "eu-ikea": ["Name an IKEA product name.", "IKEA"],
-  "eu-markt": ["Name a supermarket chain from a European country (not Germany).", "Supermarkets"], "eu-bahn": ["Name a European train or railway company.", "Railways"],
-  "eu-motorrad": ["Name a European motorcycle brand.", "Motorcycles"], "eu-bier": ["Name a beer brand from a European country (not Germany).", "Beer"],
+  "eu-markt": ["Name a supermarket chain from a European country.", "Supermarkets"], "eu-bahn": ["Name a European train or railway company.", "Railways"],
+  "eu-motorrad": ["Name a European motorcycle brand.", "Motorcycles"], "eu-bier": ["Name a beer brand from a European country.", "Beer"],
   "eu-wein": ["Name a grape variety or famous wine from Europe.", "Wine"], "eu-kaffee": ["Name a coffee drink from a European country.", "Coffee"],
   "eu-xmasfood": ["Name a Christmas dish or bake from a European country.", "Christmas food"], "eu-tanz": ["Name a traditional dance from a European country.", "Dances"],
   "eu-tracht": ["Name a traditional garment or folk costume from Europe.", "Folk costumes"], "eu-anglizismus": ["Name an English word that is also used in German.", "Anglicisms"],
   "eu-franzwort": ["Name a French word that is also used in German.", "French words"], "eu-itwort": ["Name an Italian word that is also used in German.", "Italian words"],
-  "eu-hallo": ["Name a word for “hello”, “bye” or “thanks” in a European language.", "Languages"], "eu-politiker": ["Name a politician from a European country (not Germany).", "Politics"],
+  "eu-hallo": ["Name a word for “hello”, “bye” or “thanks” in a European language.", "Languages"], "eu-politiker": ["Name a politician from a European country.", "Politics"],
   "eu-papst": ["Name a pope.", "Popes"], "eu-heilige": ["Name a Christian saint.", "Saints"],
   "eu-entdecker": ["Name a European seafarer, explorer or adventurer.", "Explorers"], "eu-wissenschaft": ["Name a European scientist.", "Science"],
   "eu-model": ["Name a European model.", "Models"], "eu-koch": ["Name a European TV chef or celebrity chef.", "Chefs"],
-  "eu-rapper": ["Name a rapper from Europe (not Germany).", "Rap"], "eu-sommerhit": ["Name a European summer hit or party song.", "Summer hits"],
+  "eu-rapper": ["Name a rapper from Europe.", "Rap"], "eu-sommerhit": ["Name a European summer hit or party song.", "Summer hits"],
   "eu-wildtier": ["Name an animal that lives in the wild in Europe.", "Wildlife"], "eu-seafood": ["Name a sea creature or seafood eaten in Europe.", "Seafood"],
   "eu-museum": ["Name a famous museum in Europe.", "Museums"], "eu-gemaelde": ["Name a famous painting by a European artist.", "Paintings"],
   "eu-tvformat": ["Name a TV show whose format comes from Europe.", "TV formats"], "eu-sportevent": ["Name a major sporting event held in Europe.", "Sporting events"],
   "eu-schiff": ["Name a famous European ship.", "Ships"], "eu-waehrung": ["Name a currency used in Europe, past or present.", "Currencies"],
-  "eu-zeitung": ["Name a newspaper from a European country (not Germany).", "Newspapers"], "eu-sosse": ["Name a sauce from European cuisine.", "Sauces"],
+  "eu-zeitung": ["Name a newspaper from a European country.", "Newspapers"], "eu-sosse": ["Name a sauce from European cuisine.", "Sauces"],
   "eu-salat": ["Name a salad from European cuisine.", "Salads"], "eu-suppe": ["Name a soup from European cuisine.", "Soups"],
   "eu-fruehstueck": ["Name something typically eaten for breakfast in a European country.", "Breakfast"], "eu-streetfood": ["Name a European street food or snack-bar classic.", "Street food"],
   "eu-cocktail": ["Name a cocktail or mixed drink invented in Europe.", "Cocktails"], "eu-ballsport": ["Name a European basketball, handball or ice hockey player.", "Ball sports"],
@@ -49,7 +49,7 @@ const EU_N3_EN = {
   "eu-boese": ["Name a villain from a European book, film or series.", "Villains"], "eu-zauberer": ["Name a wizard, witch or magician from European stories.", "Magic"],
   "eu-pferd": ["Name a European horse breed.", "Horses"], "eu-xmasfilm": ["Name a European Christmas film.", "Christmas films"],
   "eu-spitzname": ["Name the nickname of a European national football team.", "Football"], "eu-limo": ["Name a soft drink or lemonade from Europe.", "Drinks"],
-  "eu-komiker": ["Name a comedian from Europe (not Germany).", "Comedy"], "eu-liga": ["Name a European football league or competition.", "Football"]
+  "eu-komiker": ["Name a comedian from Europe.", "Comedy"], "eu-liga": ["Name a European football league or competition.", "Football"]
 };
 // Englische Texte zu EU_N2 (fehlten beim letzten Update)
 const EU_N2_EN = {
@@ -61,6 +61,6 @@ const EU_N2_EN = {
   "eu-escsong": ["Name a song performed at the Eurovision Song Contest.", "Eurovision"], "eu-automodell": ["Name a car model from a European brand.", "Cars"],
   "eu-hund": ["Name a dog breed that originated in Europe.", "Dogs"], "eu-royal": ["Name a member of a European royal or princely family (past or present).", "Royals"],
   "eu-schauspiel": ["Name an actor or actress from Europe.", "Acting"], "eu-tennis": ["Name a European tennis player.", "Tennis"],
-  "eu-pasta": ["Name an Italian pasta shape.", "Pasta"], "eu-verein": ["Name a European football club outside Germany.", "Football"],
+  "eu-pasta": ["Name an Italian pasta shape.", "Pasta"], "eu-verein": ["Name a European football club.", "Football"],
   "eu-f1fahrer": ["Name a European Formula 1 driver (past or present).", "Formula 1"]
 };

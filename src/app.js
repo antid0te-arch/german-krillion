@@ -264,6 +264,26 @@ const QUESTIONS = ALL_RAW.concat(ALL_EU).map(([id, text, cat, list0]) => {
   });
   return { id, text, cat, answers };
 });
+/* Europa-Fragen: deutsche Antworten zählen auch. Antworten der passenden Deutschland-Frage werden übernommen
+   (etwas seltener gewertet, weil im Europa-Vergleich mehr Auswahl besteht). */
+const EU_DE_MERGE = {"eu-wurst": ["wurst"], "eu-brot": ["brot"], "eu-saengerin": ["saengerin"], "eu-brettspiel": ["spiele"], "eu-markt": ["markt"],
+  "eu-bier": ["bier"], "eu-politiker": ["kanzler", "praes"], "eu-rapper": ["rapper"], "eu-zeitung": ["zeitung"], "eu-komiker": ["comedian"],
+  "eu-verein": ["vereine"], "eu-schauspiel": ["schauspiel"], "eu-musik": ["bands"],
+  "eu-serie": ["tv"], "eu-film": ["film"], "eu-spiel": ["spiel"], "eu-auto": ["autos"], "eu-tech": ["geraete"], "eu-schnaps": ["dschnaps"],
+  "eu-wein": ["wein"], "eu-limo": ["limo"], "eu-xmasfood": ["weihn"], "eu-dessert": ["kuchen"], "eu-fussballer": ["wm2014"], "eu-trainer": ["btrainer"],
+  "eu-kaese": ["kaese"], "eu-suess": ["suess"], "eu-lebensmittel": ["suess"], "eu-comic": ["kinderbuch"], "eu-cocktail": ["cocktail"]};
+(function mergeGerman() {
+  const by = Object.fromEntries(QUESTIONS.map(q => [q.id, q]));
+  Object.entries(EU_DE_MERGE).forEach(([eu, des]) => {
+    const q = by[eu]; if (!q) return;
+    const have = new Set(q.answers.flatMap(a => a.keys));
+    des.forEach(de => (by[de] ? by[de].answers : []).forEach(a => {
+      if (a.keys.some(k => have.has(k))) return;
+      q.answers.push(Object.assign({}, a, { p: Math.round(a.p * 0.6 * 100) / 100 }));
+      a.keys.forEach(k => have.add(k));
+    }));
+  });
+})();
 const QBYID = Object.fromEntries(QUESTIONS.map(q => [q.id, q]));
 Object.keys(EXTRA_ALIASES).forEach(id => {
   const q = QBYID[id]; if (!q) return;
