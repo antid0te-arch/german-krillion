@@ -1,11 +1,13 @@
 (function () {
 "use strict";
 const CFG = (typeof window.VOLLGAS_CONFIG === "object" && window.VOLLGAS_CONFIG) || {};
-const ALL_RAW = RAW.concat(typeof RAW_NEU !== "undefined" ? RAW_NEU : [], DE_K.map(q => [q[0], q[1], q[2], q[3]]), DE_N2.map(q => [q[0], q[1], q[2], q[3]]));
-const ALL_EU = EU_Q.concat(EU_K, EU_N2).map(q => [q[0], q[1], q[2], q[3]]);
-const EU_EN = Object.fromEntries(EU_Q.concat(EU_K, DE_K, EU_N2).map(q => [q[0], {text: q[4], cat: q[5]}]).concat(Object.entries(DE_N2_EN).map(([id, v]) => [id, {text: v[0], cat: v[1]}])));
+const DE_N3 = [].concat(DE_N3_1, DE_N3_2, DE_N3_3, DE_N3_4, DE_N3_5, DE_N3_6, DE_N3_7);
+const EU_N3 = [].concat(EU_N3_1, EU_N3_2, EU_N3_3, EU_N3_4, EU_N3_5);
+const ALL_RAW = RAW.concat(typeof RAW_NEU !== "undefined" ? RAW_NEU : [], DE_K.map(q => [q[0], q[1], q[2], q[3]]), DE_N2.map(q => [q[0], q[1], q[2], q[3]]), DE_N3.map(q => [q[0], q[1], q[2], q[3]]));
+const ALL_EU = EU_Q.concat(EU_K, EU_N2, EU_N3).map(q => [q[0], q[1], q[2], q[3]]);
+const EU_EN = Object.fromEntries(EU_Q.concat(EU_K, DE_K, EU_N2).map(q => [q[0], {text: q[4], cat: q[5]}]).concat(Object.entries(Object.assign({}, DE_N2_EN, DE_N3_EN, EU_N2_EN, EU_N3_EN)).map(([id, v]) => [id, {text: v[0], cat: v[1]}])));
 /* Fragen, die erst ab einem bestimmten Rotationstag in die Tagesfragen kommen (damit bereits gespielte Tage gleich bleiben) */
-const NEW_FROM = Object.fromEntries(DE_N2.concat(EU_N2).map(q => [q[0], 1]));
+const NEW_FROM = Object.fromEntries(DE_N2.concat(EU_N2).map(q => [q[0], 1]).concat(DE_N3.concat(EU_N3).map(q => [q[0], 2])));
 const RETIRED = ["amt", "wiesn", "jugend", "firmen", "erfind", "kompon", "dichter",
   // reine Erdkunde-Fragen: nicht im Krillion-Stil
   "staedte", "landeshst", "laender", "kennz", "nachbarn", "hamburg", "berlin", "bayern", "nrw", "ostsee", "ringbahn", "flüsse", "inseln", "berge", "namen", "parteien",
@@ -341,40 +343,62 @@ const HISTORY = {
 /* Themengruppen: Fragen mit ähnlichem Thema (auch zwischen Deutschland und Europa) kommen nie am selben Tag
    und nie an zwei Tagen hintereinander. Eine Frage kann in mehreren Gruppen sein. */
 const TOPICS = [
-  ["suess", "ritter", "haribo", "eu-suess", "eu-lebensmittel"],
-  ["kuchen", "weihn", "eu-dessert"],
-  ["weihn", "wmarkt", "eu-geschenk", "kinderlied"],
-  ["brauch", "karneval", "silvester", "eu-fest"],
-  ["autos", "eu-auto", "eu-automodell"],
-  ["eu-f1", "eu-f1fahrer"],
-  ["vereine", "wm2014", "btrainer", "eu-cl", "eu-fussballer", "eu-verein"],
-  ["sport", "wm2014", "eu-tennis", "eu-f1fahrer", "eu-fussballer"],
-  ["film", "eu-film", "schauspiel", "eu-schauspiel"],
-  ["tv", "eu-serie", "sender", "moderator", "comedian", "youtuber"],
-  ["spiel", "eu-spiel"],
-  ["spiele", "kigeb"],
-  ["kohl", "eu-kohl", "gerichte"],
-  ["kaese", "eu-kaese"],
-  ["bier", "biersorte", "bierreim", "eu-schnaps", "limo"],
-  ["bands", "rammstein", "rapper", "schlager", "eu-musik", "eu-escsong", "eu-esc", "kinderlied"],
+  ["suess", "ritter", "haribo", "eu-suess", "eu-lebensmittel", "knabber"],
+  ["kuchen", "weihn", "eu-dessert", "baeckerei"],
+  ["weihn", "wmarkt", "eu-geschenk", "kinderlied", "eu-xmasfood", "eu-xmasfilm", "weihnwort"],
+  ["brauch", "karneval", "silvester", "eu-fest", "ostern", "kostuem"],
+  ["autos", "eu-auto", "eu-automodell", "autoteil", "fahrschule", "eu-motorrad"],
+  ["eu-f1", "eu-f1fahrer", "eu-moto"],
+  ["vereine", "wm2014", "btrainer", "eu-cl", "eu-fussballer", "eu-verein", "fussballwort", "fcb", "bvb", "stadion", "eu-torwart", "eu-trainer", "eu-stadion", "eu-spitzname", "eu-liga"],
+  ["sport", "eu-tennis", "eu-f1fahrer", "sportart", "wintersport", "eu-tour", "eu-winter", "eu-darts", "eu-ballsport", "eu-boxer", "eu-athlet", "eu-sporterfind", "eu-sportevent", "eu-moto"],
+  ["film", "eu-film", "schauspiel", "eu-schauspiel", "eu-bond", "eu-xmasfilm"],
+  ["tv", "eu-serie", "sender", "moderator", "comedian", "youtuber", "quizshow", "reality", "eu-tvformat", "eu-kinderserie", "eu-komiker", "eu-detektiv"],
+  ["spiel", "eu-spiel", "eu-gamefigur"],
+  ["spiele", "kigeb", "karten", "eu-brettspiel", "spielzeug", "eu-spielzeug"],
+  ["kohl", "eu-kohl", "gerichte", "kartoffel", "eu-kartoffel", "suppe", "eu-suppe", "mensa", "schnitzel"],
+  ["kaese", "eu-kaese", "milch"],
+  ["bier", "biersorte", "eu-schnaps", "limo", "cocktail", "eu-cocktail", "dschnaps", "wein", "eu-wein", "eu-bier", "eu-limo"],
+  ["kaffee", "eu-kaffee", "tee"],
+  ["bands", "rammstein", "rapper", "schlager", "eu-musik", "eu-escsong", "eu-esc", "kinderlied", "saengerin", "helene", "ndw", "partyhit", "eu-saengerin", "eu-ukband", "eu-beatles", "eu-abba", "eu-queen", "eu-dj", "eu-rapper", "eu-sommerhit", "eu-musical"],
   ["blaskapelle", "eu-instrument"],
-  ["koenig", "eu-royal", "eu-kaiser"],
-  ["kanzler", "praes"],
-  ["kinderbuch", "eu-comic", "grimm"],
-  ["kleidmarke", "eu-mode"],
+  ["koenig", "eu-royal", "eu-kaiser", "mittelalter"],
+  ["kanzler", "praes", "eu-politiker"],
+  ["bibel", "eu-papst", "eu-heilige"],
+  ["kinderbuch", "eu-comic", "grimm", "bibi", "hoerspiel", "eu-lindgren", "eu-asterix", "eu-schluempfe"],
+  ["grimm", "eu-andersen", "eu-disney", "eu-fabelwesen", "eu-mythos"],
+  ["eu-hp", "eu-hdr", "eu-zauberer", "eu-boese", "eu-bond"],
+  ["kleidmarke", "eu-mode", "eu-luxus", "eu-sportmarke", "eu-uhr", "kleidung", "eu-tracht", "eu-kosmetik"],
   ["geraete", "eu-tech", "dax"],
-  ["markt", "kette"],
-  ["wald", "vogel", "eu-tier", "eu-hund"],
-  ["schnee", "bundes", "autowort", "hauswort", "bahnwort", "woerter"],
+  ["markt", "kette", "eu-markt"],
+  ["wald", "vogel", "eu-tier", "eu-hund", "bauernhof", "insekt", "zoo", "haustier", "dino", "eu-wildtier", "eu-pferd"],
+  ["schnee", "bundes", "autowort", "hauswort", "bahnwort", "woerter", "kinderwort", "weihnwort", "hausende", "fusswort", "handwort", "sonnenwort", "mannende", "zeugende", "kaesewort", "hausreim", "herzreim", "esszett", "schulwort", "lingende", "bierreim", "eu-anglizismus", "eu-franzwort", "eu-itwort"],
+  ["vornamek", "maedchenname", "jungenname", "tiername", "kosename"],
   ["fach", "federmappe"],
-  ["wurst", "grill", "broetchen"],
-  ["sehens", "eu-bauwerk"],
-  ["dialekt", "eu-sprache"]
+  ["wurst", "grill", "broetchen", "eu-wurst"],
+  ["brot", "eu-brot", "baeckerei", "broetchen"],
+  ["sehens", "eu-bauwerk", "eu-museum", "eu-gemaelde"],
+  ["kirmes", "eu-park", "zirkus"],
+  ["dialekt", "eu-sprache", "eu-hallo"],
+  ["bayerisch", "eu-skandi", "eu-nl", "eu-it", "eu-fr", "eu-uk", "eu-alpen", "eu-es"],
+  ["eu-franz", "eu-tapas", "eu-griech", "eu-brit", "eu-ital", "eu-ost", "eu-pizza", "pizza", "eu-pasta", "eu-streetfood", "doener", "eu-fruehstueck", "eu-salat", "eu-sosse", "sosse"],
+  ["herbst", "winter", "wetter"],
+  ["strand", "camping", "freibad", "koffer"],
+  ["moebel", "kueche", "bad", "keller", "haushalt", "kuehlschrank", "eu-ikea", "werkzeug", "flohmarkt"],
+  ["farbe", "rot", "gelb"],
+  ["koerper", "hausmittel", "gefuehl"],
+  ["weltall", "eu-wissenschaft"],
+  ["eu-entdecker", "eu-schiff"],
+  ["zeitung", "eu-zeitung", "sender"],
+  ["gemuese", "obst", "gruen"],
+  ["fisch", "eu-seafood"],
+  ["tanz", "eu-tanz"],
+  ["db", "eu-bahn", "verkehr"],
+  ["eu-model", "eu-koch"]
 ];
 const TOPIC_OF = {};
 TOPICS.forEach((g, i) => g.forEach(id => (TOPIC_OF[id] = TOPIC_OF[id] || []).push(i)));
 const topicsOf = id => TOPIC_OF[id] || ["solo:" + id];
-const MIN_GAP = {de: 7, eu: 4}; // eine Frage kommt frühestens nach so vielen Tagen wieder
+const MIN_GAP = {de: 14, eu: 12}; // eine Frage kommt frühestens nach so vielen Tagen wieder
 const TOPIC_RULE_FROM = 2; // ab 01.12.2026 (die Tage davor wurden schon gespielt und bleiben unverändert)
 const rotCache = {};
 function rotationBoth(date) {
@@ -1909,7 +1933,7 @@ lang = saved0.lang === "en" ? "en" : "de";
 if (saved0.nick) $("nickInput").value = saved0.nick;
 Scene.start();
 Scene.setCar(currentCar());
-window.__vollgas = { match, QBYID, rotation, DE_IDS, EU_IDS, Scene, get S() { return S; }, showResult, garageKm, currentCar };
+window.__vollgas = { match, QBYID, rotation, DE_IDS, EU_IDS, Scene, qText, qCat, setLang, get S() { return S; }, showResult, garageKm, currentCar };
 
 function boot(saved) {
   if (saved && saved.S && saved.day === TODAY && saved.S.mode) {

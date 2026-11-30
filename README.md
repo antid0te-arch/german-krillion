@@ -3,9 +3,9 @@
 Das tägliche Quiz für seltene Antworten. Jeden Tag 7 Fragen: Richtig ist gut, **selten ist besser**.
 Je weniger Leute deine Antwort geben würden, desto höher die Stufe und desto mehr Gas gibst du.
 
-- **Deutschland-Modus** (startet auf Deutsch): 72 Kategorien, Autobahn von Hamburg nach München.
-- **Europa-Modus** (startet auf Englisch): 41 Kategorien rund um Europa, im Hintergrund fährt man durch 7 von 17 Hauptstädten.
-- **Endlos-Modus** (startet auf Deutsch): alle 113 Fragen gemischt, 6 pro Runde, beliebig oft. Eine Frage kommt erst wieder, wenn alle anderen dran waren (rund 19 Runden).
+- **Deutschland-Modus** (startet auf Deutsch): 172 Kategorien, Autobahn von Hamburg nach München.
+- **Europa-Modus** (startet auf Englisch): 141 Kategorien rund um Europa, im Hintergrund fährt man durch 7 von 17 Hauptstädten.
+- **Endlos-Modus** (startet auf Deutsch): alle 313 Fragen gemischt, 6 pro Runde, beliebig oft. Eine Frage kommt erst wieder, wenn alle anderen dran waren (rund 50 Runden), und pro Runde kommt jedes Thema nur einmal.
 - Fünf Stufen: Gewöhnlich, Selten, Sehr selten, Episch, Legendär. Sprache jederzeit DE/EN.
 - Jeder Modus einmal am Tag, neue Fragen um 0:00 Uhr (deutsche Zeit). Der Spielstand bleibt beim Neuladen erhalten.
 - Keine Dopplungen: Eine Frage kommt nie an zwei Tagen hintereinander. Ähnliche Themen (z. B. Süßes, Fußball, Film, Musik) kommen nie am selben Tag und nie an zwei Tagen hintereinander, auch nicht verteilt auf Deutschland und Europa. Die Gruppen stehen in `TOPICS` in `src/app.js`.
@@ -27,7 +27,7 @@ Je weniger Leute deine Antwort geben würden, desto höher die Stufe und desto m
 | `supabase/setup.sql` | Datenbank für die öffentliche Rangliste |
 | `impressum.html`, `datenschutz.html` | **Vorlagen**, vor dem Veröffentlichen ausfüllen |
 
-Neue Fragen: in `src/data-de-neu2.js` (Deutschland) oder `src/data-eu-neu2.js` (Europa) eintragen,
+Neue Fragen: in einer der `src/data-*.js`-Dateien eintragen (zuletzt `src/data-n3-*.js`), englische Texte in `src/data-n3-en.js` bzw. `DE_N3_EN`, Themengruppe in `TOPICS` in `src/app.js`,
 Format `"Antwort|Alias|Alias:geschätzte Prozent"`, dann `python3 build.py`.
 
 ## Veröffentlichen
