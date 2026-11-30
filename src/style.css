@@ -26,10 +26,12 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
+/* sichere Bereiche (Kamera-Aussparung, Statusleiste) – wichtig, wenn die Seite als App installiert ist */
+html { --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); }
 [hidden] { display: none !important; }
 html, body { height: 100%; }
 body { margin: 0; background: #0b1430; color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.5; overflow: hidden; }
-body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: rgba(10, 14, 24, .5); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: var(--sat); z-index: 10; background: rgba(10, 14, 24, .5); }
 #scene { position: fixed; inset: 0; width: 100vw; height: 100dvh; display: block; z-index: 0; }
 .flashbox { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 8; }
 .flashbox.go { animation: blitz .7s ease-out; }
@@ -38,7 +40,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .ui {
   position: relative; z-index: 1; height: calc(100dvh / var(--ui-zoom, 1)); display: flex; flex-direction: column; gap: 10px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 12px calc((var(--road-h) + 10px) / var(--ui-zoom, 1));
+  padding-block: calc(var(--sat) + 12px) calc((var(--road-h) + 10px) / var(--ui-zoom, 1));
   zoom: var(--ui-zoom, 1);
 }
 .glass { background: var(--glass); backdrop-filter: blur(12px) saturate(1.2); -webkit-backdrop-filter: blur(12px) saturate(1.2); border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); border-radius: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, .18); }
@@ -74,7 +76,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   .speed { min-width: 48px; } .speed b { font-size: 1.4rem; }
   .odo b { font-size: 1.05rem; } .speed span, .odo span { font-size: .62rem; }
   .tools { padding: 4px; gap: 6px; } .seg button { padding: 4px 8px; }
-  .ui { gap: 8px; padding-top: 8px; }
+  .ui { gap: 8px; padding-top: calc(var(--sat) + 8px); }
   .routebar { padding: 4px 12px 0; }
 }
 
@@ -199,7 +201,7 @@ td.n, th.n { text-align: right; white-space: nowrap; }
 .toast { color: var(--ok); font-weight: 600; min-height: 1.5em; font-size: .92rem; }
 
 /* Rangliste (Schublade) */
-.drawer { position: fixed; z-index: 6; top: 0; right: 0; height: 100dvh; width: min(360px, 92vw); padding: calc(16px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) 16px 18px; overflow: auto; transform: translateX(105%); transition: transform .35s cubic-bezier(.2,.8,.2,1); border-radius: 14px 0 0 14px; }
+.drawer { position: fixed; z-index: 6; top: 0; right: 0; height: 100dvh; width: min(360px, 92vw); padding: calc(16px + var(--sat)) calc(16px + env(safe-area-inset-right, 0px)) 16px 18px; overflow: auto; transform: translateX(105%); transition: transform .35s cubic-bezier(.2,.8,.2,1); border-radius: 14px 0 0 14px; }
 .drawer.open { transform: none; }
 .drawer .dhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .drawer h2 { font-size: 1.3rem; margin: 2px 0 10px; }
@@ -285,7 +287,7 @@ td.n, th.n { text-align: right; white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .rk-bar i { transition: none; } }
 
 /* Zwischensequenz nach jeder Antwort */
-.cut { position: fixed; inset: 0; z-index: 7; display: grid; place-items: center; padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(var(--road-h) + 20px) max(16px, env(safe-area-inset-left, 0px)); cursor: pointer; }
+.cut { position: fixed; inset: 0; z-index: 7; display: grid; place-items: center; padding: max(16px, var(--sat)) max(16px, env(safe-area-inset-right, 0px)) calc(var(--road-h) + 20px) max(16px, env(safe-area-inset-left, 0px)); cursor: pointer; }
 .cut-tint { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--cc, #000) 35%, transparent), transparent 70%); opacity: 0; transition: opacity .35s; }
 .cut.on .cut-tint { opacity: 1; }
 .cut-box { position: relative; text-align: center; display: grid; justify-items: center; gap: 6px; color: #fff; text-shadow: 0 3px 18px rgba(0,0,0,.55), 0 1px 2px rgba(0,0,0,.6); }
@@ -358,9 +360,9 @@ body.cutting .topbar { opacity: .15; }
 .soundbtn { padding: 4px 9px; font-size: 1rem; line-height: 1; letter-spacing: 0; }
 
 /* Garage */
-.garage { position: fixed; inset: 0; z-index: 8; display: grid; place-items: center; padding: 16px; background: rgba(0, 0, 0, .45); }
+.garage { position: fixed; inset: 0; z-index: 8; display: grid; place-items: center; padding: calc(var(--sat) + 16px) 16px calc(var(--sab) + 16px); background: rgba(0, 0, 0, .45); }
 .garage[hidden] { display: none; }
-.gcard { width: min(720px, 100%); max-height: calc((100dvh - 32px) / var(--ui-zoom, 1)); overflow: auto; padding: 18px; border-radius: 16px; zoom: var(--ui-zoom, 1); }
+.gcard { width: min(720px, 100%); max-height: calc((100dvh - 32px - var(--sat) - var(--sab)) / var(--ui-zoom, 1)); overflow: auto; padding: 18px; border-radius: 16px; zoom: var(--ui-zoom, 1); }
 .gcard .dhead { display: flex; justify-content: space-between; align-items: center; }
 .gcard h2 { margin: 6px 0 4px; }
 .cars { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
@@ -377,3 +379,13 @@ body.cutting .topbar { opacity: .15; }
 .unlock { display: block; width: 100%; margin: 10px 0 0; padding: 10px 14px; border-radius: 12px; border: 2px solid #ffb21f; background: rgba(255, 178, 31, .14); color: var(--ink); font: inherit; font-weight: 700; text-align: left; cursor: pointer; animation: unlockPop .6s cubic-bezier(.2, 1.4, .4, 1) both 1.2s; }
 @keyframes unlockPop { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .unlock { animation: none; } }
+
+/* Kopfleiste auf schmalen Handys: Garage und Rangliste als Symbole */
+.tools .ic { display: none; width: 18px; height: 18px; }
+@media (max-width: 440px) {
+  .tools .lbl { display: none; }
+  .tools .ic { display: block; }
+  #garageBtn, #boardBtn { padding: 5px 8px; }
+  .brand > div { display: none; }
+  .brand { padding: 6px; }
+}

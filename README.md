@@ -8,6 +8,7 @@ Je weniger Leute deine Antwort geben würden, desto höher die Stufe und desto m
 - **Endlos-Modus** (startet auf Deutsch): alle 113 Fragen gemischt, 6 pro Runde, beliebig oft. Eine Frage kommt erst wieder, wenn alle anderen dran waren (rund 19 Runden).
 - Fünf Stufen: Gewöhnlich, Selten, Sehr selten, Episch, Legendär. Sprache jederzeit DE/EN.
 - Jeder Modus einmal am Tag, neue Fragen um 0:00 Uhr (deutsche Zeit). Der Spielstand bleibt beim Neuladen erhalten.
+- Keine Dopplungen: Eine Frage kommt nie an zwei Tagen hintereinander. Ähnliche Themen (z. B. Süßes, Fußball, Film, Musik) kommen nie am selben Tag und nie an zwei Tagen hintereinander, auch nicht verteilt auf Deutschland und Europa. Die Gruppen stehen in `TOPICS` in `src/app.js`.
 - Erkennt halb geschriebene Antworten („Gelsenk“ → Gelsenkirchen), Tippfehler und fehlende Umlaute.
 - Himmel nach Tageszeit (Tag, Dämmerung, Nacht), Konfetti bei epischen und legendären Antworten.
 - Winterkulisse vom 15. November bis Ende Februar: Schneefall, verschneite Landschaft, Tannen, Schneemänner, Lichterketten und Weihnachtsbäume.

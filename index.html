@@ -47,10 +47,12 @@
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
+/* sichere Bereiche (Kamera-Aussparung, Statusleiste) – wichtig, wenn die Seite als App installiert ist */
+html { --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); }
 [hidden] { display: none !important; }
 html, body { height: 100%; }
 body { margin: 0; background: #0b1430; color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.5; overflow: hidden; }
-body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: rgba(10, 14, 24, .5); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: var(--sat); z-index: 10; background: rgba(10, 14, 24, .5); }
 #scene { position: fixed; inset: 0; width: 100vw; height: 100dvh; display: block; z-index: 0; }
 .flashbox { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 8; }
 .flashbox.go { animation: blitz .7s ease-out; }
@@ -59,7 +61,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .ui {
   position: relative; z-index: 1; height: calc(100dvh / var(--ui-zoom, 1)); display: flex; flex-direction: column; gap: 10px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 12px calc((var(--road-h) + 10px) / var(--ui-zoom, 1));
+  padding-block: calc(var(--sat) + 12px) calc((var(--road-h) + 10px) / var(--ui-zoom, 1));
   zoom: var(--ui-zoom, 1);
 }
 .glass { background: var(--glass); backdrop-filter: blur(12px) saturate(1.2); -webkit-backdrop-filter: blur(12px) saturate(1.2); border: 1px solid color-mix(in srgb, var(--line) 70%, transparent); border-radius: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, .18); }
@@ -95,7 +97,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   .speed { min-width: 48px; } .speed b { font-size: 1.4rem; }
   .odo b { font-size: 1.05rem; } .speed span, .odo span { font-size: .62rem; }
   .tools { padding: 4px; gap: 6px; } .seg button { padding: 4px 8px; }
-  .ui { gap: 8px; padding-top: 8px; }
+  .ui { gap: 8px; padding-top: calc(var(--sat) + 8px); }
   .routebar { padding: 4px 12px 0; }
 }
 
@@ -220,7 +222,7 @@ td.n, th.n { text-align: right; white-space: nowrap; }
 .toast { color: var(--ok); font-weight: 600; min-height: 1.5em; font-size: .92rem; }
 
 /* Rangliste (Schublade) */
-.drawer { position: fixed; z-index: 6; top: 0; right: 0; height: 100dvh; width: min(360px, 92vw); padding: calc(16px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) 16px 18px; overflow: auto; transform: translateX(105%); transition: transform .35s cubic-bezier(.2,.8,.2,1); border-radius: 14px 0 0 14px; }
+.drawer { position: fixed; z-index: 6; top: 0; right: 0; height: 100dvh; width: min(360px, 92vw); padding: calc(16px + var(--sat)) calc(16px + env(safe-area-inset-right, 0px)) 16px 18px; overflow: auto; transform: translateX(105%); transition: transform .35s cubic-bezier(.2,.8,.2,1); border-radius: 14px 0 0 14px; }
 .drawer.open { transform: none; }
 .drawer .dhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .drawer h2 { font-size: 1.3rem; margin: 2px 0 10px; }
@@ -306,7 +308,7 @@ td.n, th.n { text-align: right; white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .rk-bar i { transition: none; } }
 
 /* Zwischensequenz nach jeder Antwort */
-.cut { position: fixed; inset: 0; z-index: 7; display: grid; place-items: center; padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(var(--road-h) + 20px) max(16px, env(safe-area-inset-left, 0px)); cursor: pointer; }
+.cut { position: fixed; inset: 0; z-index: 7; display: grid; place-items: center; padding: max(16px, var(--sat)) max(16px, env(safe-area-inset-right, 0px)) calc(var(--road-h) + 20px) max(16px, env(safe-area-inset-left, 0px)); cursor: pointer; }
 .cut-tint { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, color-mix(in srgb, var(--cc, #000) 35%, transparent), transparent 70%); opacity: 0; transition: opacity .35s; }
 .cut.on .cut-tint { opacity: 1; }
 .cut-box { position: relative; text-align: center; display: grid; justify-items: center; gap: 6px; color: #fff; text-shadow: 0 3px 18px rgba(0,0,0,.55), 0 1px 2px rgba(0,0,0,.6); }
@@ -379,9 +381,9 @@ body.cutting .topbar { opacity: .15; }
 .soundbtn { padding: 4px 9px; font-size: 1rem; line-height: 1; letter-spacing: 0; }
 
 /* Garage */
-.garage { position: fixed; inset: 0; z-index: 8; display: grid; place-items: center; padding: 16px; background: rgba(0, 0, 0, .45); }
+.garage { position: fixed; inset: 0; z-index: 8; display: grid; place-items: center; padding: calc(var(--sat) + 16px) 16px calc(var(--sab) + 16px); background: rgba(0, 0, 0, .45); }
 .garage[hidden] { display: none; }
-.gcard { width: min(720px, 100%); max-height: calc((100dvh - 32px) / var(--ui-zoom, 1)); overflow: auto; padding: 18px; border-radius: 16px; zoom: var(--ui-zoom, 1); }
+.gcard { width: min(720px, 100%); max-height: calc((100dvh - 32px - var(--sat) - var(--sab)) / var(--ui-zoom, 1)); overflow: auto; padding: 18px; border-radius: 16px; zoom: var(--ui-zoom, 1); }
 .gcard .dhead { display: flex; justify-content: space-between; align-items: center; }
 .gcard h2 { margin: 6px 0 4px; }
 .cars { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
@@ -398,6 +400,16 @@ body.cutting .topbar { opacity: .15; }
 .unlock { display: block; width: 100%; margin: 10px 0 0; padding: 10px 14px; border-radius: 12px; border: 2px solid #ffb21f; background: rgba(255, 178, 31, .14); color: var(--ink); font: inherit; font-weight: 700; text-align: left; cursor: pointer; animation: unlockPop .6s cubic-bezier(.2, 1.4, .4, 1) both 1.2s; }
 @keyframes unlockPop { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .unlock { animation: none; } }
+
+/* Kopfleiste auf schmalen Handys: Garage und Rangliste als Symbole */
+.tools .ic { display: none; width: 18px; height: 18px; }
+@media (max-width: 440px) {
+  .tools .lbl { display: none; }
+  .tools .ic { display: block; }
+  #garageBtn, #boardBtn { padding: 5px 8px; }
+  .brand > div { display: none; }
+  .brand { padding: 6px; }
+}
 </style>
 </head>
 <body>
@@ -464,8 +476,8 @@ body.cutting .topbar { opacity: .15; }
         <button type="button" id="langEn" aria-pressed="false">EN</button>
       </div>
       <button type="button" class="small cta" id="installBtn" data-i="install" hidden></button>
-      <button type="button" class="small ghost" id="garageBtn" data-i="garage"></button>
-      <button type="button" class="small" id="boardBtn" data-i="boardBtn"></button>
+      <button type="button" class="small ghost" id="garageBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15v-3l2-5h14l2 5v3h-2a2 2 0 0 1-4 0H9a2 2 0 0 1-4 0Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M6 12h12" stroke="currentColor" stroke-width="2"/></svg><span class="lbl" data-i="garage"></span></button>
+      <button type="button" class="small" id="boardBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20v-6h4v6M10 20V8h4v12M15 20v-9h4v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span class="lbl" data-i="boardBtn"></span></button>
     </div>
   </div>
 
@@ -1399,20 +1411,82 @@ const HISTORY = {
   de: [["bands","landeshst","staedte","woerter","kompon","haribo","doener"], ["bierreim","berlin","kompon","vereine","berge","grimm","laender"], ["schnee","autos","sehens","suess","gerichte","praes","hamburg"]],
   eu: [["eu-insel","eu-berg","eu-millionen","eu-f1","eu-mode","eu-cl","eu-essen"], ["eu-f1","eu-cl","eu-hauptstadt","eu-auto","eu-eu","eu-esc","eu-mode"], ["eu-fluss","eu-euro","eu-vulkan","eu-bauwerk","eu-kreuz","eu-tier","eu-sprache"]]
 };
-function rotation(ids, mode, date) {
-  const last = {};
-  ids.forEach(id => { last[id] = -1e9; });
-  const H = HISTORY[mode]; H.forEach((day, i) => day.forEach(id => { if (id in last) last[id] = i - H.length; }));
+/* Themengruppen: Fragen mit ähnlichem Thema (auch zwischen Deutschland und Europa) kommen nie am selben Tag
+   und nie an zwei Tagen hintereinander. Eine Frage kann in mehreren Gruppen sein. */
+const TOPICS = [
+  ["suess", "ritter", "haribo", "eu-suess", "eu-lebensmittel"],
+  ["kuchen", "weihn", "eu-dessert"],
+  ["weihn", "wmarkt", "eu-geschenk", "kinderlied"],
+  ["brauch", "karneval", "silvester", "eu-fest"],
+  ["autos", "eu-auto", "eu-automodell"],
+  ["eu-f1", "eu-f1fahrer"],
+  ["vereine", "wm2014", "btrainer", "eu-cl", "eu-fussballer", "eu-verein"],
+  ["sport", "wm2014", "eu-tennis", "eu-f1fahrer", "eu-fussballer"],
+  ["film", "eu-film", "schauspiel", "eu-schauspiel"],
+  ["tv", "eu-serie", "sender", "moderator", "comedian", "youtuber"],
+  ["spiel", "eu-spiel"],
+  ["spiele", "kigeb"],
+  ["kohl", "eu-kohl", "gerichte"],
+  ["kaese", "eu-kaese"],
+  ["bier", "biersorte", "bierreim", "eu-schnaps", "limo"],
+  ["bands", "rammstein", "rapper", "schlager", "eu-musik", "eu-escsong", "eu-esc", "kinderlied"],
+  ["blaskapelle", "eu-instrument"],
+  ["koenig", "eu-royal", "eu-kaiser"],
+  ["kanzler", "praes"],
+  ["kinderbuch", "eu-comic", "grimm"],
+  ["kleidmarke", "eu-mode"],
+  ["geraete", "eu-tech", "dax"],
+  ["markt", "kette"],
+  ["wald", "vogel", "eu-tier", "eu-hund"],
+  ["schnee", "bundes", "autowort", "hauswort", "bahnwort", "woerter"],
+  ["fach", "federmappe"],
+  ["wurst", "grill", "broetchen"],
+  ["sehens", "eu-bauwerk"],
+  ["dialekt", "eu-sprache"]
+];
+const TOPIC_OF = {};
+TOPICS.forEach((g, i) => g.forEach(id => (TOPIC_OF[id] = TOPIC_OF[id] || []).push(i)));
+const topicsOf = id => TOPIC_OF[id] || ["solo:" + id];
+const MIN_GAP = {de: 7, eu: 4}; // eine Frage kommt frühestens nach so vielen Tagen wieder
+const TOPIC_RULE_FROM = 2; // ab 01.12.2026 (die Tage davor wurden schon gespielt und bleiben unverändert)
+const rotCache = {};
+function rotationBoth(date) {
+  if (rotCache[date]) return rotCache[date];
+  const ids = {de: DE_IDS, eu: EU_IDS}, last = {de: {}, eu: {}};
+  ["de", "eu"].forEach(m => { ids[m].forEach(id => { last[m][id] = -1e9; }); HISTORY[m].forEach((day, i) => day.forEach(id => { if (id in last[m]) last[m][id] = i - HISTORY[m].length; })); });
   const n = Math.max(0, dayNo(date));
-  let pick = [];
+  let pick = {de: [], eu: []}, prevTopics = new Set();
   for (let d = 0; d <= n; d++) {
-    const rand = seeded("vollgas-rot-" + mode + "-" + d);
-    const order = ids.map(id => [id, last[id], rand()]).filter(x => (NEW_FROM[x[0]] || 0) <= d).sort((a, b) => a[1] - b[1] || a[2] - b[2]);
-    pick = order.slice(0, 7).map(x => x[0]);
-    pick.forEach(id => { last[id] = d; });
+    const used = new Set(), today = {de: [], eu: []}, orders = {};
+    ["de", "eu"].forEach(m => {
+      const rand = seeded("vollgas-rot-" + m + "-" + d);
+      orders[m] = ids[m].map(id => [id, last[m][id], rand(), m]).filter(x => (NEW_FROM[x[0]] || 0) <= d).sort((a, b) => a[1] - b[1] || a[2] - b[2]);
+    });
+    if (d < TOPIC_RULE_FROM) ["de", "eu"].forEach(m => { today[m] = orders[m].slice(0, 7).map(x => x[0]); });
+    else {
+      // beide Modi gemeinsam: wer am längsten nicht dran war, kommt zuerst, egal aus welchem Modus
+      const all = orders.de.concat(orders.eu).sort((a, b) => a[1] - b[1] || a[2] - b[2]);
+      for (const level of [2, 1, 0]) { // 2: alle Regeln, 1: ohne Mindestabstand, 0: Notfall (nur gleiches Thema am selben Tag verboten)
+        for (const [id, , , m] of all) {
+          if (today[m].length >= 7 || today[m].includes(id)) continue;
+          const tp = topicsOf(id);
+          if (tp.some(t => used.has(t))) continue;
+          if (level >= 1 && tp.some(t => prevTopics.has(t))) continue;
+          if (level >= 2 && d - last[m][id] < MIN_GAP[m]) continue;
+          today[m].push(id); tp.forEach(t => used.add(t));
+        }
+        if (today.de.length >= 7 && today.eu.length >= 7) break;
+      }
+    }
+    ["de", "eu"].forEach(m => today[m].forEach(id => { last[m][id] = d; }));
+    pick = today;
+    prevTopics = new Set(today.de.concat(today.eu).flatMap(topicsOf));
   }
-  return shuffle(pick, seeded("vollgas-order-" + mode + "-" + date));
+  const res = {de: shuffle(pick.de, seeded("vollgas-order-de-" + date)), eu: shuffle(pick.eu, seeded("vollgas-order-eu-" + date))};
+  rotCache[date] = res;
+  return res;
 }
+function rotation(ids, mode, date) { return rotationBoth(date)[mode]; }
 const pickDe = rand => ({ qids: shuffle(DE_IDS, rand).slice(0, 7), places: null });
 function pickEu(rand) {
   const cs = shuffle(COUNTRIES, rand).slice(0, 7);
@@ -2133,8 +2207,11 @@ function drawInf() {
     fresh.sort((a, b) => (last.includes(a) ? 1 : 0) - (last.includes(b) ? 1 : 0));
     deck = deck.concat(fresh);
   }
-  const qids = deck.slice(0, INF_N);
-  lsPatch({infDeck: deck.slice(INF_N), infLast: qids});
+  // pro Runde jedes Thema nur einmal; was nicht passt, bleibt für später im Stapel
+  const qids = [], used = new Set();
+  for (const id of deck) { if (qids.length >= INF_N) break; const tp = topicsOf(id); if (tp.some(t => used.has(t))) continue; qids.push(id); tp.forEach(t => used.add(t)); }
+  for (const id of deck) { if (qids.length >= INF_N) break; if (!qids.includes(id)) qids.push(id); }
+  lsPatch({infDeck: deck.filter(id => !qids.includes(id)), infLast: qids});
   const cs = shuffle(COUNTRIES.filter(c => c.code !== "de"), Math.random);
   const places = qids.map((id, i) => id.startsWith("eu-") ? cs[i % cs.length].code : null);
   return { qids, places };
@@ -2335,6 +2412,7 @@ function applyLang() {
   document.querySelectorAll("[data-i]").forEach(el => { el.textContent = t(el.dataset.i); });
   $("langDe").setAttribute("aria-pressed", String(lang === "de"));
   $("langEn").setAttribute("aria-pressed", String(lang === "en"));
+  $("garageBtn").setAttribute("aria-label", t("garage")); $("boardBtn").setAttribute("aria-label", t("boardBtn"));
   $("answerInput").placeholder = t("ph"); $("answerInput").setAttribute("aria-label", t("ph"));
   $("nickInput").placeholder = t("nickPh"); $("nickInput").setAttribute("aria-label", t("nickPh"));
   $("brandSub").textContent = S.mode === "inf" ? "∞ " + t("sub_inf") : S.mode ? t("sub_" + S.mode) + " · " + (lang === "en" ? "Day " : "Tag ") + roundNo : t("sub_none");

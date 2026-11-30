@@ -338,20 +338,82 @@ const HISTORY = {
   de: [["bands","landeshst","staedte","woerter","kompon","haribo","doener"], ["bierreim","berlin","kompon","vereine","berge","grimm","laender"], ["schnee","autos","sehens","suess","gerichte","praes","hamburg"]],
   eu: [["eu-insel","eu-berg","eu-millionen","eu-f1","eu-mode","eu-cl","eu-essen"], ["eu-f1","eu-cl","eu-hauptstadt","eu-auto","eu-eu","eu-esc","eu-mode"], ["eu-fluss","eu-euro","eu-vulkan","eu-bauwerk","eu-kreuz","eu-tier","eu-sprache"]]
 };
-function rotation(ids, mode, date) {
-  const last = {};
-  ids.forEach(id => { last[id] = -1e9; });
-  const H = HISTORY[mode]; H.forEach((day, i) => day.forEach(id => { if (id in last) last[id] = i - H.length; }));
+/* Themengruppen: Fragen mit ähnlichem Thema (auch zwischen Deutschland und Europa) kommen nie am selben Tag
+   und nie an zwei Tagen hintereinander. Eine Frage kann in mehreren Gruppen sein. */
+const TOPICS = [
+  ["suess", "ritter", "haribo", "eu-suess", "eu-lebensmittel"],
+  ["kuchen", "weihn", "eu-dessert"],
+  ["weihn", "wmarkt", "eu-geschenk", "kinderlied"],
+  ["brauch", "karneval", "silvester", "eu-fest"],
+  ["autos", "eu-auto", "eu-automodell"],
+  ["eu-f1", "eu-f1fahrer"],
+  ["vereine", "wm2014", "btrainer", "eu-cl", "eu-fussballer", "eu-verein"],
+  ["sport", "wm2014", "eu-tennis", "eu-f1fahrer", "eu-fussballer"],
+  ["film", "eu-film", "schauspiel", "eu-schauspiel"],
+  ["tv", "eu-serie", "sender", "moderator", "comedian", "youtuber"],
+  ["spiel", "eu-spiel"],
+  ["spiele", "kigeb"],
+  ["kohl", "eu-kohl", "gerichte"],
+  ["kaese", "eu-kaese"],
+  ["bier", "biersorte", "bierreim", "eu-schnaps", "limo"],
+  ["bands", "rammstein", "rapper", "schlager", "eu-musik", "eu-escsong", "eu-esc", "kinderlied"],
+  ["blaskapelle", "eu-instrument"],
+  ["koenig", "eu-royal", "eu-kaiser"],
+  ["kanzler", "praes"],
+  ["kinderbuch", "eu-comic", "grimm"],
+  ["kleidmarke", "eu-mode"],
+  ["geraete", "eu-tech", "dax"],
+  ["markt", "kette"],
+  ["wald", "vogel", "eu-tier", "eu-hund"],
+  ["schnee", "bundes", "autowort", "hauswort", "bahnwort", "woerter"],
+  ["fach", "federmappe"],
+  ["wurst", "grill", "broetchen"],
+  ["sehens", "eu-bauwerk"],
+  ["dialekt", "eu-sprache"]
+];
+const TOPIC_OF = {};
+TOPICS.forEach((g, i) => g.forEach(id => (TOPIC_OF[id] = TOPIC_OF[id] || []).push(i)));
+const topicsOf = id => TOPIC_OF[id] || ["solo:" + id];
+const MIN_GAP = {de: 7, eu: 4}; // eine Frage kommt frühestens nach so vielen Tagen wieder
+const TOPIC_RULE_FROM = 2; // ab 01.12.2026 (die Tage davor wurden schon gespielt und bleiben unverändert)
+const rotCache = {};
+function rotationBoth(date) {
+  if (rotCache[date]) return rotCache[date];
+  const ids = {de: DE_IDS, eu: EU_IDS}, last = {de: {}, eu: {}};
+  ["de", "eu"].forEach(m => { ids[m].forEach(id => { last[m][id] = -1e9; }); HISTORY[m].forEach((day, i) => day.forEach(id => { if (id in last[m]) last[m][id] = i - HISTORY[m].length; })); });
   const n = Math.max(0, dayNo(date));
-  let pick = [];
+  let pick = {de: [], eu: []}, prevTopics = new Set();
   for (let d = 0; d <= n; d++) {
-    const rand = seeded("vollgas-rot-" + mode + "-" + d);
-    const order = ids.map(id => [id, last[id], rand()]).filter(x => (NEW_FROM[x[0]] || 0) <= d).sort((a, b) => a[1] - b[1] || a[2] - b[2]);
-    pick = order.slice(0, 7).map(x => x[0]);
-    pick.forEach(id => { last[id] = d; });
+    const used = new Set(), today = {de: [], eu: []}, orders = {};
+    ["de", "eu"].forEach(m => {
+      const rand = seeded("vollgas-rot-" + m + "-" + d);
+      orders[m] = ids[m].map(id => [id, last[m][id], rand(), m]).filter(x => (NEW_FROM[x[0]] || 0) <= d).sort((a, b) => a[1] - b[1] || a[2] - b[2]);
+    });
+    if (d < TOPIC_RULE_FROM) ["de", "eu"].forEach(m => { today[m] = orders[m].slice(0, 7).map(x => x[0]); });
+    else {
+      // beide Modi gemeinsam: wer am längsten nicht dran war, kommt zuerst, egal aus welchem Modus
+      const all = orders.de.concat(orders.eu).sort((a, b) => a[1] - b[1] || a[2] - b[2]);
+      for (const level of [2, 1, 0]) { // 2: alle Regeln, 1: ohne Mindestabstand, 0: Notfall (nur gleiches Thema am selben Tag verboten)
+        for (const [id, , , m] of all) {
+          if (today[m].length >= 7 || today[m].includes(id)) continue;
+          const tp = topicsOf(id);
+          if (tp.some(t => used.has(t))) continue;
+          if (level >= 1 && tp.some(t => prevTopics.has(t))) continue;
+          if (level >= 2 && d - last[m][id] < MIN_GAP[m]) continue;
+          today[m].push(id); tp.forEach(t => used.add(t));
+        }
+        if (today.de.length >= 7 && today.eu.length >= 7) break;
+      }
+    }
+    ["de", "eu"].forEach(m => today[m].forEach(id => { last[m][id] = d; }));
+    pick = today;
+    prevTopics = new Set(today.de.concat(today.eu).flatMap(topicsOf));
   }
-  return shuffle(pick, seeded("vollgas-order-" + mode + "-" + date));
+  const res = {de: shuffle(pick.de, seeded("vollgas-order-de-" + date)), eu: shuffle(pick.eu, seeded("vollgas-order-eu-" + date))};
+  rotCache[date] = res;
+  return res;
 }
+function rotation(ids, mode, date) { return rotationBoth(date)[mode]; }
 const pickDe = rand => ({ qids: shuffle(DE_IDS, rand).slice(0, 7), places: null });
 function pickEu(rand) {
   const cs = shuffle(COUNTRIES, rand).slice(0, 7);
@@ -1072,8 +1134,11 @@ function drawInf() {
     fresh.sort((a, b) => (last.includes(a) ? 1 : 0) - (last.includes(b) ? 1 : 0));
     deck = deck.concat(fresh);
   }
-  const qids = deck.slice(0, INF_N);
-  lsPatch({infDeck: deck.slice(INF_N), infLast: qids});
+  // pro Runde jedes Thema nur einmal; was nicht passt, bleibt für später im Stapel
+  const qids = [], used = new Set();
+  for (const id of deck) { if (qids.length >= INF_N) break; const tp = topicsOf(id); if (tp.some(t => used.has(t))) continue; qids.push(id); tp.forEach(t => used.add(t)); }
+  for (const id of deck) { if (qids.length >= INF_N) break; if (!qids.includes(id)) qids.push(id); }
+  lsPatch({infDeck: deck.filter(id => !qids.includes(id)), infLast: qids});
   const cs = shuffle(COUNTRIES.filter(c => c.code !== "de"), Math.random);
   const places = qids.map((id, i) => id.startsWith("eu-") ? cs[i % cs.length].code : null);
   return { qids, places };
@@ -1274,6 +1339,7 @@ function applyLang() {
   document.querySelectorAll("[data-i]").forEach(el => { el.textContent = t(el.dataset.i); });
   $("langDe").setAttribute("aria-pressed", String(lang === "de"));
   $("langEn").setAttribute("aria-pressed", String(lang === "en"));
+  $("garageBtn").setAttribute("aria-label", t("garage")); $("boardBtn").setAttribute("aria-label", t("boardBtn"));
   $("answerInput").placeholder = t("ph"); $("answerInput").setAttribute("aria-label", t("ph"));
   $("nickInput").placeholder = t("nickPh"); $("nickInput").setAttribute("aria-label", t("nickPh"));
   $("brandSub").textContent = S.mode === "inf" ? "∞ " + t("sub_inf") : S.mode ? t("sub_" + S.mode) + " · " + (lang === "en" ? "Day " : "Tag ") + roundNo : t("sub_none");
