@@ -490,6 +490,7 @@ const Scene = (function () {
   let cur = {code: null, x: 0}, prev = null;
   let P = {}, L = 1, D = 0, land = .45, landF = .45, acc = 0, lastSp = 0;
   const speedEl = $("speedNum"), speedBox = $("speedBox"), needle = $("needle"), arc = $("gaugeArc");
+  let shownSp = -1;
   const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
   const mix = (a, b, f) => { const x = hex(a), y = hex(b); return "rgb(" + x.map((v, i) => Math.round(v + (y[i] - v) * f)).join(",") + ")"; };
   const mixHex = (a, b, f) => { const x = hex(a), y = hex(b); return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * f).toString(16).padStart(2, "0")).join(""); };
@@ -515,10 +516,18 @@ const Scene = (function () {
       P.pave = mixHex(P.pave, snow, .45); P.city2 = mixHex(P.city2, "#c8d2dc", .25 * L);
     }
   }
+  let lastDpr = 0;
   function resize() {
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    W = Math.max(320, window.innerWidth); H = Math.max(400, window.innerHeight);
+    const nw = Math.max(320, window.innerWidth), nh = Math.max(400, window.innerHeight);
+    const typing = document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName);
+    // Tastatur auf/zu ändert nur die Höhe: Bild nicht neu anlegen, sonst springt und ruckelt alles
+    if (W && nw === W && typing) return;
+    // Handys: höchstens 1,5-fache Auflösung, das spart viel Rechenzeit beim Zeichnen
+    const dpr = Math.min(nw < 1000 ? 1.5 : 2, window.devicePixelRatio || 1);
+    if (nw === W && nh === H && dpr === lastDpr) return;
+    W = nw; H = nh; lastDpr = dpr;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cv.style.height = H + "px";
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     if (!stars.length) for (let i = 0; i < 90; i++) stars.push({x: Math.random(), y: Math.random() * .55, r: Math.random() * 1.3 + .3, tw: Math.random() * 6});
     if (WINTER && !flakes.length) for (let i = 0; i < (reduceMotion ? 50 : 160); i++) flakes.push({x: Math.random() * W, y: Math.random() * H, r: .8 + Math.random() * 2.4, v: 18 + Math.random() * 40, ph: Math.random() * 6});
@@ -1150,15 +1159,23 @@ const Scene = (function () {
     if (shakeT > 0 && !reduceMotion) { shakeT -= dt; ctx.translate((Math.random() - .5) * 8 * shakeT / .5, (Math.random() - .5) * 6 * shakeT / .5); }
     draw(dt);
     ctx.restore();
-    speedEl.textContent = Math.round(speed);
-    speedBox.classList.toggle("hot", speed > 235);
-    const f = Math.min(1, speed / 300);
-    needle.style.transform = "rotate(" + (-90 + f * 180) + "deg)";
-    arc.setAttribute("stroke-dasharray", (f * 100).toFixed(1) + " 100");
+    const sp = Math.round(speed);
+    if (sp !== shownSp) {
+      shownSp = sp; speedEl.textContent = sp;
+      speedBox.classList.toggle("hot", speed > 235);
+      const f = Math.min(1, speed / 300);
+      if (needle) needle.style.transform = "rotate(" + (-90 + f * 180) + "deg)";
+      if (arc) arc.setAttribute("stroke-dasharray", (f * 100).toFixed(1) + " 100");
+    }
     requestAnimationFrame(frame);
   }
   return {
-    start() { daylight(); resize(); cur.x = W * .64; window.addEventListener("resize", resize); requestAnimationFrame(frame); },
+    start() {
+      daylight(); resize(); cur.x = W * .64;
+      let rt = 0; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(resize, 120); });
+      document.addEventListener("focusout", () => setTimeout(resize, 400));
+      requestAnimationFrame(frame);
+    },
     cruise(v) { target = v == null ? 100 : v; },
     boost(kmh) { target = kmh; },
     place(code) { if (code === cur.code) return; vehicles = []; vehT = 2; if (cur.code) prev = cur; cur = {code, x: code ? W + 260 : W * .64}; },
@@ -1517,6 +1534,7 @@ function chooseMode(m) {
 }
 function toModeSelect() {
   stopTimer();
+  const pg = lsGet().prog; if (pg && !pg.paused) lsPatch({prog: Object.assign({}, pg, {paused: true})});
   S = { mode: null, view: "mode", train: false, qids: [], places: null, idx: 0, results: [], answered: false };
   setBrand(); applyLang(); buildRoute(); Scene.place(null); Scene.cruise(60);
   $("odoKm").textContent = "0 km"; $("odoNext").textContent = "";
@@ -1635,13 +1653,13 @@ function renderQuestion() {
 function startTimer(dl) {
   stopTimer();
   deadline = dl || deadline || Date.now() + SECONDS * 1000;
-  const bar = $("timerBar"), box = $("timer");
+  const bar = $("timerBar"), box = $("timer"), tl = $("timeLeft");
   const tick = () => {
     const left = Math.max(0, deadline - Date.now());
-    bar.style.width = (left / (SECONDS * 10)) + "%";
-    box.classList.toggle("low", left < 8000);
+    bar.style.transform = "scaleX(" + (left / (SECONDS * 1000)).toFixed(4) + ")";
+    const low = left < 8000; if (box.classList.contains("low") !== low) box.classList.toggle("low", low);
     const sec = Math.ceil(left / 1000); if (sec <= 5 && sec > 0 && sec !== S.lastTick) { S.lastTick = sec; Sound.tick(); }
-    $("timeLeft").textContent = t("secs", {n: Math.ceil(left / 1000)});
+    const txt = t("secs", {n: Math.ceil(left / 1000)}); if (tl.textContent !== txt) tl.textContent = txt;
     if (left <= 0) { stopTimer(); submit($("answerInput").value, true); }
   };
   tick(); timer = setInterval(tick, 200);
@@ -1996,16 +2014,29 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") { openBoard(
 (function keyboardAware() {
   const vv = window.visualViewport, root = document.documentElement;
   if (!vv) return;
-  const upd = () => {
+  let raf = 0, wasOpen = false, lastH = "", lastTop = "";
+  const apply = () => {
+    raf = 0;
     const kb = Math.max(0, window.innerHeight - vv.height);
-    const open = kb > 120 && document.activeElement && document.activeElement.tagName === "INPUT";
-    root.style.setProperty("--vvh", (open ? vv.height : window.innerHeight) + "px");
-    root.style.setProperty("--vvtop", (open ? vv.offsetTop : 0) + "px");
-    document.body.classList.toggle("kb", !!open);
-    if (open && document.activeElement.id === "answerInput") setTimeout(() => $("answerForm").scrollIntoView({block: "end", behavior: "smooth"}), 60);
+    const open = kb > 120 && !!document.activeElement && document.activeElement.tagName === "INPUT";
+    const h = Math.round(open ? vv.height : window.innerHeight) + "px", top = Math.round(open ? vv.offsetTop : 0) + "px";
+    if (h !== lastH) { lastH = h; root.style.setProperty("--vvh", h); }
+    if (top !== lastTop) { lastTop = top; root.style.setProperty("--vvtop", top); }
+    if (open !== wasOpen) {
+      document.body.classList.toggle("kb", open);
+      // nur beim Öffnen einmal das Antwortfeld in den Blick holen, und nur innerhalb der Karte
+      if (open && document.activeElement.id === "answerInput") {
+        const form = $("answerForm"), panel = form.closest(".panel");
+        if (panel) { const fr = form.getBoundingClientRect(), pr = panel.getBoundingClientRect(); if (fr.bottom > pr.bottom) panel.scrollTop += fr.bottom - pr.bottom + 8; }
+      }
+      wasOpen = open;
+    }
   };
+  const upd = () => { if (!raf) raf = requestAnimationFrame(apply); };
   vv.addEventListener("resize", upd); vv.addEventListener("scroll", upd);
   document.addEventListener("focusin", () => setTimeout(upd, 300)); document.addEventListener("focusout", () => setTimeout(upd, 120));
+  // iOS schiebt beim Tippen manchmal die ganze Seite: zurücksetzen, die Oberfläche folgt selbst der Tastatur
+  window.addEventListener("scroll", () => { const ae = document.activeElement; if (ae && ae.tagName === "INPUT") return; if (window.scrollY || window.scrollX) window.scrollTo(0, 0); }, {passive: true});
 })();
 $("copyBtn").onclick = () => copyText();
 $("shareBtn").onclick = async () => {
@@ -2059,7 +2090,7 @@ function applyZoom() {
   const z = w < 1000 ? 1 : Math.max(1, Math.min(2.2, w / 1366, h / 800));
   document.documentElement.style.setProperty("--ui-zoom", z.toFixed(3));
 }
-applyZoom(); window.addEventListener("resize", applyZoom);
+applyZoom(); window.addEventListener("resize", () => { if (!document.body.classList.contains("kb")) applyZoom(); });
 
 /* ---------- Garage ---------- */
 const CARS = [
@@ -2113,11 +2144,27 @@ Scene.start();
 Scene.setCar(currentCar());
 window.__vollgas = { match, QBYID, rotation, DE_IDS, EU_IDS, Scene, qText, qCat, setLang, get S() { return S; }, showResult, garageKm, currentCar };
 
+/* Neu geladen oder App vom Handy beendet: angefangene Tagesfahrt direkt fortsetzen */
+function resumeRun() {
+  try {
+    const st = lsGet(), pg = st.prog;
+    if (!pg || pg.qIdx == null || pg.paused) return false;
+    const m = pg.key === dayKey("de") ? "de" : pg.key === dayKey("eu") ? "eu" : null;
+    if (!m || todayResult(m) || !DAILY[m]) return false;
+    const keep = st.lang;
+    chooseMode(m);
+    if (keep && keep !== lang) { lang = keep; lsPatch({lang}); applyLang(); }
+    startDaily();
+    return S.view === "game" || S.view === "result";
+  } catch (e) { console.warn(e); return false; }
+}
 function boot(saved) {
   if (saved && saved.S && saved.day === TODAY && saved.S.mode) {
     S = saved.S; lang = saved.lang || lang;
     setBrand(); applyLang(); buildRoute(); setTab(S.mode); show(S.view);
     if (S.view === "game") renderQuestion(); else if (S.view === "result") showResult(true); else renderStart();
+  } else if (resumeRun()) {
+    renderBoard();
   } else {
     setBrand(); applyLang(); buildRoute(); show("mode"); Scene.cruise(60); Scene.sign("A7 · HAMBURG", (lang === "en" ? "Munich" : "München") + " 770 km");
     renderBoard();

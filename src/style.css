@@ -29,7 +29,7 @@ html { --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 
 [hidden] { display: none !important; }
 html, body { height: 100%; }
 body { margin: 0; background: #8EC5E6; color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.45; overflow: hidden; -webkit-tap-highlight-color: transparent; }
-#scene { position: fixed; inset: 0; width: 100vw; height: 100dvh; display: block; z-index: 0; }
+#scene { position: fixed; top: 0; left: 0; width: 100vw; height: 100lvh; display: block; z-index: 0; }
 .flashbox { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 8; }
 .flashbox.go { animation: blitz .7s ease-out; }
 @keyframes blitz { 0% { opacity: .95; } 100% { opacity: 0; } }
@@ -122,17 +122,18 @@ input[type=text]:focus { outline: none; border-color: var(--red); box-shadow: in
   .iconbtn .lbl { display: none; }
   .logo { width: 42px; height: 42px; }
 }
-@media (max-width: 400px) { .speed span, .odo span { display: none; } .hud .gauge { display: none; } }
+@media (max-width: 440px) { .speed span, .odo span { display: none; } .hud .gauge { display: none; } }
+@media (max-width: 360px) { .brand { display: none; } .topbar { grid-template-columns: minmax(0, 1fr) auto; } .hud { overflow: hidden; } }
 
 /* ---------- Streckenleiste ---------- */
-.routebar { padding: 8px 18px 4px; border-radius: var(--r-md); transition: opacity .35s; }
-.route { position: relative; height: 42px; }
+.routebar { padding: 10px 18px 6px; border-radius: var(--r-md); transition: opacity .35s; }
+.route { position: relative; height: 44px; }
 .route .track { position: absolute; left: 0; right: 0; top: 14px; height: 8px; background: #d9c7a3; border: 2px solid var(--ink); border-radius: 6px; }
 .route .done { position: absolute; left: 0; top: 14px; height: 8px; background: repeating-linear-gradient(90deg, var(--red) 0 14px, var(--red-d) 14px 18px); border: 2px solid var(--ink); border-radius: 6px; width: 0; transition: width 1.2s cubic-bezier(.3, .7, .2, 1); }
 .mode-eu .route .done { background: repeating-linear-gradient(90deg, var(--eu) 0 14px, #223d75 14px 18px); }
 .route .stop { position: absolute; top: 11px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--card-2); border: 2.5px solid var(--ink); transition: background .4s, transform .4s; }
 .route .stop.reached { background: var(--gold); transform: scale(1.15); }
-.route .city { position: absolute; top: 27px; transform: translateX(-50%); font-family: var(--display); font-weight: 700; font-size: .68rem; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); white-space: nowrap; }
+.route .city { position: absolute; top: 27px; transform: translateX(-50%); font-family: var(--display); font-weight: 700; font-size: .68rem; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); white-space: nowrap; line-height: 1.15; }
 .route .city.first { transform: none; } .route .city.last { transform: translateX(-100%); }
 .route .city.minor { display: none; }
 .route .car { position: absolute; top: -4px; left: 0; width: 32px; margin-left: -16px; transition: left 1.2s cubic-bezier(.3, .7, .2, 1); filter: drop-shadow(0 2px 0 rgba(20, 38, 56, .3)); }
@@ -179,7 +180,7 @@ input[type=text]:focus { outline: none; border-color: var(--red); box-shadow: in
 .qflag.eu { background: radial-gradient(circle, transparent 7px, #F2BE60 7px 9px, transparent 9px) center/100% 100% no-repeat, #243E50; }
 .qcat { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .timer { position: relative; display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px 5px 10px; border: var(--bw) solid var(--ink); border-radius: 999px; background: #f3d2bd; color: #fff; font-family: var(--display); font-weight: 800; font-size: 1.2rem; line-height: 1; overflow: hidden; box-shadow: 0 3px 0 var(--ink); font-variant-numeric: tabular-nums; }
-.timer .tfill { position: absolute; inset: 0 auto 0 0; width: 100%; background: var(--red); transition: width .2s linear; }
+.timer .tfill { position: absolute; inset: 0 auto 0 0; width: 100%; background: var(--red); transform-origin: left center; transition: transform .2s linear; will-change: transform; }
 .timer svg, .timer span { position: relative; } .timer svg { width: 20px; height: 20px; }
 .timer.low .tfill { background: var(--warn); animation: pulse .5s ease-in-out infinite alternate; }
 @keyframes pulse { to { opacity: .55; } }
@@ -324,7 +325,8 @@ input[type=text]:focus { outline: none; border-color: var(--red); box-shadow: in
   .drawer .close, #boardBtn, .scrim { display: none; }
   .routebar { margin-right: 316px; }
 }
-.tabs { margin: 4px 0 10px; width: fit-content; }
+.tabs { margin: 4px 0 10px; width: fit-content; max-width: 100%; display: flex; }
+.tabs button { flex: 1 1 auto; min-width: 0; padding-inline: 10px; white-space: nowrap; }
 .board { list-style: none; margin: 0; padding: 0; }
 .board li { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 8px; padding: 8px 0; border-bottom: 2px dashed var(--line); align-items: baseline; animation: enter .35s both; }
 .board .rk { font-family: var(--display); font-weight: 800; color: var(--muted); }
@@ -420,7 +422,7 @@ body.kb .question { margin: 10px 0 12px; font-size: clamp(1.4rem, 5.6vw, 2rem); 
 @media (max-height: 700px) {
   .sheet { padding: 14px 14px; }
   .question { font-size: clamp(1.35rem, 5.4vw, 1.8rem); margin: 10px 0 12px; }
-  .routebar { padding: 4px 14px 0; } .route { height: 36px; }
+  .routebar { padding: 8px 14px 4px; } .route { height: 42px; }
   .ui { gap: 7px; }
 }
 
