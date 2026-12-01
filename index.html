@@ -804,7 +804,7 @@ const RAW_NEU = [
 ["ritter","Nenne eine Sorte von Ritter Sport.","Essen",
 "Vollmilch:15,Marzipan:10,Nugat|Nougat:8,Joghurt:8,Rum Trauben Nuss:8,Alpenmilch:6,Knusperflakes|Cornflakes:5,Ganze Haselnüsse|Haselnuss:5,Erdbeer Joghurt|Erdbeer:4,Pfefferminz:3,Halbbitter:2,Nuss-Splitter|Nusssplitter:2,Butterkeks:2,Weiße Voll-Nuss|Weiße Nuss:1.5,Kakao-Klasse|Kakao Klasse:1,Edel-Bitter|Edelbitter:1,Knusperkeks:1,Waffel:1,Cappuccino:1,Honig Salz Mandel:1,Olympia:1,Weiße Ganze Mandel:.8,Espresso:.5,Dunkle Voll-Nuss:.5,Kokos-Wölkchen|Kokos:.5,Macadamia:.4,Blaubeer Joghurt:.3,Kakaosplitter:.2,Vegan:.3,Mandel-Orange:.1,Feinherb:.3"],
 ["haribo","Nenne ein Produkt von Haribo.","Essen",
-"Goldbären|Goldbär|Gummibärchen:25,Color-Rado|Colorado:8,Phantasia:6,Starmix:6,Tropifrutti|Tropi Frutti:5,Happy Cola|Cola:5,Saure Pommes:4,Lakritzschnecken|Schnecken:4,Maoam:4,Primavera Erdbeeren|Erdbeeren:3,Rotella:2,Pico-Balla|Pico Balla:2,Weinland:2,Konfekt|Lakritz Konfekt:2,Frösche:2,Pfirsiche:2,Tangfastics:1.5,Spaghetti:1.5,Kirschen|Happy Cherries:1.5,Saft-Goldbären|Saftbären:1,Dragibus:1,Schlümpfe:1,Milchbären:.8,Glühwürmchen:.8,Balla Stixx:.8,Super Mario:.5,Riesen-Erdbeeren:.5,Wummis:.5,Kiss Cola:.5,Saure Zungen:.5,Lakritz Stangen:.3,Pasta Frutta:.3,Fruchtgummi:.3,Haribo Bärchen-Pärchen:.1"],
+"Goldbären|Goldbär|Gummibärchen:25,Color-Rado|Colorado:8,Phantasia:6,Starmix:6,Tropifrutti|Tropi Frutti:5,Happy Cola|Cola:5,Saure Pommes:4,Lakritzschnecken|Schnecken:4,Maoam:4,Primavera Erdbeeren|Erdbeeren:3,Rotella:2,Pico-Balla|Pico Balla:2,Weinland:2,Konfekt|Lakritz Konfekt:2,Frösche:2,Pfirsiche:2,Tangfastics:1.5,Spaghetti:1.5,Kirschen|Happy Cherries:1.5,Saft-Goldbären|Saftbären:1,Dragibus:1,Schlümpfe:1,Milchbären:.8,Glühwürmchen:.8,Balla Stixx:.8,Super Mario:.5,Riesen-Erdbeeren:.5,Wummis:.5,Kiss Cola:.5,Saure Zungen:.5,Lakritz Stangen:.3,Pasta Frutta:.3,Fruchtgummi:.3,Haribo Bärchen-Pärchen:.1,Tutti Frutti|Tutti-Frutti:.8"],
 ["tatort","Nenne eine Stadt oder Region, in der ein Tatort spielt oder spielte.","Fernsehen",
 "Münster:20,Köln:12,Hamburg:6,Berlin:6,München:6,Dortmund:4,Ludwigshafen:4,Kiel:4,Frankfurt:3,Stuttgart:3,Bremen:3,Weimar:3,Dresden:3,Leipzig:2,Saarbrücken:2,Wien:2,Duisburg:2,Hannover:1.5,Konstanz|Bodensee:1.5,Freiburg|Schwarzwald:1.5,Nürnberg|Franken:1.5,Wiesbaden:1,Zürich:1,Luzern:1,Göttingen:1,Erfurt:.8,Düsseldorf:.5,Mainz:.1,Kassel:.1,Bayreuth:.1"],
 ["dax","Nenne ein Unternehmen, das im DAX ist oder war.","Wirtschaft",
@@ -3101,9 +3101,26 @@ function todayResult(mode) {
   const mine = myDoc && myDoc.tage && myDoc.tage[key];
   return mine ? mine.antworten.map(a => ({qid: a.q, input: a.a, name: a.n || null, pts: a.p, p: a.pp ?? null})) : null;
 }
+/* Jede abgegebene Antwort merken, auch Fehlversuche: daraus werden später die Antwortlisten verbessert */
+function antwortRow(r) {
+  const o = {q: r.qid, a: String(r.input || "").slice(0, 60), n: r.name, p: r.pts, pp: r.p};
+  const tr = (r.tries || []).filter(x => x && x !== r.input).slice(0, 6).map(x => String(x).slice(0, 40));
+  if (tr.length) o.t = tr;
+  if (r.timedOut) o.zeit = true;
+  return o;
+}
+function logEndless(results) {
+  if (backend !== "claude" || !db || !myId || !canWrite) return;
+  const doc = Object.assign({}, myDoc || {});
+  const rows = results.filter(Boolean).map(r => Object.assign(antwortRow(r), {d: TODAY}));
+  doc.endlos = (Array.isArray(doc.endlos) ? doc.endlos : []).concat(rows).slice(-300);
+  if (!doc.tage) doc.tage = {};
+  if (myName()) doc.name = myName();
+  myDoc = doc; writeMyDoc(doc);
+}
 function saveResult(mode, results) {
   const key = dayKey(mode), total = results.reduce((s, r) => s + r.pts, 0);
-  const antworten = results.map(r => ({q: r.qid, a: String(r.input).slice(0, 60), n: r.name, p: r.pts, pp: r.p}));
+  const antworten = results.map(antwortRow);
   const h = lsGet().history || {};
   h[key] = { punkte: total, km: KM(total), antworten, results };
   lsPatch({history: h, prog: null});
@@ -3591,7 +3608,7 @@ function showResult(animate) {
   show("result");
   const R = resultSummary(), { km, c, eu } = R, inf = S.mode === "inf";
   setProgress(km, LASTQ());
-  if (inf && !S.recordSaved) { S.recordSaved = true; const l0 = lsGet(), best = l0.infBest || 0; S.isRecord = km > best; lsPatch({infKm: (l0.infKm || 0) + km}); if (km > best) lsPatch({infBest: km}); }
+  if (inf && !S.recordSaved) { S.recordSaved = true; logEndless(S.results); const l0 = lsGet(), best = l0.infBest || 0; S.isRecord = km > best; lsPatch({infKm: (l0.infKm || 0) + km}); if (km > best) lsPatch({infBest: km}); }
   const un = $("resUnlock"); un.hidden = true;
   if (S.garBefore != null) { const now = garageKm(), fresh = CARS.filter(c => c.km > S.garBefore && c.km <= now); S.garBefore = null;
     if (fresh.length) { const c = fresh[fresh.length - 1]; un.textContent = t("unlocked", {c: carName(c)}); un.hidden = false; un.onclick = () => openGarage(true, c.id); } }

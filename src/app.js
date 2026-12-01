@@ -1367,9 +1367,26 @@ function todayResult(mode) {
   const mine = myDoc && myDoc.tage && myDoc.tage[key];
   return mine ? mine.antworten.map(a => ({qid: a.q, input: a.a, name: a.n || null, pts: a.p, p: a.pp ?? null})) : null;
 }
+/* Jede abgegebene Antwort merken, auch Fehlversuche: daraus werden später die Antwortlisten verbessert */
+function antwortRow(r) {
+  const o = {q: r.qid, a: String(r.input || "").slice(0, 60), n: r.name, p: r.pts, pp: r.p};
+  const tr = (r.tries || []).filter(x => x && x !== r.input).slice(0, 6).map(x => String(x).slice(0, 40));
+  if (tr.length) o.t = tr;
+  if (r.timedOut) o.zeit = true;
+  return o;
+}
+function logEndless(results) {
+  if (backend !== "claude" || !db || !myId || !canWrite) return;
+  const doc = Object.assign({}, myDoc || {});
+  const rows = results.filter(Boolean).map(r => Object.assign(antwortRow(r), {d: TODAY}));
+  doc.endlos = (Array.isArray(doc.endlos) ? doc.endlos : []).concat(rows).slice(-300);
+  if (!doc.tage) doc.tage = {};
+  if (myName()) doc.name = myName();
+  myDoc = doc; writeMyDoc(doc);
+}
 function saveResult(mode, results) {
   const key = dayKey(mode), total = results.reduce((s, r) => s + r.pts, 0);
-  const antworten = results.map(r => ({q: r.qid, a: String(r.input).slice(0, 60), n: r.name, p: r.pts, pp: r.p}));
+  const antworten = results.map(antwortRow);
   const h = lsGet().history || {};
   h[key] = { punkte: total, km: KM(total), antworten, results };
   lsPatch({history: h, prog: null});
@@ -1857,7 +1874,7 @@ function showResult(animate) {
   show("result");
   const R = resultSummary(), { km, c, eu } = R, inf = S.mode === "inf";
   setProgress(km, LASTQ());
-  if (inf && !S.recordSaved) { S.recordSaved = true; const l0 = lsGet(), best = l0.infBest || 0; S.isRecord = km > best; lsPatch({infKm: (l0.infKm || 0) + km}); if (km > best) lsPatch({infBest: km}); }
+  if (inf && !S.recordSaved) { S.recordSaved = true; logEndless(S.results); const l0 = lsGet(), best = l0.infBest || 0; S.isRecord = km > best; lsPatch({infKm: (l0.infKm || 0) + km}); if (km > best) lsPatch({infBest: km}); }
   const un = $("resUnlock"); un.hidden = true;
   if (S.garBefore != null) { const now = garageKm(), fresh = CARS.filter(c => c.km > S.garBefore && c.km <= now); S.garBefore = null;
     if (fresh.length) { const c = fresh[fresh.length - 1]; un.textContent = t("unlocked", {c: carName(c)}); un.hidden = false; un.onclick = () => openGarage(true, c.id); } }
