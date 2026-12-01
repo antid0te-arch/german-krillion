@@ -3090,7 +3090,16 @@ function antwortRow(r) {
   if (r.timedOut) o.zeit = true;
   return o;
 }
+function sbLogAnswers(mode, day, results) {
+  if (backend !== "supabase") return;
+  const rows = results.filter(Boolean).map(r => { const o = antwortRow(r); return {
+    player_id: playerId(), day, modus: mode, frage: String(o.q).slice(0, 40), eingabe: o.a || null, erkannt: o.n ? String(o.n).slice(0, 80) : null,
+    km: KM(o.p || 0), versuche: o.t || null, zeit_um: !!o.zeit }; });
+  if (!rows.length) return;
+  fetch(sb.url + "/rest/v1/antworten", { method: "POST", headers: sbHeaders({ Prefer: "return=minimal" }), body: JSON.stringify(rows) }).catch(() => {});
+}
 function logEndless(results) {
+  sbLogAnswers("inf", TODAY, results);
   if (backend !== "claude" || !db || !myId || !canWrite) return;
   const doc = Object.assign({}, myDoc || {});
   const rows = results.filter(Boolean).map(r => Object.assign(antwortRow(r), {d: TODAY}));
@@ -3112,7 +3121,7 @@ function saveResult(mode, results) {
     if (myName()) doc.name = myName();
     myDoc = doc; writeMyDoc(doc);
   } else if (backend === "supabase") {
-    sbPost(key, total, antworten).then(sbLoad);
+    sbPost(key, total, antworten).then(sbLoad); sbLogAnswers(mode, key, results);
   } else { players = localPlayers(); renderBoard(); }
 }
 function writeMyDoc(doc) {
