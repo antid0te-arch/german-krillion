@@ -27,74 +27,96 @@
   </div>
 </div>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-gauge" viewBox="0 0 32 20"><path d="M3 18a13 13 0 0 1 26 0" fill="none" stroke="#F2BE60" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="4 3.2"/><path d="M16 18 24 8" stroke="#D65340" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="18" r="2.6" fill="#F7EBD4"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><path fill="currentColor" d="M10.3 2h3.4l.5 2.6 1.8.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.8 2.6.5v3.4l-2.6.5-.8 1.8 1.5 2.2-2.4 2.4-2.2-1.5-1.8.8-.5 2.6h-3.4l-.5-2.6-1.8-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.8L2 13.7v-3.4l2.6-.5.8-1.8-1.5-2.2 2.4-2.4 2.2 1.5 1.8-.8Zm1.7 6.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path fill="currentColor" d="M7 3h10v2h3v2.5c0 2.6-1.8 4.5-4.3 4.9A5 5 0 0 1 13 15.8V18h3v3H8v-3h3v-2.2a5 5 0 0 1-2.7-3.4C5.8 12 4 10.1 4 7.5V5h3V3Zm-1 4v.5c0 1.3.8 2.3 1.9 2.7A9 9 0 0 1 7 7H6Zm11 0a9 9 0 0 1-.9 3.2c1.1-.4 1.9-1.4 1.9-2.7V7h-1Z"/></symbol>
+    <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M12 13.5V9.5M9.5 2.5h5M18 6l1.6-1.6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-road" viewBox="0 0 48 40"><path d="M14 38 24 2h6L40 38Z" fill="#243E50" stroke="#142638" stroke-width="2.4" stroke-linejoin="round"/><path d="M8 38 18 2" stroke="#142638" stroke-width="2.4" stroke-linecap="round"/><path d="M27 7v5M27.5 17v6M28 28v7" stroke="#F7EBD4" stroke-width="2.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-crown" viewBox="0 0 64 40"><path d="M6 34 3 10l15 10L32 3l14 17 15-10-3 24Z" fill="#F2BE60" stroke="#142638" stroke-width="3" stroke-linejoin="round"/><circle cx="32" cy="22" r="4" fill="#D65340" stroke="#142638" stroke-width="2"/><path d="M6 34h52" stroke="#142638" stroke-width="3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#3E9B57"/><path d="M6.5 12.5 10.5 16.5 17.5 8.5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <pattern id="chk" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#fff"/><rect width="5" height="5" fill="#142638"/><rect x="5" y="5" width="5" height="5" fill="#142638"/></pattern>
+    <symbol id="i-flags" viewBox="0 0 120 80"><g stroke="#142638" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+      <g id="flagL"><path d="M37 8C28 1 18 13 5 6l11 29c13 7 21-5 31 1Z" fill="url(#chk)"/><path d="M60 76 35 4"/></g>
+      <g transform="translate(120 0) scale(-1 1)"><path d="M37 8C28 1 18 13 5 6l11 29c13 7 21-5 31 1Z" fill="url(#chk)"/><path d="M60 76 35 4"/></g>
+      <circle cx="60" cy="72" r="4.5" fill="#F2BE60"/></g></symbol>
+  </defs>
+</svg>
+
 <div class="ui">
   <div class="topbar">
-    <div class="brand glass">
+    <div class="brand">
       <svg class="logo" viewBox="0 0 100 100" aria-hidden="true">
-        <defs><clipPath id="lc"><rect width="100" height="100" rx="20"/></clipPath></defs>
-        <g clip-path="url(#lc)" id="lgDe"><rect width="100" height="34" fill="#16181a"/><rect y="33" width="100" height="34" fill="#d0251c"/><rect y="66" width="100" height="34" fill="#f2b705"/></g>
-        <g clip-path="url(#lc)" id="lgEu" hidden><rect width="100" height="100" fill="#1f3f99"/><g fill="#f2c200" id="lgStars"></g></g>
-        <g stroke="#fff" stroke-width="3.5" stroke-linecap="round"><path d="M6 46h16M2 55h18M8 64h12"/></g>
-        <g transform="translate(20 72) scale(.66)" stroke="#16181a" stroke-width="3" stroke-linejoin="round">
-          <path d="M0 -12L0 -28Q1 -32 8 -32L22 -33L34 -47Q37 -50 44 -50L66 -50Q72 -50 76 -46L90 -33L110 -30Q118 -29 118 -22L118 -12Z" fill="#fff"/>
-          <path d="M27 -34L37 -45L44 -47L66 -47L73 -45L85 -34Z" fill="#16181a"/>
-          <circle cx="24" cy="-10" r="11" fill="#16181a"/><circle cx="94" cy="-10" r="11" fill="#16181a"/>
-          <circle cx="24" cy="-10" r="5" fill="#f2b705" stroke="none"/><circle cx="94" cy="-10" r="5" fill="#f2b705" stroke="none"/>
+        <defs><clipPath id="lc"><rect width="100" height="100" rx="22"/></clipPath></defs>
+        <g clip-path="url(#lc)" id="lgDe"><rect width="100" height="34" fill="#142638"/><rect y="33" width="100" height="34" fill="#D65340"/><rect y="66" width="100" height="34" fill="#F2BE60"/></g>
+        <g clip-path="url(#lc)" id="lgEu" hidden><rect width="100" height="100" fill="#243E50"/><g fill="#F2BE60" id="lgStars"></g></g>
+        <g stroke="#F7EBD4" stroke-width="3.5" stroke-linecap="round"><path d="M6 46h16M2 55h18M8 64h12"/></g>
+        <g transform="translate(20 72) scale(.66)" stroke="#142638" stroke-width="3" stroke-linejoin="round">
+          <path d="M0 -12L0 -28Q1 -32 8 -32L22 -33L34 -47Q37 -50 44 -50L66 -50Q72 -50 76 -46L90 -33L110 -30Q118 -29 118 -22L118 -12Z" fill="#F7EBD4"/>
+          <path d="M27 -34L37 -45L44 -47L66 -47L73 -45L85 -34Z" fill="#142638"/>
+          <circle cx="24" cy="-10" r="11" fill="#142638"/><circle cx="94" cy="-10" r="11" fill="#142638"/>
+          <circle cx="24" cy="-10" r="5" fill="#F2BE60" stroke="none"/><circle cx="94" cy="-10" r="5" fill="#F2BE60" stroke="none"/>
         </g>
       </svg>
-      <div><h1>Voll<em>gas</em></h1><small id="brandSub"></small></div>
+      <div class="brandtxt"><h1>Voll<em>gas</em></h1><small id="brandSub"></small></div>
     </div>
-    <div class="hud glass" aria-hidden="true">
+    <div class="hud" aria-hidden="true">
       <svg class="gauge" viewBox="0 0 100 56">
-        <path d="M8 50 A42 42 0 0 1 92 50" fill="none" stroke="var(--line)" stroke-width="7" stroke-linecap="round"/>
-        <path id="gaugeArc" d="M8 50 A42 42 0 0 1 92 50" fill="none" stroke="var(--red)" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/>
-        <g class="needle" id="needle"><line x1="50" y1="50" x2="50" y2="14" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/></g>
-        <circle cx="50" cy="50" r="5" fill="var(--ink)"/>
+        <path d="M8 50 A42 42 0 0 1 92 50" fill="none" stroke="rgba(247,235,212,.22)" stroke-width="8" stroke-linecap="round"/>
+        <path id="gaugeArc" d="M8 50 A42 42 0 0 1 92 50" fill="none" stroke="#F2BE60" stroke-width="8" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/>
+        <g class="needle" id="needle"><line x1="50" y1="50" x2="50" y2="14" stroke="#D65340" stroke-width="4" stroke-linecap="round"/></g>
+        <circle cx="50" cy="50" r="6" fill="#F7EBD4"/>
       </svg>
-      <div class="speed" id="speedBox"><b id="speedNum">0</b><br><span>km/h</span></div>
-      <div class="odo"><b id="odoKm">0 km</b><br><span id="odoNext"></span></div>
+      <div class="speed" id="speedBox"><b id="speedNum">0</b><span>km/h</span></div>
+      <i class="hdiv"></i>
+      <div class="odo"><b id="odoKm">0 km</b><span id="odoNext"></span></div>
+      <i class="hdiv qdiv"></i>
+      <div class="hq" id="hudQ"></div>
     </div>
-    <div class="tools glass">
-      <button type="button" class="ghost small soundbtn" id="soundBtn" aria-pressed="true">🔊</button>
-      <div class="seg" role="group" aria-label="Sprache / Language">
-        <button type="button" id="langDe" aria-pressed="true">DE</button>
-        <button type="button" id="langEn" aria-pressed="false">EN</button>
-      </div>
-      <button type="button" class="small cta" id="installBtn" data-i="install" hidden></button>
-      <button type="button" class="small ghost" id="garageBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15v-3l2-5h14l2 5v3h-2a2 2 0 0 1-4 0H9a2 2 0 0 1-4 0Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M6 12h12" stroke="currentColor" stroke-width="2"/></svg><span class="lbl" data-i="garage"></span></button>
-      <button type="button" class="small" id="boardBtn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 20v-6h4v6M10 20V8h4v12M15 20v-9h4v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span class="lbl" data-i="boardBtn"></span></button>
+    <div class="tools">
+      <button type="button" class="iconbtn" id="settingsBtn" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#i-gear"/></svg><span class="sr" data-i="settings"></span></button>
+      <button type="button" class="iconbtn board" id="boardBtn"><svg aria-hidden="true"><use href="#i-trophy"/></svg><span class="lbl" data-i="boardBtn"></span></button>
     </div>
   </div>
 
-  <div class="routebar glass" id="routebar" hidden><div class="route" id="route" aria-hidden="true"></div></div>
+  <div class="routebar card" id="routebar" hidden><div class="route" id="route" aria-hidden="true"></div></div>
 
   <div class="stagewrap">
-    <main class="panel glass" id="panel">
+    <main class="panel" id="panel">
       <section id="vMode">
-        <span class="label" data-i="chooseLabel"></span>
-        <h2 data-i="chooseHead"></h2>
-        <p class="hint" data-i="chooseIntro"></p>
-        <div class="modes">
-          <button type="button" class="modecard" id="pickDe">
-            <span class="mt"><span class="mflag de"></span><span data-i="modeDeTitle"></span></span>
-            <span class="ms" data-i="modeDeSub"></span>
-            <span class="ml" data-i="modeDeLang"></span>
-          </button>
-          <button type="button" class="modecard" id="pickEu">
-            <span class="mt"><span class="mflag eu"></span><span data-i="modeEuTitle"></span></span>
-            <span class="ms" data-i="modeEuSub"></span>
-            <span class="ml" data-i="modeEuLang"></span>
-          </button>
-          <button type="button" class="modecard" id="pickInf">
-            <span class="mt"><span class="mflag inf">∞</span><span data-i="modeInfTitle"></span></span>
-            <span class="ms" data-i="modeInfSub"></span>
-            <span class="ml" data-i="modeInfLang"></span>
-          </button>
+        <div class="hero" aria-hidden="true">
+          <div class="wordmark"><span>Voll</span><span class="gas">gas</span><svg class="swoosh" viewBox="0 0 300 30" preserveAspectRatio="none"><path d="M6 22C80 6 190 2 294 12" fill="none" stroke="#D65340" stroke-width="9" stroke-linecap="round"/><path d="M40 26C110 14 200 12 280 18" fill="none" stroke="#F2BE60" stroke-width="5" stroke-linecap="round"/></svg></div>
+          <div class="tape" data-i="tagline"></div>
         </div>
-        <p class="foot" data-i="footer"></p>
+        <div class="card sheet">
+          <span class="label" data-i="chooseLabel"></span>
+          <h2 data-i="chooseHead"></h2>
+          <p class="hint" data-i="chooseIntro"></p>
+          <div class="modes">
+            <button type="button" class="modebtn m-de" id="pickDe">
+              <span class="mflag de"></span>
+              <span class="mtxt"><b data-i="modeDeTitle"></b><small data-i="modeDeSub"></small><em data-i="modeDeLang"></em></span>
+              <svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg>
+            </button>
+            <button type="button" class="modebtn m-eu" id="pickEu">
+              <span class="mflag eu"></span>
+              <span class="mtxt"><b data-i="modeEuTitle"></b><small data-i="modeEuSub"></small><em data-i="modeEuLang"></em></span>
+              <svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg>
+            </button>
+            <button type="button" class="modebtn m-inf" id="pickInf">
+              <span class="mflag inf">∞</span>
+              <span class="mtxt"><b data-i="modeInfTitle"></b><small data-i="modeInfSub"></small><em data-i="modeInfLang"></em></span>
+              <svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg>
+            </button>
+          </div>
+          <p class="foot" data-i="footer"></p>
+        </div>
       </section>
 
-      <section id="vStart" hidden>
+      <section id="vStart" class="card sheet" hidden>
         <span class="label" data-i="howLabel"></span>
         <h2 id="startHead"></h2>
         <p id="startIntro"></p>
@@ -104,57 +126,75 @@
         <p class="countdown" aria-live="off"></p>
       </section>
 
-      <section id="vGame" hidden>
+      <section id="vGame" class="card sheet" hidden>
         <div class="qhead">
-          <span class="label" id="qCat"></span>
-          <div class="dots" id="dots" aria-hidden="true"></div>
+          <span class="qflag" id="qFlag" aria-hidden="true"></span>
+          <span class="label qcat" id="qCat"></span>
+          <div class="timer" id="timer"><div class="tfill" id="timerBar"></div><svg aria-hidden="true"><use href="#i-timer"/></svg><span id="timeLeft"></span></div>
         </div>
+        <div class="dots" id="dots" aria-hidden="true"></div>
         <div class="question" id="qText"></div>
         <div id="askBox">
-          <div class="timer" id="timer" aria-hidden="true"><div id="timerBar"></div></div>
           <form class="answerform" id="answerForm" autocomplete="off">
-            <input type="text" id="answerInput" maxlength="60" autocapitalize="off" spellcheck="false">
-            <button type="submit" class="cta" data-i="go"></button>
+            <input type="text" id="answerInput" maxlength="60" autocapitalize="off" spellcheck="false" enterkeyhint="go">
+            <div class="btnrow">
+              <button type="button" class="ghost" id="passBtn" data-i="pass"></button>
+              <button type="submit" class="cta"><span data-i="go"></span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
+            </div>
           </form>
           <p class="tryagain" id="tryMsg" role="status" aria-live="polite"></p>
-          <div class="row" style="margin-top:10px"><button type="button" class="ghost small" id="passBtn" data-i="pass"></button><span class="hint" id="timeLeft"></span></div>
         </div>
         <div id="verdictBox" hidden>
           <div class="verdict">
-            <div class="badge" id="badge"><div class="bt" id="bTier"></div><div class="bk" id="bKm"></div><div class="bs" id="bKmh"></div></div>
-            <div>
-              <h2 id="vHead"></h2>
-              <p class="hint" id="vSub"></p>
+            <div class="badge" id="badge">
+              <svg class="crown" aria-hidden="true"><use href="#i-crown"/></svg>
+              <div class="ribbon"><div class="bt" id="bTier"></div></div>
+              <div class="burst" id="burst" aria-hidden="true"></div>
+            </div>
+            <span class="vlabel" data-i="yourAnswer"></span>
+            <h2 class="vans" id="vHead"></h2>
+            <p class="vsub" id="vSub"></p>
+            <div class="kmcard" id="kmCard">
+              <svg aria-hidden="true"><use href="#i-road"/></svg>
+              <div><div class="bk" id="bKm"></div><div class="bs" id="bKmh"></div></div>
             </div>
           </div>
-          <button type="button" class="cta" id="nextBtn"></button>
+          <button type="button" class="cta wide" id="nextBtn"></button>
         </div>
       </section>
 
       <section id="vResult" hidden>
-        <div class="scorecard" id="scorecard">
-          <div class="sc-head"><span class="sc-label" id="resLabel"></span><span class="sc-mode" id="resMode"></span></div>
-          <div class="sc-total" id="resTotal"></div>
+        <div class="card sheet scorecard" id="scorecard">
+          <svg class="flags" aria-hidden="true"><use href="#i-flags"/></svg>
+          <h2 class="rtitle" data-i="roadtrip"></h2>
           <p class="sc-where" id="resWhere"></p>
+          <div class="statcard">
+            <span class="sl" data-i="totalDist"></span>
+            <div class="sv"><svg aria-hidden="true"><use href="#i-road"/></svg><div class="sc-total" id="resTotal"></div></div>
+          </div>
+          <div class="statrow"><svg aria-hidden="true"><use href="#i-check"/></svg><span data-i="correctAns"></span><b id="resRight"></b></div>
           <div class="tiles" id="resTiles"></div>
           <div class="tally" id="resTally"></div>
           <div class="sc-rank" id="resRank"></div>
+          <div class="sc-head"><span class="sc-label" id="resLabel"></span><span class="sc-mode" id="resMode"></span></div>
         </div>
-        <div class="row sharerow">
-          <button type="button" class="cta" id="againBtn" data-i="again" hidden></button>
-          <button type="button" class="cta" id="shareBtn" data-i="share"></button>
-          <button type="button" class="ghost" id="copyBtn" data-i="copyText"></button>
-          <button type="button" class="ghost small" id="switchBtn2" data-i="switchMode"></button>
+        <div class="card sheet actions">
+          <button type="button" class="cta wide" id="againBtn" data-i="again" hidden></button>
+          <button type="button" class="cta wide" id="shareBtn"><svg aria-hidden="true"><use href="#i-share"/></svg><span data-i="share"></span></button>
+          <button type="button" class="ghost wide" id="copyBtn" data-i="copyText"></button>
+          <button type="button" class="ghost wide" id="switchBtn2" data-i="backSelect"></button>
+          <button type="button" class="unlock" id="resUnlock" hidden></button>
+          <div class="toast" id="copyToast" role="status"></div>
+          <p class="countdown" aria-live="off"></p>
         </div>
-        <button type="button" class="unlock" id="resUnlock" hidden></button>
-        <div class="toast" id="copyToast" role="status"></div>
-        <p class="countdown" aria-live="off"></p>
-        <span class="label ans-title" data-i="yourAnswers"></span>
-        <ol class="answers" id="resRows"></ol>
+        <div class="card sheet">
+          <span class="label ans-title" data-i="yourAnswers"></span>
+          <ol class="answers" id="resRows"></ol>
+        </div>
         <pre class="share-src" id="shareText" aria-hidden="true"></pre>
       </section>
 
-      <section id="vInstall" hidden>
+      <section id="vInstall" class="card sheet" hidden>
         <span class="label" data-i="install"></span>
         <h2 data-i="iosHead"></h2>
         <ol class="steps"><li data-i="iosStep1"></li><li data-i="iosStep2"></li><li data-i="iosStep3"></li></ol>
@@ -164,8 +204,23 @@
   </div>
 </div>
 
+<div class="garage" id="settings" hidden>
+  <div class="gcard card sheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+    <div class="dhead"><h2 id="setTitle" data-i="settings"></h2><button type="button" class="ghost small close" id="closeSettings" data-i="close"></button></div>
+    <div class="setrow"><span data-i="sound"></span><button type="button" class="toggle" id="soundBtn" aria-pressed="true"></button></div>
+    <div class="setrow"><span data-i="language"></span>
+      <div class="seg" role="group" aria-label="Sprache / Language">
+        <button type="button" id="langDe" aria-pressed="true">DE</button>
+        <button type="button" id="langEn" aria-pressed="false">EN</button>
+      </div>
+    </div>
+    <button type="button" class="ghost wide" id="garageBtn"><span data-i="garage"></span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
+    <button type="button" class="cta wide" id="installBtn" data-i="install" hidden></button>
+  </div>
+</div>
+
 <div class="garage" id="garage" hidden>
-  <div class="gcard glass" role="dialog" aria-modal="true" aria-labelledby="garageTitle">
+  <div class="gcard card sheet" role="dialog" aria-modal="true" aria-labelledby="garageTitle">
     <div class="dhead"><span class="label" data-i="garage"></span><button type="button" class="ghost small close" id="closeGarage" data-i="close"></button></div>
     <h2 id="garageTitle" data-i="garageHead"></h2>
     <p class="hint" id="garageKm"></p>
@@ -173,7 +228,7 @@
   </div>
 </div>
 <div class="scrim" id="scrim"></div>
-<aside class="drawer glass" id="drawer" aria-label="Rangliste">
+<aside class="drawer card" id="drawer" aria-label="Rangliste">
   <div class="dhead"><span class="label" data-i="boardLabel"></span><button type="button" class="ghost small close" id="closeBoard" data-i="close"></button></div>
   <h2 data-i="boardHead"></h2>
   <div class="seg tabs" role="group">

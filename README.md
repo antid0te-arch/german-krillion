@@ -15,6 +15,10 @@ Je weniger Leute deine Antwort geben würden, desto höher die Stufe und desto m
 - Garage: Mit den insgesamt gefahrenen km schaltet man neue Autos frei (Käfer ab 300 km, Trabi 1.000, Bulli 2.500, Flitzer 5.000, Streifenwagen 8.000, Goldener Flitzer 15.000).
 - Leise Soundeffekte (selbst erzeugt, keine Musik): Motor passend zum Tempo, Rauschen bei richtigen Antworten (je seltener, desto kräftiger), Blitzer-Klick bei Legendär, Stummschalter oben rechts.
 
+## Design
+
+Retro-Roadtrip-Stil: Karten im Papier-Look (`--card` #F7EBD4), Text `--ink` #142638, Aktionen `--red` #D65340, Gold `--gold` #F2BE60, Sekundär `--navy` #243E50, Ecken 16–24 px, Schrift Baloo 2 + Nunito. Alle Farben und Formen stehen als Tokens oben in `src/style.css`. Die Landschaft (Canvas in `src/app.js`, `Scene`) hat mehrere Parallax-Ebenen und ändert sich mit der Strecke: flacher Norden mit Windrädern, Wälder und Burgen in der Mitte, Alpen im Süden. Seltenheit: Gewöhnlich grau, Selten grün, Sehr selten blau, Episch violett, Legendär gold, jeweils mit eigenen Partikeln.
+
 ## Aufbau
 
 | Datei | Zweck |

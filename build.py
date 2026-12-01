@@ -11,17 +11,17 @@ data = "\n".join(src(n) for n in ["data-de.js", "data-de-neu.js", "data-de-krill
 data = _re.sub(r',[^,"]*\? :\.0', '', data)  # Notizen wie "Snickers? :.0" entfernen
 data = _re.sub(r'(?<=")[^,"]*\? :\.0,', '', data)  # dieselben Notizen am Anfang einer Liste
 app = src("app.js")
-FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap">'
+FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;600;700;800&display=swap">'
 def scripts(extra=""):
     return extra + "<script>\n" + data + "\n</script>\n<script>\n" + app + "</script>\n"
 artifact = ('<title>Vollgas</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n' + FONTS +
             "\n<style>\n" + style + "</style>\n" + body + "\n" + scripts())
 (R / "vollgas.html").write_text(artifact, encoding="utf8")
 page = ('<!doctype html>\n<html lang="de">\n<head>\n<meta charset="utf-8">\n'
-        '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
+        '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">\n'
         '<title>Vollgas – das Quiz für seltene Antworten</title>\n'
         '<meta name="description" content="Tägliches Quiz: Je seltener deine richtige Antwort, desto mehr Gas gibst du. Deutschland- und Europa-Modus.">\n'
-        '<meta name="theme-color" content="#16181a">\n<link rel="manifest" href="manifest.webmanifest">\n'
+        '<meta name="theme-color" content="#243E50">\n<link rel="manifest" href="manifest.webmanifest">\n'
         '<link rel="icon" href="icon.svg" type="image/svg+xml">\n<link rel="icon" href="icons/icon-192.png" sizes="192x192">\n<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">\n'
         '<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n'
         '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n<meta name="apple-mobile-web-app-title" content="Vollgas">\n'
