@@ -2257,7 +2257,7 @@ const Scene = (function () {
     // Tastatur auf/zu ändert nur die Höhe: Bild nicht neu anlegen, sonst springt und ruckelt alles
     if (W && nw === W && typing) return;
     // Handys: höchstens 1,5-fache Auflösung, das spart viel Rechenzeit beim Zeichnen
-    const dpr = Math.min(nw < 1000 ? 1.5 : 2, window.devicePixelRatio || 1);
+    const dpr = Math.min(/[?&]hq\b/.test(location.search) ? 4 : nw < 1000 ? 1.5 : 2, window.devicePixelRatio || 1);
     if (nw === W && nh === H && dpr === lastDpr) return;
     W = nw; H = nh; lastDpr = dpr;
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
