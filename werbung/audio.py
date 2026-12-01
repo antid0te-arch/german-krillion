@@ -134,7 +134,26 @@ for name, frame in sfx:
     put(fx, cache[name], frame / FPS - (.15 if name == "whoosh" else 0), SFX[name][1])
 
 def norm(x, peak): m = np.max(np.abs(x)) or 1; return x / m * peak
-mix = norm(music, .55) + norm(fx, .75)
+# ---------- Stimme ----------
+import subprocess
+VSRC = next((f for f in (D + "/stimme/voice.mp3", D + "/voice.mp3") if os.path.exists(f)), None)
+vo = np.zeros(N)
+if VSRC and TL.get("voice"):
+    for (va, vb, at, sp) in TL["voice"]:
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(max(0, va - .03)), "-to", str(vb + .05), "-i", VSRC,
+                              "-af", f"atempo={sp},highpass=f=90,acompressor=threshold=-20dB:ratio=4:attack=4:release=90",
+                              "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True).stdout
+        x = np.frombuffer(raw, np.float32).astype(np.float64).copy()
+        k = min(len(x) // 2, int(.012 * SR)); x[:k] *= np.linspace(0, 1, k); x[-k:] *= np.linspace(1, 0, k)
+        put(vo, x, at)
+    # Musik leiser, solange gesprochen wird
+    blk = int(.01 * SR); nb = N // blk
+    pres = (np.abs(vo[:nb * blk]).reshape(nb, blk).max(1) > .02).astype(float)
+    k = 18; pres = np.convolve(np.maximum.reduce([np.roll(pres, i) for i in range(-k, k)]), np.ones(10) / 10, "same")
+    pres = np.clip(np.repeat(pres, blk), 0, 1); pres = np.concatenate([pres, np.zeros(N - len(pres))])
+else:
+    pres = np.zeros(N)
+mix = norm(music, .5) * (1 - .62 * pres) + norm(fx, .7) * (1 - .3 * pres) + (norm(vo, 1.0) if vo.any() else 0)
 mix = np.tanh(mix * 1.2) * .92
 # leichtes Stereo: Effekte Mitte, Musik minimal verzögert rechts
 L = mix; R = np.concatenate([np.zeros(12), mix[:-12]]) * .98 + 0

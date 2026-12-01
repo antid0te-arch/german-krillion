@@ -121,52 +121,8 @@ def add(name, dur, s0=0, speed=1.0, z0=1, z1=1, cx=W / 2, cy=H / 2, lines=0, cut
     fn, d = clip(name, s0, speed, z0, z1, cx, cy, lines, dur); d[0] = dur
     t0 = T; seg(dur, fn, cut_fx); return t0
 
-# 1 Kaltstart: Kombi groß, Reifen quietschen
-t = add("drive", 60, s0=10, z0=2.5, z1=2.1, cx=270, cy=1650, lines=.7)
-sfx.append(("screech", t)); flashes.append((t, 1.0)); shakes.append((t, 20))
-txt(t + 4, 30, sprite("7 FRAGEN.", 150, GOLD), 540, 560)
-txt(t + 32, 28, sprite("KEINE GNADE!", 140, RED, rot=4), 540, 760)
-# 2 Totale, Tempo
-t = add("drive", 30, s0=70, z0=1.0, z1=1.18, cx=400, cy=1500, lines=1.0)
-txt(t + 2, 28, sprite("30 SEKUNDEN!", 132, WHITE), 540, 700)
-# 3 Tippen
-t = add("type", 90, s0=0, speed=78 / 90, z0=1.1, z1=1.18, cx=540, cy=720)
-txt(t + 40, 26, sprite("NORMALE ANTWORT?", 92, WHITE, rot=-3), 540, 1430, boom=False, sound="pop")
-txt(t + 66, 24, sprite("LANGWEILIG!", 150, RED, rot=-8), 540, 1430)
-# 4-6 Stufen
-t = add("cut-rare", 38, s0=6, z0=1.15, z1=1.35, cx=540, cy=700); flashes.append((t, .7)); shakes.append((t + 2, 10)); sfx.append(("hit", t + 2))
-t = add("cut-vrare", 38, s0=6, z0=1.2, z1=1.4, cx=540, cy=700); flashes.append((t, .7)); shakes.append((t + 2, 12)); sfx.append(("hit", t + 2))
-t = add("cut-epic", 44, s0=6, z0=1.25, z1=1.45, cx=540, cy=700); flashes.append((t, .8)); shakes.append((t + 2, 16)); sfx.append(("hit", t + 2))
-# 7 Spannungspause
-def pause(lf):
-    img = rays(lf * 2, (30, 22, 40), (55, 30, 60), speed=.4)
-    return img
-t0 = T; seg(32, pause); sfx.append(("riser", t0))
-txt(t0 + 2, 30, sprite("UND DANN …", 130, WHITE, rot=0), 540, 900, boom=False, sound="pop")
-# 8 Legendär in Zeitlupe
-def legend(lf):
-    src = 3 + lf * .45 if lf < 70 else 3 + 70 * .45 + (lf - 70)
-    img = load("cut-legend", src)
-    z = 1.05 + .25 * ease(lf / 120)
-    return zoom(img, z, 540, 760)
-t = T; seg(124, legend); flashes.append((t + 4, 1.0)); shakes.append((t + 4, 26)); sfx.append(("flash", t + 3)); sfx.append(("boom", t + 4))
-txt(t + 84, 40, sprite("300 KM/H!!!", 150, GOLD, rot=-6), 540, 1440)
-# 9 Ergebnis zählt hoch
-t = add("result", 86, s0=2, z0=1.3, z1=1.42, cx=540, cy=820)
-sfx.append(("count", t + 2))
-txt(t + 56, 30, sprite("748 KM!!!", 170, GOLD, rot=5), 540, 360)
-# 10 Garage
-t = add("garage", 78, s0=10, speed=62 / 78, z0=1.08, z1=1.12, cx=540, cy=1000)
-txt(t + 6, 70, sprite("AUTOS", 120, WHITE, rot=-5), 540, 1380)
-txt(t + 22, 54, sprite("FREISCHALTEN!", 112, GOLD, rot=-5), 540, 1520)
-# 11 Jeden Tag neu
-t = add("drive", 64, s0=40, z0=1.6, z1=1.3, cx=300, cy=1500, lines=.8)
-txt(t + 3, 60, sprite("JEDEN TAG", 140, WHITE), 540, 560)
-txt(t + 26, 38, sprite("NEUE FRAGEN!", 128, RED, rot=4), 540, 760)
-# 12 Abspann
 def endcard(lf):
     img = rays(lf, (214, 83, 64), (232, 120, 70), speed=.5)
-    # Auto vom Spiel als Ausschnitt
     car = load("drive", 120).crop((40, 1500, 470, 1780))
     k = 1.9; car = car.resize((int(car.width * k), int(car.height * k)), Image.BILINEAR)
     m = Image.new("L", car.size, 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, car.width, car.height), 40, fill=255)
@@ -174,10 +130,7 @@ def endcard(lf):
     fr = Image.new("RGB", (car.width + 24, car.height + 24), INK)
     img.paste(fr, (x - 12, 1060 - 12)); img.paste(car, (x, 1060), m)
     return img
-t = T; seg(132, endcard); sfx.append(("screech", t))
-txt(t + 10, 122, sprite("VOLLGAS", 250, GOLD, rot=-6, ex=26), 540, 520)
-txt(t + 30, 102, sprite("Das Quiz, bei dem SELTEN gewinnt.", 58, WHITE, rot=-3, ex=6), 540, 760, boom=False, sound="pop")
-txt(t + 52, 80, sprite("LINK IN BIO", 96, CARD, rot=3), 540, 920, sound="slam")
+exec(open(D + "/ablauf_v2.py", encoding="utf8").read())
 TOTAL = T
 DISC = [sprite("Seltenheitswerte geschätzt. Bitte nicht im echten Straßenverkehr nachmachen.", 26, WHITE, rot=0, ex=2), sprite("Batterien nicht enthalten. Auto auch nicht.", 26, WHITE, rot=0, ex=2)]
 
@@ -229,14 +182,14 @@ def render(f):
         if sc is not None:
             out = f - s > d - 3
             paste(img, spr, cx, cy, sc * (1.25 if out else 1), .0 if out else 1)
-    if f >= TOTAL - 72:
-        for i, dsp in enumerate(DISC): paste(img, dsp, 540, 1650 + i * 40, 1, min(1, (f - (TOTAL - 72)) / 4))
+    if f >= DISC_AT:
+        for i, dsp in enumerate(DISC): paste(img, dsp, 540, 1650 + i * 40, 1, min(1, (f - DISC_AT) / 4))
     return post(img, f)
 
 if __name__ == "__main__":
     out = sys.argv[1] if len(sys.argv) > 1 else D + "/video.mp4"
     only = [int(x) for x in sys.argv[2].split(",")] if len(sys.argv) > 2 else None
-    json.dump({"fps": FPS, "total": TOTAL, "sfx": sfx}, open(D + "/timeline.json", "w"))
+    json.dump({"fps": FPS, "total": TOTAL, "sfx": sfx, "voice": VOICE}, open(D + "/timeline.json", "w"))
     if only:
         for f in only: Image.fromarray(render(f)).save(D + f"/still_{f}.jpg", quality=88)
         sys.exit()

@@ -5,4 +5,3 @@ clips/
 *.png
 timeline.json
 __pycache__/
-stimme/*.mp3

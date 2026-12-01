@@ -40,4 +40,6 @@ Stability auf **Creative** bzw. niedrig, damit es richtig übertrieben klingt.
 | 12 | 22,8–25,5 s | Logo | `[shouting, epic] VOLLGAS! [excited] Das Quiz, bei dem SELTEN gewinnt! Link in Bio!` |
 | 13 | 25,5–27,2 s | Kleingedrucktes | `[fast, quiet, mumbling] Seltenheitswerte geschätzt, Batterien nicht enthalten.` |
 
-Die Dateien kommen nach `werbung/stimme/`. Danach mischt `audio.py` die Musik leiser, wenn gesprochen wird.
+Aktuell liegt die komplette Aufnahme (Stimme „Frederick – Epic and Deep“) als eine Datei in `werbung/stimme/voice.mp3`.
+`ablauf_v2.py` schneidet sie an den Sprechpausen in die Zeilen, legt jede auf ihre Szene (leicht beschleunigt) und gibt den Schnittlängen vor.
+`audio.py` mischt die Stimme rein und macht die Musik leiser, solange gesprochen wird.
