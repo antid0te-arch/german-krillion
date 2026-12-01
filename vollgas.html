@@ -428,6 +428,12 @@ body.kb .question { margin: 10px 0 12px; font-size: clamp(1.4rem, 5.6vw, 2rem); 
   .routebar { padding: 4px 14px 0; } .route { height: 36px; }
   .ui { gap: 7px; }
 }
+
+/* Garage direkt auf der Startseite */
+.garagecta { justify-content: flex-start; gap: 12px; text-align: left; padding: 10px 16px; margin-top: 2px; }
+.garagecta .gicon { width: 54px; height: 32px; flex: none; }
+.garagecta .gtxt { display: grid; flex: 1; min-width: 0; line-height: 1.1; }
+.garagecta .gtxt small { font-family: var(--body); font-weight: 700; font-size: .8rem; text-transform: none; letter-spacing: 0; color: var(--muted); }
 </style>
 <canvas id="scene" role="img" aria-label=""></canvas>
 <div class="flashbox" id="flashbox"></div>
@@ -543,6 +549,7 @@ body.kb .question { margin: 10px 0 12px; font-size: clamp(1.4rem, 5.6vw, 2rem); 
               <svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg>
             </button>
           </div>
+          <button type="button" class="ghost wide garagecta" id="garageBtn2"><svg class="gicon" viewBox="-4 -74 128 76" aria-hidden="true"><rect x="22" y="-70" width="30" height="13" rx="2" fill="#B8692E" stroke="#142638" stroke-width="5"/><path d="M2 -14V-45Q2 -53 10 -53H74Q80 -53 84 -47L96 -32L112 -29Q119 -27 119 -20V-14Z" fill="#F2E3C2" stroke="#142638" stroke-width="5" stroke-linejoin="round"/><circle cx="24" cy="-12" r="12" fill="#142638"/><circle cx="94" cy="-12" r="12" fill="#142638"/><circle cx="24" cy="-12" r="5" fill="#F2BE60"/><circle cx="94" cy="-12" r="5" fill="#F2BE60"/></svg><span class="gtxt"><b data-i="garage"></b><small id="garageCur"></small></span><svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg></button>
           <p class="foot" data-i="footer"></p>
         </div>
       </section>
@@ -3190,7 +3197,7 @@ function applyLang() {
   document.querySelectorAll("[data-i]").forEach(el => { el.textContent = t(el.dataset.i); });
   $("langDe").setAttribute("aria-pressed", String(lang === "de"));
   $("langEn").setAttribute("aria-pressed", String(lang === "en"));
-  $("settingsBtn").setAttribute("aria-label", t("settings")); $("boardBtn").setAttribute("aria-label", t("boardBtn"));
+  garageLabel(); $("settingsBtn").setAttribute("aria-label", t("settings")); $("boardBtn").setAttribute("aria-label", t("boardBtn"));
   $("answerInput").placeholder = t("ph"); $("answerInput").setAttribute("aria-label", t("ph"));
   $("nickInput").placeholder = t("nickPh"); $("nickInput").setAttribute("aria-label", t("nickPh"));
   $("brandSub").textContent = S.mode === "inf" ? "∞ " + t("sub_inf") : S.mode ? t("sub_" + S.mode) + " · " + (lang === "en" ? "Day " : "Tag ") + roundNo : t("sub_none");
@@ -3239,6 +3246,7 @@ function rerender() {
 function show(view) {
   S.view = view;
   ["Mode","Start","Game","Result","Install"].forEach(v => { $("v" + v).hidden = view !== v.toLowerCase(); });
+  if (view === "mode") garageLabel();
   enter();
 }
 function renderTiers() {
@@ -3684,6 +3692,7 @@ $("nextBtn").onclick = next;
 $("switchBtn2").onclick = toModeSelect;
 $("boardBtn").onclick = () => openBoard(true);
 $("garageBtn").onclick = () => { openSettings(false); openGarage(true); };
+$("garageBtn2").onclick = () => openGarage(true);
 $("closeGarage").onclick = () => openGarage(false);
 $("garage").onclick = e => { if (e.target.id === "garage") openGarage(false); };
 const soundIcon = () => { $("soundBtn").setAttribute("aria-pressed", String(Sound.on)); $("soundBtn").setAttribute("aria-label", Sound.on ? (lang === "en" ? "Sound off" : "Ton aus") : (lang === "en" ? "Sound on" : "Ton an")); };
@@ -3794,11 +3803,16 @@ function renderGarage(focusId) {
     if (!open) { const pr = document.createElement("i"); pr.className = "carbar"; pr.style.setProperty("--f", Math.min(1, km / c.km).toFixed(3)); b.appendChild(pr); }
     b.onclick = () => { lsPatch({car: c.id}); Scene.setCar(c.id); Sound.click(); renderGarage(); };
     box.appendChild(b);
-    Scene.preview(cv, c.id, S.mode === "eu");
+    try { Scene.preview(cv, c.id, S.mode === "eu"); } catch (e) { /* Vorschau nicht möglich: Garage trotzdem nutzbar */ }
     if (focusId === c.id) setTimeout(() => b.scrollIntoView({block: "nearest", behavior: "smooth"}), 50);
   });
 }
-function openGarage(open, focusId) { $("garage").hidden = !open; if (open) renderGarage(focusId); }
+function openGarage(open, focusId) {
+  $("garage").hidden = !open;
+  if (open) { try { renderGarage(focusId); } catch (e) { console.error(e); } }
+  else garageLabel();
+}
+function garageLabel() { const c = CARS.find(x => x.id === currentCar()); if (c && $("garageCur")) $("garageCur").textContent = (lang === "en" ? "Your car: " : "Dein Auto: ") + carName(c) + " · " + garageKm() + " km"; }
 
 /* ---------- Start ---------- */
 (function stars() {

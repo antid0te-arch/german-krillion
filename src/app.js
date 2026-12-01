@@ -1484,7 +1484,7 @@ function applyLang() {
   document.querySelectorAll("[data-i]").forEach(el => { el.textContent = t(el.dataset.i); });
   $("langDe").setAttribute("aria-pressed", String(lang === "de"));
   $("langEn").setAttribute("aria-pressed", String(lang === "en"));
-  $("settingsBtn").setAttribute("aria-label", t("settings")); $("boardBtn").setAttribute("aria-label", t("boardBtn"));
+  garageLabel(); $("settingsBtn").setAttribute("aria-label", t("settings")); $("boardBtn").setAttribute("aria-label", t("boardBtn"));
   $("answerInput").placeholder = t("ph"); $("answerInput").setAttribute("aria-label", t("ph"));
   $("nickInput").placeholder = t("nickPh"); $("nickInput").setAttribute("aria-label", t("nickPh"));
   $("brandSub").textContent = S.mode === "inf" ? "∞ " + t("sub_inf") : S.mode ? t("sub_" + S.mode) + " · " + (lang === "en" ? "Day " : "Tag ") + roundNo : t("sub_none");
@@ -1533,6 +1533,7 @@ function rerender() {
 function show(view) {
   S.view = view;
   ["Mode","Start","Game","Result","Install"].forEach(v => { $("v" + v).hidden = view !== v.toLowerCase(); });
+  if (view === "mode") garageLabel();
   enter();
 }
 function renderTiers() {
@@ -1978,6 +1979,7 @@ $("nextBtn").onclick = next;
 $("switchBtn2").onclick = toModeSelect;
 $("boardBtn").onclick = () => openBoard(true);
 $("garageBtn").onclick = () => { openSettings(false); openGarage(true); };
+$("garageBtn2").onclick = () => openGarage(true);
 $("closeGarage").onclick = () => openGarage(false);
 $("garage").onclick = e => { if (e.target.id === "garage") openGarage(false); };
 const soundIcon = () => { $("soundBtn").setAttribute("aria-pressed", String(Sound.on)); $("soundBtn").setAttribute("aria-label", Sound.on ? (lang === "en" ? "Sound off" : "Ton aus") : (lang === "en" ? "Sound on" : "Ton an")); };
@@ -2088,11 +2090,16 @@ function renderGarage(focusId) {
     if (!open) { const pr = document.createElement("i"); pr.className = "carbar"; pr.style.setProperty("--f", Math.min(1, km / c.km).toFixed(3)); b.appendChild(pr); }
     b.onclick = () => { lsPatch({car: c.id}); Scene.setCar(c.id); Sound.click(); renderGarage(); };
     box.appendChild(b);
-    Scene.preview(cv, c.id, S.mode === "eu");
+    try { Scene.preview(cv, c.id, S.mode === "eu"); } catch (e) { /* Vorschau nicht möglich: Garage trotzdem nutzbar */ }
     if (focusId === c.id) setTimeout(() => b.scrollIntoView({block: "nearest", behavior: "smooth"}), 50);
   });
 }
-function openGarage(open, focusId) { $("garage").hidden = !open; if (open) renderGarage(focusId); }
+function openGarage(open, focusId) {
+  $("garage").hidden = !open;
+  if (open) { try { renderGarage(focusId); } catch (e) { console.error(e); } }
+  else garageLabel();
+}
+function garageLabel() { const c = CARS.find(x => x.id === currentCar()); if (c && $("garageCur")) $("garageCur").textContent = (lang === "en" ? "Your car: " : "Dein Auto: ") + carName(c) + " · " + garageKm() + " km"; }
 
 /* ---------- Start ---------- */
 (function stars() {
