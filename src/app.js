@@ -309,8 +309,27 @@ function qCat(q) {
   if (cc) return capFirst(cName(CBY[cc]));
   return lang === "en" ? (CAT_EN[q.cat] || q.cat) : q.cat;
 }
+/* Seltene Zusatzantworten aus Wikidata/Wikipedia (src/data-wiki.js): erst beim ersten Bedarf einlesen.
+   Sie ergänzen nur, was noch fehlt, und verdrängen nie eine Antwort aus der eigenen Liste. */
+function addWiki(q) {
+  if (q.wikiDone) return; q.wikiDone = true;
+  const raw = typeof WIKI !== "undefined" && WIKI[q.id]; if (!raw) return;
+  const have = new Set(q.answers.flatMap(a => a.keys));
+  raw.split(",").forEach(entry => {
+    const i = entry.lastIndexOf(":"); if (i < 1) return;
+    const names = entry.slice(0, i).split("|").map(x => x.trim()).filter(Boolean);
+    if (!names.length) return;
+    const keys = new Set(); names.forEach(nm => { keys.add(norm(nm)); keys.add(norm2(nm)); }); keys.delete("");
+    if (!keys.size || [...keys].some(k => have.has(k))) return;
+    const parts = names[0].split(/[\s\-/]+/), last = norm(parts[parts.length - 1]);
+    const words = parts.length > 1 && last.length >= 5 ? [last] : [];
+    keys.forEach(k => have.add(k));
+    q.answers.push({ name: names[0], keys: [...keys], words, p: parseFloat(entry.slice(i + 1)), wiki: true });
+  });
+}
 /* Erkennung: exakt → ganzes Wort → Anfang (halb geschrieben) → Tippfehler. Bei Mehrdeutigkeit gewinnt die häufigere Antwort. */
 function match(q, input) {
+  addWiki(q);
   const n = norm(input), n2 = norm2(input);
   if (!n) return null;
   const best = list => list.length ? list.sort((a, b) => b.p - a.p)[0] : null;
@@ -319,16 +338,18 @@ function match(q, input) {
   if (n.length >= 4) {
     hit = q.answers.filter(a => a.words.includes(n));
     if (hit.length) return best(hit);
-    hit = q.answers.filter(a => a.keys.some(k => k.length > n.length && k.startsWith(n) && n.length >= Math.max(4, Math.ceil(k.length * .45))));
+    hit = q.answers.filter(a => !a.wiki && a.keys.some(k => k.length > n.length && k.startsWith(n) && n.length >= Math.max(4, Math.ceil(k.length * .45))));
     if (hit.length) return best(hit);
   }
   if (n.length < 4) return null;
-  const allowed = k => k.length >= 13 ? 3 : k.length >= 8 ? 2 : 1;
+  const allowedOwn = k => k.length >= 13 ? 3 : k.length >= 8 ? 2 : 1;
   let found = [], bestD = 99;
   for (const a of q.answers) for (const k of a.keys.concat(a.words)) {
     if (k.length < 4) continue;
-    const d = Math.min(lev(n, k, allowed(k)), lev(n2, k, allowed(k)));
-    if (d <= allowed(k)) { if (d < bestD) { bestD = d; found = [a]; } else if (d === bestD && !found.includes(a)) found.push(a); }
+    const lim = a.wiki ? (k.length >= 10 ? 1 : 0) : allowedOwn(k);
+    if (!lim) continue;
+    const d = Math.min(lev(n, k, lim), lev(n2, k, lim));
+    if (d <= lim) { if (d < bestD) { bestD = d; found = [a]; } else if (d === bestD && !found.includes(a)) found.push(a); }
   }
   return best(found);
 }
