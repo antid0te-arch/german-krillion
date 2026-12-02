@@ -39,9 +39,7 @@ def sparql(q):
         return _get("https://qlever.dev/api/wikidata?query=" + urllib.parse.quote(PREFIXES + q),
                     accept="application/sparql-results+json", tries=2)["results"]["bindings"]
     except Exception as e:
-        print("  QLever-Fehler, nehme Wikidata:", str(e)[:120])
-        return _get("https://query.wikidata.org/sparql?format=json&query=" + urllib.parse.quote(q),
-                    accept="application/sparql-results+json")["results"]["bindings"]
+        raise RuntimeError("QLever: " + str(e)[:200])
 
 def entities(ids, langs=("de", "en")):
     """Namen und Aliasse über die Wikidata-API (schneller als Labels per SPARQL)"""

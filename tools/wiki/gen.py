@@ -5,6 +5,7 @@ import json, os, re, sys, random, unicodedata, urllib.parse
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from wd import labeled, entities, category, links, sparql, _get
 from specs import SPECS
+def inst_names(ids): return "VALUES ?t { %s } ?item wdt:P31 ?t ." % " ".join("wd:" + x for x in ids.split())
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -80,6 +81,9 @@ def run_source(qid, src):
         if len(src) > 3:   # nur Taxa unterhalb einer Gruppe, z. B. Vögel (Q5113), und nur mit deutschem Namen
             ok = {r["item"]["value"].rsplit("/", 1)[1] for r in sparql(f"SELECT ?item WHERE {{ ?item wdt:P171+ wd:{src[3]} . }}")}
         return from_items(items, filt=lambda d: "P105" in d["claims"] and (ok is None or (d["id"] in ok and d.get("de"))))
+    if kind == "names":   # Vornamen: alle holen, Buchstabenfilter hier (schneller als in der Abfrage)
+        items = labeled(inst_names(src[1]), src[3])
+        return [e for e in from_items(items) if src[2](e["names"][0]) and " " not in e["names"][0]]
     if kind == "plates":
         rows = sparql("SELECT DISTINCT ?code WHERE { ?item wdt:P395 ?code . ?item wdt:P17 wd:Q183 . }")
         codes = sorted({r["code"]["value"].strip() for r in rows})
