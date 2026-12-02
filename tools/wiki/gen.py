@@ -12,6 +12,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 OUT = os.path.join(ROOT, "src", "data-wiki.js")
 EXIST = json.load(open(os.path.join(HERE, "existing.json"), encoding="utf8"))
 CAP = 2500
+WORD_CAP = 3000
 
 def norm(s):
     s = str(s).lower()
@@ -102,6 +103,21 @@ def run_source(qid, src):
             where = ("{ SELECT ?item WHERE { " + where + " ?pers wdt:P735 ?item . ?pers wdt:P27 wd:Q183 . } GROUP BY ?item HAVING (COUNT(DISTINCT ?pers) >= 5) }")
         items = labeled(where, src[3])
         return [e for e in from_items(items) if src[2](e["names"][0]) and " " not in e["names"][0]]
+    if kind == "wikt":   # Wortfragen aus Wiktionary: ("wikt", Art, Text)
+        import wikt
+        how, part = src[1], src[2]
+        low = part.lower()
+        if how == "reim":
+            ws, _ = wikt.rhymes(part)
+            lem = set(wikt.words())   # nur Grundformen: keine gebeugten Formen, keine Namen
+            ws = [w for w in ws if w in lem and len(w) > 2]
+        else:
+            ws = wikt.words()
+            if how == "anfang": ws = [w for w in ws if w.lower().startswith(low) and len(w) > len(part) + 1]
+            elif how == "ende": ws = [w for w in ws if w.lower().endswith(low) and len(w) > len(part) + 1]
+            elif how == "enthält": ws = [w for w in ws if low in w.lower() and w.lower() != low]
+        ws = sorted(set(ws), key=lambda w: (len(w), w))[:WORD_CAP]
+        return [{"names": [w], "sl": 0} for w in ws]
     if kind == "plates":
         rows = sparql("SELECT DISTINCT ?code WHERE { ?item wdt:P395 ?code . ?item wdt:P17 wd:Q183 . }")
         codes = sorted({r["code"]["value"].strip() for r in rows})

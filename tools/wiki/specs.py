@@ -84,6 +84,15 @@ SPECS = {
   "bier": [("wd", inst("Q15075508", "Q131734") + " ?item wdt:P17 wd:Q183 .", 1, {"desc": r"brauerei|bier|brewery|beer|brau"})],
   "biersorte": [("wd", "?item wdt:P31 wd:Q1998962 .", 2)],
   "edelstein": [("wd", instsub("Q83437"), 4), ("wd", "?item wdt:P31 wd:Q7946 .", 25)],
+  # ---------- Wortfragen (Wiktionary) ----------
+  "schnee": [("wikt", "anfang", "Schnee")], "bundes": [("wikt", "anfang", "Bundes")], "autowort": [("wikt", "anfang", "Auto")],
+  "hauswort": [("wikt", "anfang", "Haus")], "kinderwort": [("wikt", "anfang", "Kinder")], "weihnwort": [("wikt", "anfang", "Weihnachts")],
+  "fusswort": [("wikt", "anfang", "Fuß")], "handwort": [("wikt", "anfang", "Hand")], "sonnenwort": [("wikt", "anfang", "Sonnen")],
+  "schulwort": [("wikt", "anfang", "Schul")],
+  "bahnwort": [("wikt", "ende", "bahn")], "hausende": [("wikt", "ende", "haus")], "mannende": [("wikt", "ende", "mann")],
+  "zeugende": [("wikt", "ende", "zeug")], "lingende": [("wikt", "ende", "ling")],
+  "kaesewort": [("wikt", "enthält", "käse")], "esszett": [("wikt", "enthält", "ß")],
+  "bierreim": [("wikt", "reim", "iːɐ̯")], "hausreim": [("wikt", "reim", "aʊ̯s")], "herzreim": [("wikt", "reim", "ɛʁt͡s")],
   # ---------- Europa ----------
   "eu-fluss": [("wd", "?item wdt:P31 wd:Q4022 . " + EU + " ?item wdt:P17 ?c .", 10, {"geo": True})],
   "eu-berg": [("wd", inst("Q8502", "Q46831") + EU + " ?item wdt:P17 ?c .", 8, {"geo": True})],

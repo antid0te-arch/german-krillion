@@ -47,6 +47,7 @@ def rhymes(ending):
     out = []
     r = get({"action": "query", "list": "allpages", "apnamespace": "106", "apprefix": "Deutsch:-" + ending, "aplimit": "50"})
     for p in r["query"]["allpages"]:
+        if p["title"] != "Reim:Deutsch:-" + ending: continue   # nur genau diese Reimendung, nicht längere
         cont = {}
         while True:
             l = get({"action": "query", "prop": "links", "titles": p["title"], "plnamespace": "0", "pllimit": "500", **cont})
