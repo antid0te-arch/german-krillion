@@ -341,10 +341,15 @@ function firstNames() {
   return _first;
 }
 /* Erkennung: exakt → ganzes Wort → Anfang (halb geschrieben) → Tippfehler. Bei Mehrdeutigkeit gewinnt die häufigere Antwort. */
+/* Bei Reim- und Wortfragen zählt das Grundwort selbst nicht (sonst wäre „Bier“ per Tippfehler-Toleranz „hier“) */
+const BASE_WORD = {bierreim: "bier", hausreim: "haus", herzreim: "herz", schnee: "schnee", bundes: "bundes", autowort: "auto", hauswort: "haus",
+  kinderwort: "kinder", weihnwort: "weihnachts", fusswort: "fuss", handwort: "hand", sonnenwort: "sonnen", schulwort: "schul", bahnwort: "bahn",
+  hausende: "haus", mannende: "mann", zeugende: "zeug", lingende: "ling", kaesewort: "kaese"};
 function match(q, input) {
   addWiki(q);
   const n = norm(input), n2 = norm2(input);
   if (!n) return null;
+  if (BASE_WORD[q.id] && (n === BASE_WORD[q.id] || n2 === BASE_WORD[q.id])) return null;
   // bei Gleichstand gewinnt die eigene Liste, dann die häufigere Antwort
   const best = list => list.length ? list.sort((a, b) => (!!a.wiki - !!b.wiki) || b.p - a.p)[0] : null;
   let hit = q.answers.filter(a => a.keys.includes(n) || a.keys.includes(n2));

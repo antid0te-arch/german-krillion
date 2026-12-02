@@ -1,5 +1,5 @@
 # Deutsche Wortlisten aus de.wiktionary.org (langsam abgefragt, Wiktionary drosselt stark)
-import json, os, re, time, urllib.request, urllib.parse
+import json, os, re, time, hashlib, urllib.request, urllib.parse
 HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.path.join(HERE, "cache")
 UA = "VollgasQuiz/1.0 (word lists for a quiz game; https://github.com/antid0te-arch/german-krillion)"
@@ -7,7 +7,7 @@ API = "https://de.wiktionary.org/w/api.php?"
 
 def get(params):
     url = API + urllib.parse.urlencode({**params, "format": "json", "formatversion": "2"})
-    path = os.path.join(CACHE, "wikt_" + str(abs(hash(url)) % 10**12) + "_" + str(len(url)) + ".json")
+    path = os.path.join(CACHE, "wikt_" + hashlib.sha1(url.encode()).hexdigest() + ".json")
     if os.path.exists(path): return json.load(open(path, encoding="utf8"))
     for i in range(8):
         time.sleep(1.3)
@@ -30,15 +30,22 @@ def category(cat):
 
 _WORDS = None
 def words():
-    """Alle deutschen Substantive, Adjektive und Verben (einzelne Wörter)"""
+    """Alle deutschen Substantive, Adjektive und Verben (Grundformen) aus den Wikidata-Lexemen, über QLever"""
     global _WORDS
     if _WORDS is None:
-        path = os.path.join(CACHE, "wikt_words.json")
+        path = os.path.join(CACHE, "lexeme_de.json")
         if os.path.exists(path): _WORDS = json.load(open(path, encoding="utf8"))
         else:
+            q = ("PREFIX wd: <http://www.wikidata.org/entity/> PREFIX wikibase: <http://wikiba.se/ontology#> PREFIX dct: <http://purl.org/dc/terms/> "
+                 "SELECT DISTINCT ?lemma WHERE { ?l dct:language wd:Q188 ; wikibase:lemma ?lemma ; wikibase:lexicalCategory ?c . "
+                 "VALUES ?c { wd:Q1084 wd:Q34698 wd:Q24905 } }")
+            req = urllib.request.Request("https://qlever.dev/api/wikidata?" + urllib.parse.urlencode({"query": q}),
+                                         headers={"User-Agent": UA, "Accept": "text/tab-separated-values"})
+            with urllib.request.urlopen(req, timeout=300) as r: txt = r.read().decode()
             ws = set()
-            for c in ("Substantiv (Deutsch)", "Adjektiv (Deutsch)", "Verb (Deutsch)"):
-                ws |= {t for t in category(c) if re.fullmatch(r"[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß\-]+", t)}
+            for line in txt.splitlines()[1:]:
+                m = re.match(r'^"(.*)"@de', line.strip())
+                if m and re.fullmatch(r"[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß\-]+", m.group(1)): ws.add(m.group(1))
             _WORDS = sorted(ws); json.dump(_WORDS, open(path, "w", encoding="utf8"))
     return _WORDS
 

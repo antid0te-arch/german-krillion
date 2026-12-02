@@ -110,12 +110,15 @@ def run_source(qid, src):
         if how == "reim":
             ws, _ = wikt.rhymes(part)
             lem = set(wikt.words())   # nur Grundformen: keine gebeugten Formen, keine Namen
-            ws = [w for w in ws if w in lem and len(w) > 2]
+            base = {"iːɐ̯": "bier", "aʊ̯s": "haus", "ɛʁt͡s": "herz"}.get(part, "")
+            ws = [w for w in ws if w in lem and len(w) > 2 and w.lower() != base]
         else:
             ws = wikt.words()
             if how == "anfang": ws = [w for w in ws if w.lower().startswith(low) and len(w) > len(part) + 1]
             elif how == "ende": ws = [w for w in ws if w.lower().endswith(low) and len(w) > len(part) + 1]
             elif how == "enthält": ws = [w for w in ws if low in w.lower() and w.lower() != low]
+            if part == "ß":   # alte Rechtschreibung raus: gibt es das Wort auch mit „ss“, ist es meist die alte Schreibung (naß -> nass)
+                allw = set(wikt.words()); ws = [w for w in ws if w.replace("ß", "ss") not in allw]
         ws = sorted(set(ws), key=lambda w: (len(w), w))[:WORD_CAP]
         return [{"names": [w], "sl": 0} for w in ws]
     if kind == "plates":
@@ -138,7 +141,7 @@ def build(qid):
         keys = {k for n in e["names"] for k in (norm(n), norm2(n)) if k}
         if not keys or keys & have or norm(e["names"][0]) in seen: continue
         seen.add(norm(e["names"][0])); out.append(e)
-        if len(out) >= CAP: break
+        if len(out) >= (10000 if SPECS[qid][0][0] == "wikt" else CAP): break
     top = max(1, int(len(out) * .15)) if any(e["sl"] for e in out) else 0   # ohne Bekanntheitswert: alle gleich selten
     for i, e in enumerate(out): e["p"] = .3 if i < top else .08
     return out
