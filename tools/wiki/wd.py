@@ -25,9 +25,23 @@ def _get(url, data=None, accept="application/json", tries=4):
             time.sleep(int(ra) + 1 if ra and ra.isdigit() else (20 if "429" in str(e) else 4) * (i + 1))
     raise RuntimeError(f"{url[:120]}: {err}")
 
+PREFIXES = """PREFIX wd: <http://www.wikidata.org/entity/>
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+PREFIX p: <http://www.wikidata.org/prop/>
+PREFIX ps: <http://www.wikidata.org/prop/statement/>
+PREFIX wikibase: <http://wikiba.se/ontology#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+"""
 def sparql(q):
-    return _get("https://query.wikidata.org/sparql?format=json&query=" + urllib.parse.quote(q),
-                accept="application/sparql-results+json")["results"]["bindings"]
+    """Erst QLever (schnell), sonst der offizielle Wikidata-Endpunkt"""
+    try:
+        return _get("https://qlever.dev/api/wikidata?query=" + urllib.parse.quote(PREFIXES + q),
+                    accept="application/sparql-results+json", tries=2)["results"]["bindings"]
+    except Exception as e:
+        print("  QLever-Fehler, nehme Wikidata:", str(e)[:120])
+        return _get("https://query.wikidata.org/sparql?format=json&query=" + urllib.parse.quote(q),
+                    accept="application/sparql-results+json")["results"]["bindings"]
 
 def entities(ids, langs=("de", "en")):
     """Namen und Aliasse über die Wikidata-API (schneller als Labels per SPARQL)"""
@@ -84,18 +98,18 @@ def values(var, ids): return "VALUES ?%s { %s }" % (var, " ".join("wd:" + i for 
 
 def labeled(where, min_sl=0, extra_vars="", limit=None):
     """?item aus einer Abfrage, dazu deutscher/englischer Name, Aliasse und Anzahl der Sprachversionen"""
-    q = f"SELECT DISTINCT ?item ?sl {extra_vars} WHERE {{ {where} ?item wikibase:sitelinks ?sl . FILTER(?sl >= {min_sl}) }}" + (f" LIMIT {limit}" if limit else "")
-    rows = sparql(q)
-    items = {}
-    for r in rows:
-        it = r["item"]["value"].rsplit("/", 1)[1]
-        d = items.setdefault(it, {"id": it, "sl": int(r["sl"]["value"])})
-        for k in r:
-            if k not in ("item", "sl"): d.setdefault(k, r[k]["value"])
-    ents = entities(list(items))
-    for it, d in items.items():
-        e = ents.get(it, {"labels": {}, "aliases": {}, "wiki": {}})
-        d["de"] = e["labels"].get("de"); d["en"] = e["labels"].get("en")
-        d["alias_de"] = e["aliases"].get("de", []); d["alias_en"] = e["aliases"].get("en", [])
-        d["wiki"] = e["wiki"]
-    return list(items.values())
+    q = f"""SELECT ?item (MAX(?sl0) AS ?sl) (SAMPLE(?de0) AS ?de) (SAMPLE(?en0) AS ?en)
+  (GROUP_CONCAT(DISTINCT ?ad; separator="|") AS ?ade) (GROUP_CONCAT(DISTINCT ?ae; separator="|") AS ?aen) WHERE {{
+  {{ SELECT DISTINCT ?item WHERE {{ {where} }} }}
+  ?item wikibase:sitelinks ?sl0 . FILTER(?sl0 >= {min_sl})
+  OPTIONAL {{ ?item rdfs:label ?de0 FILTER(LANG(?de0) = "de") }}
+  OPTIONAL {{ ?item rdfs:label ?en0 FILTER(LANG(?en0) = "en") }}
+  OPTIONAL {{ ?item skos:altLabel ?ad FILTER(LANG(?ad) = "de") }}
+  OPTIONAL {{ ?item skos:altLabel ?ae FILTER(LANG(?ae) = "en") }}
+}} GROUP BY ?item""" + (f" LIMIT {limit}" if limit else "")
+    out = []
+    for r in sparql(q):
+        g = lambda k: r[k]["value"] if k in r and r[k]["value"] else None
+        out.append({"id": r["item"]["value"].rsplit("/", 1)[1], "sl": int(float(g("sl") or 0)), "de": g("de"), "en": g("en"),
+                    "alias_de": [x for x in (g("ade") or "").split("|") if x], "alias_en": [x for x in (g("aen") or "").split("|") if x]})
+    return out

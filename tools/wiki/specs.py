@@ -49,7 +49,7 @@ SPECS = {
   "btrainer": [("wd", "?club wdt:P118 wd:Q82595 . ?club p:P286/ps:P286 ?item .", 1, PEOPLE),
                ("wd", "?club wdt:P118 wd:Q82595 . ?item wdt:P6087 ?club .", 1, PEOPLE)],
   "koenig": [("wd", "VALUES ?pos { wd:Q181765 wd:Q501503 wd:Q782985 } ?item wdt:P39 ?pos .", 1, PEOPLE)],
-  "vogel": [("links", "de", "Liste der Vögel Deutschlands")],
+  "vogel": [("links", "de", "Liste der Vögel Deutschlands", "Q5113")],
   "tanz": [("wd", instsub("Q11639") , 5), ("wd", "?item wdt:P31 wd:Q201022 .", 3)],
   "sportart": [("wd", instsub("Q349", "Q31629"), 8)],
   "farbe": [("wd", "?item wdt:P31 wd:Q1075 .", 3)],

@@ -36,9 +36,11 @@ def from_items(items, people=False, filt=None):
         main = clean(d.get("de")) or clean(d.get("en"))
         if not main: continue
         names = [main]
-        for x in [d.get("en"), d.get("de")] + d.get("alias_de", [])[:3] + d.get("alias_en", [])[:2]:
+        for j, x in enumerate([d.get("en"), d.get("de")] + d.get("alias_de", [])[:3] + d.get("alias_en", [])[:2]):
             c = clean(x)
-            if c and c not in names and len(norm(c)) >= 3: names.append(c)
+            if not c or c in names or len(norm(c)) < 3: continue
+            if j >= 2 and not (c[0].isupper() or c[0].isdigit()) or j >= 2 and len(norm(c)) < 4: continue   # Aliasse: keine Kleinschreib-Fragmente
+            names.append(c)
         out.append({"names": names[:6], "sl": d.get("sl", 0)})
     return out
 
@@ -74,7 +76,10 @@ def run_source(qid, src):
     if kind == "links":
         titles = links(src[1], src[2])
         items = titles_to_items(src[1], titles)
-        return from_items(items, filt=lambda d: "P105" in d["claims"])   # nur Arten/Taxa
+        ok = None
+        if len(src) > 3:   # nur Taxa unterhalb einer Gruppe, z. B. Vögel (Q5113), und nur mit deutschem Namen
+            ok = {r["item"]["value"].rsplit("/", 1)[1] for r in sparql(f"SELECT ?item WHERE {{ ?item wdt:P171+ wd:{src[3]} . }}")}
+        return from_items(items, filt=lambda d: "P105" in d["claims"] and (ok is None or (d["id"] in ok and d.get("de"))))
     if kind == "plates":
         rows = sparql("SELECT DISTINCT ?code WHERE { ?item wdt:P395 ?code . ?item wdt:P17 wd:Q183 . }")
         codes = sorted({r["code"]["value"].strip() for r in rows})
