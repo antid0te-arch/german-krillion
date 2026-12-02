@@ -1,0 +1,7 @@
+clips/
+*.mp4
+*.wav
+*.jpg
+*.png
+timeline.json
+__pycache__/
