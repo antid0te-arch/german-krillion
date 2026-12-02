@@ -41,6 +41,7 @@ def from_items(items, people=False, filt=None):
             c = clean(x)
             if not c or c in names or len(norm(c)) < 3: continue
             if j >= 2 and not (c[0].isupper() or c[0].isdigit()) or j >= 2 and len(norm(c)) < 4: continue   # Aliasse: keine Kleinschreib-Fragmente
+            if j >= 2 and " " in main and " " not in c and "-" not in c: continue                       # kein einzelner Vorname als Alias
             names.append(c)
         out.append({"names": names[:6], "sl": d.get("sl", 0)})
     return out
@@ -64,7 +65,21 @@ def run_source(qid, src):
     kind = src[0]
     if kind == "wd":
         opts = src[3] if len(src) > 3 else {}
-        return from_items(labeled(src[1], src[2]), opts.get("people"))
+        need_de = opts.get("de", not qid.startswith("eu-"))
+        def ok(d):
+            desc = d.get("desc", "")
+            if need_de and not d.get("de"): return False
+            if opts.get("desc") and not re.search(opts["desc"], desc): return False
+            if opts.get("nat") and not re.search(opts["nat"], desc): return False
+            if opts.get("neg") and re.search(opts["neg"], desc): return False
+            if opts.get("drop") and re.search(opts["drop"], (d.get("de") or "") + " " + (d.get("en") or ""), re.I): return False
+            if opts.get("geo"):
+                m = re.search(r"(?i)point\(([-\d.]+) ([-\d.]+)\)", d.get("co") or "")
+                if not m: return False
+                lon, lat = float(m.group(1)), float(m.group(2))
+                if not (34 <= lat <= 72 and -32 <= lon <= 60): return False
+            return True
+        return from_items(labeled(src[1], src[2]), filt=ok)
     if kind == "cat":
         titles = category(src[1], src[2], src[3])
         items = titles_to_items(src[1], titles)
@@ -82,7 +97,10 @@ def run_source(qid, src):
             ok = {r["item"]["value"].rsplit("/", 1)[1] for r in sparql(f"SELECT ?item WHERE {{ ?item wdt:P171+ wd:{src[3]} . }}")}
         return from_items(items, filt=lambda d: "P105" in d["claims"] and (ok is None or (d["id"] in ok and d.get("de"))))
     if kind == "names":   # Vornamen: alle holen, Buchstabenfilter hier (schneller als in der Abfrage)
-        items = labeled(inst_names(src[1]), src[3])
+        where = inst_names(src[1])
+        if len(src) > 4 and src[4]:   # nur Namen, die mindestens 5 Menschen mit deutscher Staatsangehörigkeit tragen
+            where = ("{ SELECT ?item WHERE { " + where + " ?pers wdt:P735 ?item . ?pers wdt:P27 wd:Q183 . } GROUP BY ?item HAVING (COUNT(DISTINCT ?pers) >= 5) }")
+        items = labeled(where, src[3])
         return [e for e in from_items(items) if src[2](e["names"][0]) and " " not in e["names"][0]]
     if kind == "plates":
         rows = sparql("SELECT DISTINCT ?code WHERE { ?item wdt:P395 ?code . ?item wdt:P17 wd:Q183 . }")
@@ -105,7 +123,7 @@ def build(qid):
         if not keys or keys & have or norm(e["names"][0]) in seen: continue
         seen.add(norm(e["names"][0])); out.append(e)
         if len(out) >= CAP: break
-    top = max(1, int(len(out) * .15))
+    top = max(1, int(len(out) * .15)) if any(e["sl"] for e in out) else 0   # ohne Bekanntheitswert: alle gleich selten
     for i, e in enumerate(out): e["p"] = .3 if i < top else .08
     return out
 

@@ -327,19 +327,38 @@ function addWiki(q) {
     q.answers.push({ name: names[0], keys: [...keys], words, p: parseFloat(entry.slice(i + 1)), wiki: true });
   });
 }
+/* Häufige Vornamen: Ein bloßer Vorname soll nicht über einen gleichlautenden Nachnamen als Nischenantwort zählen */
+let _first = null;
+function firstNames() {
+  if (_first) return _first;
+  _first = new Set(("thomas michael peter andreas stefan klaus hans daniel martin christian alexander markus jan tobias florian sebastian " +
+    "matthias frank juergen uwe wolfgang werner dieter manfred guenter horst karl heinz paul max felix lukas leon jonas tim tom david simon " +
+    "anna maria julia laura sarah lisa lena katharina andrea sabine petra monika susanne claudia nicole stefanie christina melanie sandra " +
+    "eva emma mia hannah sophie marie lea johanna elena nina jana kim robert richard walter kurt otto ernst friedrich wilhelm georg johann " +
+    "joseph josef franz ludwig heinrich hermann jacob jakob philipp oliver patrick kevin marco mario luca george james john william henry " +
+    "charles louis pierre jean carlos jose antonio francesco giovanni ivan sergei").split(" "));
+  ["vornamek", "jungenname", "maedchenname"].forEach(id => (QBYID[id] ? QBYID[id].answers : []).forEach(a => { if (!a.wiki) a.keys.forEach(k => _first.add(k)); }));
+  return _first;
+}
 /* Erkennung: exakt → ganzes Wort → Anfang (halb geschrieben) → Tippfehler. Bei Mehrdeutigkeit gewinnt die häufigere Antwort. */
 function match(q, input) {
   addWiki(q);
   const n = norm(input), n2 = norm2(input);
   if (!n) return null;
-  const best = list => list.length ? list.sort((a, b) => b.p - a.p)[0] : null;
+  // bei Gleichstand gewinnt die eigene Liste, dann die häufigere Antwort
+  const best = list => list.length ? list.sort((a, b) => (!!a.wiki - !!b.wiki) || b.p - a.p)[0] : null;
   let hit = q.answers.filter(a => a.keys.includes(n) || a.keys.includes(n2));
   if (hit.length) return best(hit);
   if (n.length >= 4) {
-    hit = q.answers.filter(a => a.words.includes(n));
+    // erst die eigene Liste (ganzes Wort, dann halb geschrieben), danach Nachnamen/Kernwörter der Zusatzliste
+    hit = q.answers.filter(a => !a.wiki && a.words.includes(n));
     if (hit.length) return best(hit);
     hit = q.answers.filter(a => !a.wiki && a.keys.some(k => k.length > n.length && k.startsWith(n) && n.length >= Math.max(4, Math.ceil(k.length * .45))));
     if (hit.length) return best(hit);
+    if (!firstNames().has(n)) {
+      hit = q.answers.filter(a => a.wiki && a.words.includes(n));
+      if (hit.length) return best(hit);
+    }
   }
   if (n.length < 4) return null;
   const allowedOwn = k => k.length >= 13 ? 3 : k.length >= 8 ? 2 : 1;

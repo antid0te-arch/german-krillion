@@ -32,6 +32,7 @@ PREFIX ps: <http://www.wikidata.org/prop/statement/>
 PREFIX wikibase: <http://wikiba.se/ontology#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX schema: <http://schema.org/>
 """
 def sparql(q):
     """Erst QLever (schnell), sonst der offizielle Wikidata-Endpunkt"""
@@ -97,17 +98,22 @@ def values(var, ids): return "VALUES ?%s { %s }" % (var, " ".join("wd:" + i for 
 def labeled(where, min_sl=0, extra_vars="", limit=None):
     """?item aus einer Abfrage, dazu deutscher/englischer Name, Aliasse und Anzahl der Sprachversionen"""
     q = f"""SELECT ?item (MAX(?sl0) AS ?sl) (SAMPLE(?de0) AS ?de) (SAMPLE(?en0) AS ?en)
-  (GROUP_CONCAT(DISTINCT ?ad; separator="|") AS ?ade) (GROUP_CONCAT(DISTINCT ?ae; separator="|") AS ?aen) WHERE {{
+  (GROUP_CONCAT(DISTINCT ?ad; separator="|") AS ?ade) (GROUP_CONCAT(DISTINCT ?ae; separator="|") AS ?aen)
+  (SAMPLE(?dd0) AS ?dd) (SAMPLE(?de1) AS ?den) (SAMPLE(?co0) AS ?co) WHERE {{
   {{ SELECT DISTINCT ?item WHERE {{ {where} }} }}
   ?item wikibase:sitelinks ?sl0 . FILTER(?sl0 >= {min_sl})
   OPTIONAL {{ ?item rdfs:label ?de0 FILTER(LANG(?de0) = "de") }}
   OPTIONAL {{ ?item rdfs:label ?en0 FILTER(LANG(?en0) = "en") }}
   OPTIONAL {{ ?item skos:altLabel ?ad FILTER(LANG(?ad) = "de") }}
   OPTIONAL {{ ?item skos:altLabel ?ae FILTER(LANG(?ae) = "en") }}
+  OPTIONAL {{ ?item schema:description ?dd0 FILTER(LANG(?dd0) = "de") }}
+  OPTIONAL {{ ?item schema:description ?de1 FILTER(LANG(?de1) = "en") }}
+  OPTIONAL {{ ?item wdt:P625 ?co0 }}
 }} GROUP BY ?item""" + (f" LIMIT {limit}" if limit else "")
     out = []
     for r in sparql(q):
         g = lambda k: r[k]["value"] if k in r and r[k]["value"] else None
         out.append({"id": r["item"]["value"].rsplit("/", 1)[1], "sl": int(float(g("sl") or 0)), "de": g("de"), "en": g("en"),
-                    "alias_de": [x for x in (g("ade") or "").split("|") if x], "alias_en": [x for x in (g("aen") or "").split("|") if x]})
+                    "alias_de": [x for x in (g("ade") or "").split("|") if x], "alias_en": [x for x in (g("aen") or "").split("|") if x],
+                    "desc": ((g("dd") or "") + " | " + (g("den") or "")).lower(), "co": g("co")})
     return out
