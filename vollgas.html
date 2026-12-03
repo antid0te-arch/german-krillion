@@ -3343,6 +3343,7 @@ async function sbLoad() {
     if (S.view === "result") { renderRows(); renderRank(); }
   } catch (e) { boardMsg = "unreach"; renderBoard(); }
 }
+function showLegal() { const l = $("legal"); if (l && !l.dataset.off) l.hidden = false; }
 async function initShared() {
   if (window.claude && typeof window.claude.use === "function") {
     try { [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]); } catch (e) { db = null; }
@@ -3370,9 +3371,9 @@ async function initShared() {
       return;
     }
   }
-  if (sb) { backend = "supabase"; myId = playerId(); $("legal").hidden = false; sbLoad(); setInterval(sbLoad, 60000); return; }
+  if (sb) { backend = "supabase"; myId = playerId(); showLegal(); sbLoad(); setInterval(sbLoad, 60000); return; }
   backend = "local"; myId = "me"; boardMsg = null; players = localPlayers(); renderBoard();
-  if (location.protocol.startsWith("http")) $("legal").hidden = false;
+  if (location.protocol.startsWith("http")) showLegal();
 }
 async function resolveNames() {
   if (!user || typeof user.profiles !== "function") return;

@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="Brummo">
 <meta property="og:title" content="Brummo – das Quiz für seltene Antworten">
 <meta property="og:description" content="Je seltener deine richtige Antwort, desto mehr Gas gibst du.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yN9yr1g4pWghyvr6CAqBehJ3Rb3tllUb6YzKT4BweSo=' 'sha256-R+z7uyiF5cdENkXkxmYe0Dbt1vulfbGfwmvdW/X6TWM='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yN9yr1g4pWghyvr6CAqBehJ3Rb3tllUb6YzKT4BweSo=' 'sha256-6D+MPiuabqd9Vwu4qv/5MjUhfyVn+nx7Caoao+6mJm0='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <style>
 @font-face{font-family:'Baloo 2';font-style:normal;font-display:swap;font-weight:600;src:url(fonts/baloo-2-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
@@ -3378,6 +3378,7 @@ async function sbLoad() {
     if (S.view === "result") { renderRows(); renderRank(); }
   } catch (e) { boardMsg = "unreach"; renderBoard(); }
 }
+function showLegal() { const l = $("legal"); if (l && !l.dataset.off) l.hidden = false; }
 async function initShared() {
   if (window.claude && typeof window.claude.use === "function") {
     try { [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]); } catch (e) { db = null; }
@@ -3405,9 +3406,9 @@ async function initShared() {
       return;
     }
   }
-  if (sb) { backend = "supabase"; myId = playerId(); $("legal").hidden = false; sbLoad(); setInterval(sbLoad, 60000); return; }
+  if (sb) { backend = "supabase"; myId = playerId(); showLegal(); sbLoad(); setInterval(sbLoad, 60000); return; }
   backend = "local"; myId = "me"; boardMsg = null; players = localPlayers(); renderBoard();
-  if (location.protocol.startsWith("http")) $("legal").hidden = false;
+  if (location.protocol.startsWith("http")) showLegal();
 }
 async function resolveNames() {
   if (!user || typeof user.profiles !== "function") return;

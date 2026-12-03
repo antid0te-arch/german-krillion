@@ -3,6 +3,8 @@
    vollgas.html  – für die Claude-Seite (Artifact, Rangliste über Claude)
    index.html    – öffentliche Webseite (GitHub Pages; Rangliste über Supabase, wenn config.js ausgefüllt ist)"""
 import pathlib, subprocess
+# Impressum und Datenschutz erst veröffentlichen, wenn echte Angaben drinstehen (dann auf True setzen)
+LEGAL_READY = False
 R = pathlib.Path(__file__).parent
 src = lambda n: (R / "src" / n).read_text(encoding="utf8")
 style, body = src("style.css"), src("body.html")
@@ -78,8 +80,10 @@ head = page[:page.index("__CSP__")] if "__CSP__" in page else None
 web = (page.split('<meta http-equiv="Content-Security-Policy"')[0]
        + LOCAL_FONTS + "\n<style>\n" + style + "</style>\n</head>\n<body>\n" + body + "\n"
        + '<script src="config.js"></script>\n<script>' + d_min + "</script>\n<script>" + a_min + "</script>\n</body>\n</html>\n")
+if not LEGAL_READY:   # Links auf Impressum/Datenschutz ausblenden, solange die Seiten fehlen
+    web = web.replace('<div class="legal" id="legal" hidden>', '<div class="legal" id="legal" hidden data-off="1">')
 (D / "index.html").write_text(web, encoding="utf8")
-for f in ["config.js", "manifest.webmanifest", "icon.svg", "impressum.html", "datenschutz.html"]:
+for f in ["config.js", "manifest.webmanifest", "icon.svg"] + (["impressum.html", "datenschutz.html"] if LEGAL_READY else []):
     shutil.copy(R / f, D / f)
 for d in ["icons", "fonts"]:
     shutil.copytree(R / d, D / d)
