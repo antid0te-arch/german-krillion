@@ -61,7 +61,7 @@ de: {
   sceneDe: "Animation: dein Auto fährt über die Autobahn Richtung München", sceneEu: "Animation: dein Auto fährt durch europäische Hauptstädte",
   betterThan: "besser als {p} % der Spieler heute", rankOf: "Platz {r} von {n}", allTimeRank: "Insgesamt {km} km: besser als {p} % aller Spieler (Platz {r} von {n})", allTimeSolo: "Insgesamt {km} km", fewPlayers: "Sobald heute noch andere gefahren sind, siehst du hier, wie viel Prozent du schlägst.", noShared: "Der Vergleich mit allen Spielern braucht die gemeinsame Rangliste.", best: "Bestwert heute!",
   share: "Teilen", copyText: "Text kopieren", yourAnswers: "Deine Antworten", shared: "Geteilt!", correctN: "{n} von {m} richtig", mDe: "Deutschland", mEu: "Europa", shareFail: "Teilen geht hier nicht, Text ist kopiert.",
-  install: "App installieren", iosHead: "Vollgas auf den Home-Bildschirm", iosStep1: "Tippe unten in Safari auf das Teilen-Symbol (Quadrat mit Pfeil nach oben).", iosStep2: "Wähle „Zum Home-Bildschirm“.", iosStep3: "Tippe auf „Hinzufügen“. Vollgas startet dann wie eine App, ohne Browserleiste.", back: "Zurück", installed: "Installiert!",
+  install: "App installieren", iosHead: "Brummo auf den Home-Bildschirm", iosStep1: "Tippe unten in Safari auf das Teilen-Symbol (Quadrat mit Pfeil nach oben).", iosStep2: "Wähle „Zum Home-Bildschirm“.", iosStep3: "Tippe auf „Hinzufügen“. Brummo startet dann wie eine App, ohne Browserleiste.", back: "Zurück", installed: "Installiert!",
   sign1: "A7 · Frage {n}", impressum: "Impressum", privacy: "Datenschutz", guest: "Gast"
 },
 en: {
@@ -110,7 +110,7 @@ en: {
   sceneDe: "Animation: your car drives along the Autobahn towards Munich", sceneEu: "Animation: your car drives through European capitals",
   betterThan: "better than {p} % of today's players", rankOf: "Rank {r} of {n}", allTimeRank: "All time {km} km: better than {p} % of all players (rank {r} of {n})", allTimeSolo: "All time {km} km", fewPlayers: "Once others have driven today, you'll see what percentage you beat.", noShared: "Comparing with all players needs the shared leaderboard.", best: "Best today!",
   share: "Share", copyText: "Copy text", yourAnswers: "Your answers", shared: "Shared!", correctN: "{n} of {m} right", mDe: "Germany", mEu: "Europe", shareFail: "Sharing isn't available here, text copied instead.",
-  install: "Install app", iosHead: "Add Vollgas to your home screen", iosStep1: "In Safari, tap the Share icon (square with an arrow pointing up).", iosStep2: "Choose “Add to Home Screen”.", iosStep3: "Tap “Add”. Vollgas then opens like an app, without the browser bar.", back: "Back", installed: "Installed!",
+  install: "Install app", iosHead: "Add Brummo to your home screen", iosStep1: "In Safari, tap the Share icon (square with an arrow pointing up).", iosStep2: "Choose “Add to Home Screen”.", iosStep3: "Tap “Add”. Brummo then opens like an app, without the browser bar.", back: "Back", installed: "Installed!",
   sign1: "A7 · Question {n}", impressum: "Legal notice", privacy: "Privacy", guest: "Guest"
 }};
 const TIER_NAMES = { de: ["Gewöhnlich","Selten","Sehr selten","Episch","Legendär"], en: ["Common","Rare","Very rare","Epic","Legendary"] };
@@ -341,10 +341,15 @@ function firstNames() {
   return _first;
 }
 /* Erkennung: exakt → ganzes Wort → Anfang (halb geschrieben) → Tippfehler. Bei Mehrdeutigkeit gewinnt die häufigere Antwort. */
+/* Bei Reim- und Wortfragen zählt das Grundwort selbst nicht (sonst wäre „Bier“ per Tippfehler-Toleranz „hier“) */
+const BASE_WORD = {bierreim: "bier", hausreim: "haus", herzreim: "herz", schnee: "schnee", bundes: "bundes", autowort: "auto", hauswort: "haus",
+  kinderwort: "kinder", weihnwort: "weihnachts", fusswort: "fuss", handwort: "hand", sonnenwort: "sonnen", schulwort: "schul", bahnwort: "bahn",
+  hausende: "haus", mannende: "mann", zeugende: "zeug", lingende: "ling", kaesewort: "kaese"};
 function match(q, input) {
   addWiki(q);
   const n = norm(input), n2 = norm2(input);
   if (!n) return null;
+  if (BASE_WORD[q.id] && (n === BASE_WORD[q.id] || n2 === BASE_WORD[q.id])) return null;
   // bei Gleichstand gewinnt die eigene Liste, dann die häufigere Antwort
   const best = list => list.length ? list.sort((a, b) => (!!a.wiki - !!b.wiki) || b.p - a.p)[0] : null;
   let hit = q.answers.filter(a => a.keys.includes(n) || a.keys.includes(n2));
@@ -1455,7 +1460,8 @@ function writeMyDoc(doc) {
   });
 }
 /* Supabase (für die öffentliche Version) */
-function sbHeaders(extra) { return Object.assign({ apikey: sb.key, Authorization: "Bearer " + sb.key, "Content-Type": "application/json" }, extra || {}); }
+// Neue Supabase-Schlüssel (sb_publishable_…) sind keine JWTs: nur als apikey senden. Alte anon-Schlüssel (eyJ…) zusätzlich als Bearer.
+function sbHeaders(extra) { return Object.assign({ apikey: sb.key, "Content-Type": "application/json" }, /^eyJ/.test(sb.key) ? { Authorization: "Bearer " + sb.key } : {}, extra || {}); }
 async function sbPost(day, punkte, antworten) {
   try {
     await fetch(sb.url + "/rest/v1/runs?on_conflict=player_id,day", { method: "POST", headers: sbHeaders({ Prefer: "resolution=ignore-duplicates,return=minimal" }),
@@ -1474,7 +1480,7 @@ async function sbLoad() {
       const p = map[r.player_id] || (map[r.player_id] = { id: r.player_id, name: r.name, tage: {} });
       p.tage[r.day] = Object.assign(p.tage[r.day] || {}, { km: r.km, punkte: r.detail ? r.detail.punkte : Math.round(r.km / 1.1) }, r.detail ? { antworten: r.detail.antworten } : {});
     });
-    players = Object.values(map); boardMsg = null; renderBoard();
+    players = Object.values(map).map(x => cleanPlayer(x, x.id)).filter(Boolean); boardMsg = null; renderBoard();
     if (S.view === "result") { renderRows(); renderRank(); }
   } catch (e) { boardMsg = "unreach"; renderBoard(); }
 }
@@ -1491,9 +1497,12 @@ async function initShared() {
       db.collection("spieler").onSnapshot(snap => {
         if (!snap.metadata.fromCache) { loaded = true; clearTimeout(tmo); }
         boardMsg = null;
-        players = snap.docs.filter(d => d.exists).map(d => Object.assign({id: d.id}, d.data()));
+        const raw = snap.docs.filter(d => d.exists).map(d => ({id: d.id, data: d.data()}));
+        players = raw.map(d => cleanPlayer(d.data, d.id)).filter(Boolean);
         const me = players.find(p => p.id === myId);
-        if (me && !(myDoc && snap.metadata.hasPendingWrites)) myDoc = me;
+        // eigenes Dokument ungefiltert behalten (sonst gingen beim nächsten Speichern Felder verloren)
+        const meRaw = raw.find(d => d.id === myId);
+        if (me && meRaw && meRaw.data && typeof meRaw.data === "object" && !(myDoc && snap.metadata.hasPendingWrites)) myDoc = Object.assign({}, meRaw.data, {tage: me.tage});
         if (me && me.name && document.activeElement !== $("nickInput") && !$("nickInput").value) $("nickInput").value = me.name;
         resolveNames(); renderBoard();
         if (S.view === "start") renderStart();
@@ -1517,7 +1526,29 @@ async function resolveNames() {
   } catch (e) {}
 }
 const nameOf = p => (p.name && String(p.name).trim()) || profileNames[p.id] || "?";
-const entryKm = e => e.km != null ? e.km : KM(e.punkte || 0);
+const entryKm = e => !e ? 0 : Math.min(ROUTE_MAX, Math.max(0, e.km != null ? +e.km || 0 : KM(+e.punkte || 0)));
+/* Daten anderer Spieler kommen aus einer gemeinsamen Datenbank, in die jeder schreiben kann:
+   vor der Anzeige auf erlaubte Formen und Werte bringen, damit ein kaputter oder manipulierter Eintrag nichts zerstört */
+function cleanPlayer(raw, id) {
+  if (!raw || typeof raw !== "object" || id == null) return null;
+  const num = (v, lo, hi) => { const x = +v; return Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : null; };
+  const str = (v, n) => v == null ? null : (typeof v === "string" || typeof v === "number") ? String(v).replace(/\s+/g, " ").trim().slice(0, n) : null;
+  const out = {id: String(id).slice(0, 80), tage: {}};
+  const nm = str(raw.name, 24); if (nm) out.name = nm;
+  const tage = raw.tage && typeof raw.tage === "object" && !Array.isArray(raw.tage) ? raw.tage : {};
+  let n = 0;
+  for (const k of Object.keys(tage)) {
+    if (++n > 1500) break;
+    if (!/^(eu-)?\d{4}-\d{2}-\d{2}$/.test(k)) continue;
+    const e = tage[k]; if (!e || typeof e !== "object") continue;
+    const d = {punkte: num(e.punkte, 0, 1000) || 0};
+    if (e.km != null && num(e.km, 0, ROUTE_MAX) != null) d.km = num(e.km, 0, ROUTE_MAX);
+    if (Array.isArray(e.antworten)) d.antworten = e.antworten.slice(0, 7).map(a => a && typeof a === "object"
+      ? {q: str(a.q, 40) || "", a: str(a.a, 60) || "", n: str(a.n, 80), p: num(a.p, 0, 200) || 0, pp: num(a.pp, 0, 100)} : null);
+    out.tage[k] = d;
+  }
+  return out;
+}
 function renderBoard() {
   const list = $("board"); list.textContent = "";
   const empty = $("boardEmpty");
@@ -1584,7 +1615,7 @@ function setBrand() {
   document.body.classList.toggle("mode-eu", eu);
   if (eu) $("lgDe").setAttribute("hidden", ""); else $("lgDe").removeAttribute("hidden");
   if (eu) $("lgEu").removeAttribute("hidden"); else $("lgEu").setAttribute("hidden", "");
-  document.title = S.mode ? "Vollgas · " + (S.mode === "inf" ? "Endlos" : eu ? "Europa" : "Deutschland") : "Vollgas";
+  document.title = S.mode ? "Brummo · " + (S.mode === "inf" ? "Endlos" : eu ? "Europa" : "Deutschland") : "Brummo";
 }
 function enter() { const p = $("panel"); p.classList.remove("enter"); void p.offsetWidth; p.classList.add("enter"); p.scrollTop = 0; }
 function chooseMode(m) {
@@ -1877,7 +1908,7 @@ function resultSummary() {
   const counts = TIERS.map(x => S.results.filter(r => r.pts > 0 && tierByPts(r.pts) === x).length);
   const wrong = S.results.filter(r => r.pts === 0).length;
   const where = (eu || S.mode === "inf") ? t("correctN", {n: right, m: QN()}) : (km >= ROUTE_MAX ? t("allWay") : t("reached", {c: cityLabel(c[0])}));
-  const head = S.mode === "inf" ? "Vollgas " + t("mInf") + " ∞" : "Vollgas " + (eu ? t("mEu") : t("mDe")) + " · " + (lang === "en" ? "Day " : "Tag ") + roundNo;
+  const head = S.mode === "inf" ? "Brummo " + t("mInf") + " ∞" : "Brummo " + (eu ? t("mEu") : t("mDe")) + " · " + (lang === "en" ? "Day " : "Tag ") + roundNo;
   return { km, c, eu, right, counts, wrong, where, head };
 }
 /* Vergleich mit allen Spielern: heute und alle Tage zusammengerechnet */
@@ -1935,7 +1966,7 @@ function showResult(animate) {
     if (km >= 500) setTimeout(() => Scene.celebrate(km >= 650 ? "legend" : "epic"), 400);
   }
   $("resLabel").textContent = inf ? "∞ " + t("mInf") : (lang === "en" ? "Day " : "Tag ") + roundNo;
-  $("resMode").textContent = "Vollgas · " + (inf ? t("mInf") : eu ? t("mEu") : t("mDe"));
+  $("resMode").textContent = "Brummo · " + (inf ? t("mInf") : eu ? t("mEu") : t("mDe"));
   const tot = $("resTotal"); tot.textContent = "";
   const num = document.createElement("span"); tot.appendChild(num);
   const sm = document.createElement("small"); sm.textContent = "km"; tot.appendChild(sm);
@@ -2038,9 +2069,9 @@ async function shareImage() {
   g.fillStyle = "rgba(242,243,239,.55)"; g.font = "600 32px " + B; g.fillText(CFG.publicUrl ? CFG.publicUrl.replace(/^https?:\/\//, "").replace(/\/$/, "") : (lang === "en" ? "The quiz for rare answers" : "Das Quiz für seltene Antworten"), 84, H - 50);
   const blob = await new Promise(res => cv.toBlob(res, "image/png"));
   const text = $("shareText").textContent;
-  const file = blob ? new File([blob], "vollgas-" + TODAY + ".png", {type: "image/png"}) : null;
-  if (file && navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file], text, title: "Vollgas"}); return "shared"; }
-  if (navigator.share) { await navigator.share({text, title: "Vollgas"}); return "shared"; }
+  const file = blob ? new File([blob], "brummo-" + TODAY + ".png", {type: "image/png"}) : null;
+  if (file && navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file], text, title: "Brummo"}); return "shared"; }
+  if (navigator.share) { await navigator.share({text, title: "Brummo"}); return "shared"; }
   throw new Error("no-share");
 }
 function copyText(msgKey) {
@@ -2214,7 +2245,7 @@ window.__vollgas = { match, QBYID, rotation, DE_IDS, EU_IDS, Scene, qText, qCat,
 function resumeRun() {
   try {
     const st = lsGet(), pg = st.prog;
-    if (!pg || pg.qIdx == null || pg.paused) return false;
+    if (!pg || pg.paused || (pg.qIdx == null && !(Array.isArray(pg.results) && pg.results.length))) return false;
     const m = pg.key === dayKey("de") ? "de" : pg.key === dayKey("eu") ? "eu" : null;
     if (!m || todayResult(m) || !DAILY[m]) return false;
     const keep = st.lang;
