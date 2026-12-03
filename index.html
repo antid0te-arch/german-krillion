@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="Brummo">
 <meta property="og:title" content="Brummo – das Quiz für seltene Antworten">
 <meta property="og:description" content="Je seltener deine richtige Antwort, desto mehr Gas gibst du.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yN9yr1g4pWghyvr6CAqBehJ3Rb3tllUb6YzKT4BweSo=' 'sha256-6D+MPiuabqd9Vwu4qv/5MjUhfyVn+nx7Caoao+6mJm0='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yN9yr1g4pWghyvr6CAqBehJ3Rb3tllUb6YzKT4BweSo=' 'sha256-iqR97/USNILHVRvFYLlBi+yxn5NNr6X0x3huEKgqnAI='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <style>
 @font-face{font-family:'Baloo 2';font-style:normal;font-display:swap;font-weight:600;src:url(fonts/baloo-2-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
@@ -3359,7 +3359,7 @@ function sbHeaders(extra) { return Object.assign({ apikey: sb.key, "Content-Type
 async function sbPost(day, punkte, antworten) {
   try {
     await fetch(sb.url + "/rest/v1/runs?on_conflict=player_id,day", { method: "POST", headers: sbHeaders({ Prefer: "resolution=ignore-duplicates,return=minimal" }),
-      body: JSON.stringify({ player_id: playerId(), name: (myName() || t("guest") + "-" + playerId().slice(0, 4)).slice(0, 24), day, km: KM(punkte), detail: { punkte, antworten } }) });
+      body: JSON.stringify({ player_id: playerId(), name: (myName() || t("guest") + "-" + playerId().slice(0, 4)).slice(0, 24), day, km: KM(punkte), detail: { punkte } }) });
   } catch (e) {}
 }
 async function sbLoad() {
@@ -3941,14 +3941,6 @@ function renderRows() {
     const akm = document.createElement("span"); akm.className = "akm"; akm.textContent = (x ? "+" : "") + KM(r.pts) + " km";
     ar.append(pill, akm);
     li.append(aq, aa, ar);
-    if (!S.train && backend !== "local") {
-      const key = dayKey(S.mode);
-      const others = players.filter(p => p.id !== myId && p.tage && p.tage[key] && p.tage[key].antworten).map(p => {
-        const a = p.tage[key].antworten[i];
-        return a && a.q === r.qid ? nameOf(p) + ": " + (a.n || "–") + " (" + KM(a.p) + " km)" : null;
-      }).filter(Boolean).slice(0, 12);
-      if (others.length) { const d = document.createElement("div"); d.className = "friends"; d.textContent = others.join(" · "); li.appendChild(d); }
-    }
     ol.appendChild(li);
   });
 }

@@ -1466,7 +1466,7 @@ function sbHeaders(extra) { return Object.assign({ apikey: sb.key, "Content-Type
 async function sbPost(day, punkte, antworten) {
   try {
     await fetch(sb.url + "/rest/v1/runs?on_conflict=player_id,day", { method: "POST", headers: sbHeaders({ Prefer: "resolution=ignore-duplicates,return=minimal" }),
-      body: JSON.stringify({ player_id: playerId(), name: (myName() || t("guest") + "-" + playerId().slice(0, 4)).slice(0, 24), day, km: KM(punkte), detail: { punkte, antworten } }) });
+      body: JSON.stringify({ player_id: playerId(), name: (myName() || t("guest") + "-" + playerId().slice(0, 4)).slice(0, 24), day, km: KM(punkte), detail: { punkte } }) });
   } catch (e) {}
 }
 async function sbLoad() {
@@ -2048,14 +2048,6 @@ function renderRows() {
     const akm = document.createElement("span"); akm.className = "akm"; akm.textContent = (x ? "+" : "") + KM(r.pts) + " km";
     ar.append(pill, akm);
     li.append(aq, aa, ar);
-    if (!S.train && backend !== "local") {
-      const key = dayKey(S.mode);
-      const others = players.filter(p => p.id !== myId && p.tage && p.tage[key] && p.tage[key].antworten).map(p => {
-        const a = p.tage[key].antworten[i];
-        return a && a.q === r.qid ? nameOf(p) + ": " + (a.n || "–") + " (" + KM(a.p) + " km)" : null;
-      }).filter(Boolean).slice(0, 12);
-      if (others.length) { const d = document.createElement("div"); d.className = "friends"; d.textContent = others.join(" · "); li.appendChild(d); }
-    }
     ol.appendChild(li);
   });
 }
