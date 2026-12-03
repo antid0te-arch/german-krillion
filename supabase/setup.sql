@@ -1,4 +1,4 @@
--- Öffentliche Rangliste für Vollgas. Im Supabase-Dashboard unter "SQL Editor" einmal ausführen.
+-- Öffentliche Rangliste für Brummo. Im Supabase-Dashboard unter "SQL Editor" einmal ausführen.
 create table if not exists public.runs (
   id bigint generated always as identity primary key,
   created_at timestamptz not null default now(),

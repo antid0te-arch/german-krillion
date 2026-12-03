@@ -1,6 +1,6 @@
-# Vollgas 🏎️
+# Brummo 🏎️
 
-Das tägliche Quiz für seltene Antworten. Jeden Tag 7 Fragen: Richtig ist gut, **selten ist besser**.
+Brummo (früher „Vollgas“): das tägliche Quiz für seltene Antworten. Jeden Tag 7 Fragen: Richtig ist gut, **selten ist besser**.
 Je weniger Leute deine Antwort geben würden, desto höher die Stufe und desto mehr Gas gibst du.
 
 - **Deutschland-Modus** (startet auf Deutsch): 172 Kategorien, Autobahn von Hamburg nach München.

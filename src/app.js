@@ -61,7 +61,7 @@ de: {
   sceneDe: "Animation: dein Auto fährt über die Autobahn Richtung München", sceneEu: "Animation: dein Auto fährt durch europäische Hauptstädte",
   betterThan: "besser als {p} % der Spieler heute", rankOf: "Platz {r} von {n}", allTimeRank: "Insgesamt {km} km: besser als {p} % aller Spieler (Platz {r} von {n})", allTimeSolo: "Insgesamt {km} km", fewPlayers: "Sobald heute noch andere gefahren sind, siehst du hier, wie viel Prozent du schlägst.", noShared: "Der Vergleich mit allen Spielern braucht die gemeinsame Rangliste.", best: "Bestwert heute!",
   share: "Teilen", copyText: "Text kopieren", yourAnswers: "Deine Antworten", shared: "Geteilt!", correctN: "{n} von {m} richtig", mDe: "Deutschland", mEu: "Europa", shareFail: "Teilen geht hier nicht, Text ist kopiert.",
-  install: "App installieren", iosHead: "Vollgas auf den Home-Bildschirm", iosStep1: "Tippe unten in Safari auf das Teilen-Symbol (Quadrat mit Pfeil nach oben).", iosStep2: "Wähle „Zum Home-Bildschirm“.", iosStep3: "Tippe auf „Hinzufügen“. Vollgas startet dann wie eine App, ohne Browserleiste.", back: "Zurück", installed: "Installiert!",
+  install: "App installieren", iosHead: "Brummo auf den Home-Bildschirm", iosStep1: "Tippe unten in Safari auf das Teilen-Symbol (Quadrat mit Pfeil nach oben).", iosStep2: "Wähle „Zum Home-Bildschirm“.", iosStep3: "Tippe auf „Hinzufügen“. Brummo startet dann wie eine App, ohne Browserleiste.", back: "Zurück", installed: "Installiert!",
   sign1: "A7 · Frage {n}", impressum: "Impressum", privacy: "Datenschutz", guest: "Gast"
 },
 en: {
@@ -110,7 +110,7 @@ en: {
   sceneDe: "Animation: your car drives along the Autobahn towards Munich", sceneEu: "Animation: your car drives through European capitals",
   betterThan: "better than {p} % of today's players", rankOf: "Rank {r} of {n}", allTimeRank: "All time {km} km: better than {p} % of all players (rank {r} of {n})", allTimeSolo: "All time {km} km", fewPlayers: "Once others have driven today, you'll see what percentage you beat.", noShared: "Comparing with all players needs the shared leaderboard.", best: "Best today!",
   share: "Share", copyText: "Copy text", yourAnswers: "Your answers", shared: "Shared!", correctN: "{n} of {m} right", mDe: "Germany", mEu: "Europe", shareFail: "Sharing isn't available here, text copied instead.",
-  install: "Install app", iosHead: "Add Vollgas to your home screen", iosStep1: "In Safari, tap the Share icon (square with an arrow pointing up).", iosStep2: "Choose “Add to Home Screen”.", iosStep3: "Tap “Add”. Vollgas then opens like an app, without the browser bar.", back: "Back", installed: "Installed!",
+  install: "Install app", iosHead: "Add Brummo to your home screen", iosStep1: "In Safari, tap the Share icon (square with an arrow pointing up).", iosStep2: "Choose “Add to Home Screen”.", iosStep3: "Tap “Add”. Brummo then opens like an app, without the browser bar.", back: "Back", installed: "Installed!",
   sign1: "A7 · Question {n}", impressum: "Legal notice", privacy: "Privacy", guest: "Guest"
 }};
 const TIER_NAMES = { de: ["Gewöhnlich","Selten","Sehr selten","Episch","Legendär"], en: ["Common","Rare","Very rare","Epic","Legendary"] };
@@ -1614,7 +1614,7 @@ function setBrand() {
   document.body.classList.toggle("mode-eu", eu);
   if (eu) $("lgDe").setAttribute("hidden", ""); else $("lgDe").removeAttribute("hidden");
   if (eu) $("lgEu").removeAttribute("hidden"); else $("lgEu").setAttribute("hidden", "");
-  document.title = S.mode ? "Vollgas · " + (S.mode === "inf" ? "Endlos" : eu ? "Europa" : "Deutschland") : "Vollgas";
+  document.title = S.mode ? "Brummo · " + (S.mode === "inf" ? "Endlos" : eu ? "Europa" : "Deutschland") : "Brummo";
 }
 function enter() { const p = $("panel"); p.classList.remove("enter"); void p.offsetWidth; p.classList.add("enter"); p.scrollTop = 0; }
 function chooseMode(m) {
@@ -1907,7 +1907,7 @@ function resultSummary() {
   const counts = TIERS.map(x => S.results.filter(r => r.pts > 0 && tierByPts(r.pts) === x).length);
   const wrong = S.results.filter(r => r.pts === 0).length;
   const where = (eu || S.mode === "inf") ? t("correctN", {n: right, m: QN()}) : (km >= ROUTE_MAX ? t("allWay") : t("reached", {c: cityLabel(c[0])}));
-  const head = S.mode === "inf" ? "Vollgas " + t("mInf") + " ∞" : "Vollgas " + (eu ? t("mEu") : t("mDe")) + " · " + (lang === "en" ? "Day " : "Tag ") + roundNo;
+  const head = S.mode === "inf" ? "Brummo " + t("mInf") + " ∞" : "Brummo " + (eu ? t("mEu") : t("mDe")) + " · " + (lang === "en" ? "Day " : "Tag ") + roundNo;
   return { km, c, eu, right, counts, wrong, where, head };
 }
 /* Vergleich mit allen Spielern: heute und alle Tage zusammengerechnet */
@@ -1965,7 +1965,7 @@ function showResult(animate) {
     if (km >= 500) setTimeout(() => Scene.celebrate(km >= 650 ? "legend" : "epic"), 400);
   }
   $("resLabel").textContent = inf ? "∞ " + t("mInf") : (lang === "en" ? "Day " : "Tag ") + roundNo;
-  $("resMode").textContent = "Vollgas · " + (inf ? t("mInf") : eu ? t("mEu") : t("mDe"));
+  $("resMode").textContent = "Brummo · " + (inf ? t("mInf") : eu ? t("mEu") : t("mDe"));
   const tot = $("resTotal"); tot.textContent = "";
   const num = document.createElement("span"); tot.appendChild(num);
   const sm = document.createElement("small"); sm.textContent = "km"; tot.appendChild(sm);
@@ -2068,9 +2068,9 @@ async function shareImage() {
   g.fillStyle = "rgba(242,243,239,.55)"; g.font = "600 32px " + B; g.fillText(CFG.publicUrl ? CFG.publicUrl.replace(/^https?:\/\//, "").replace(/\/$/, "") : (lang === "en" ? "The quiz for rare answers" : "Das Quiz für seltene Antworten"), 84, H - 50);
   const blob = await new Promise(res => cv.toBlob(res, "image/png"));
   const text = $("shareText").textContent;
-  const file = blob ? new File([blob], "vollgas-" + TODAY + ".png", {type: "image/png"}) : null;
-  if (file && navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file], text, title: "Vollgas"}); return "shared"; }
-  if (navigator.share) { await navigator.share({text, title: "Vollgas"}); return "shared"; }
+  const file = blob ? new File([blob], "brummo-" + TODAY + ".png", {type: "image/png"}) : null;
+  if (file && navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file], text, title: "Brummo"}); return "shared"; }
+  if (navigator.share) { await navigator.share({text, title: "Brummo"}); return "shared"; }
   throw new Error("no-share");
 }
 function copyText(msgKey) {

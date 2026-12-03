@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Vollgas – das Quiz für seltene Antworten",
-  "short_name": "Vollgas",
+  "name": "Brummo – das Quiz für seltene Antworten",
+  "short_name": "Brummo",
   "description": "Tägliches Quiz: Je seltener deine richtige Antwort, desto mehr Gas gibst du.",
   "start_url": "./",
   "scope": "./",
