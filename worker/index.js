@@ -44,19 +44,30 @@ export async function check(request, env, ctx) {
     if (!success) return json({ok: null, reason: "limit"}, 429);
   }
   if (!env.AI) return json({ok: null, reason: "noai"});
-  let verdict = null;
+  let verdict = null, raw = "";
+  const debug = request.headers.get("x-brummo-debug") === "1";
   try {
     const out = await env.AI.run(MODEL, {
       messages: [{role: "system", content: SYSTEM}, {role: "user", content: "Frage: " + question + "\nSpielerantwort: «" + answer + "»"}],
-      max_tokens: 12, temperature: 0
+      max_tokens: 40, temperature: 0
     });
-    const text = String(out && (out.response ?? out.result?.response ?? "")).toLowerCase();
-    if (/"ok"\s*:\s*true/.test(text)) verdict = true; else if (/"ok"\s*:\s*false/.test(text)) verdict = false;
-  } catch (e) { return json({ok: null, reason: "ai"}); }   // z. B. Gratis-Kontingent für heute aufgebraucht
+    const r = out && (out.response ?? out.result?.response ?? out);
+    raw = (typeof r === "string" ? r : JSON.stringify(r)).slice(0, 120);
+    verdict = parseVerdict(raw);
+  } catch (e) { return json({ok: null, reason: "ai", ...(debug ? {err: String(e).slice(0, 160)} : {})}); }   // z. B. Gratis-Kontingent aufgebraucht
   if (verdict !== null && cache) {
     ctx.waitUntil(cache.put(cacheKey, new Response(JSON.stringify({ok: verdict}), {headers: {"cache-control": "public, max-age=2592000"}})));
   }
-  return json({ok: verdict});
+  return json({ok: verdict, ...(debug ? {raw} : {})});
+}
+// Antwort der KI deuten: JSON {"ok": true/false}, auch in Code-Blöcken, oder ein klares Ja/Nein
+export function parseVerdict(text) {
+  const t = String(text).toLowerCase();
+  const m = t.match(/"?ok"?\s*[:=]\s*(true|false)/);
+  if (m) return m[1] === "true";
+  if (/^\W*(ja|yes|true|richtig)\b/.test(t)) return true;
+  if (/^\W*(nein|no|false|falsch)\b/.test(t)) return false;
+  return null;
 }
 
 export default {
