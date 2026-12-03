@@ -80,7 +80,7 @@ for f in ["config.js", "manifest.webmanifest", "icon.svg", "impressum.html", "da
 for d in ["icons", "fonts"]:
     shutil.copytree(R / d, D / d)
 cfg = (D / "config.js").read_text(encoding="utf8")
-(D / "config.js").write_text("\n".join(l for l in cfg.splitlines() if not l.strip().startswith("//")) + "\n", encoding="utf8")
+(D / "config.js").write_text("\n".join(re.sub(r"\s+//.*$", "", l) for l in cfg.splitlines() if not l.strip().startswith("//")) + "\n", encoding="utf8")
 sw_d = re.sub(r'const VERSION = "[^"]*";', 'const VERSION = "b-' + hashlib.sha1(web.encode()).hexdigest()[:10] + '";', sw)
 (D / "sw.js").write_text(mini(sw_d), encoding="utf8")
 (D / "_headers").write_text("""/*
