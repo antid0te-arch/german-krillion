@@ -1891,7 +1891,7 @@ de: {
   doneEu: "Deine Tour für heute ist gefahren: {km} km.",
   startHint: "Jeder Modus geht einmal am Tag. Um 0:00 Uhr gibt es neue Fragen.", resume: "Weiterfahren", nextIn: "Neue Fragen in {t}", newDay: "Neue Fragen sind da!",
   todayRoute: "Heutige Route: ",
-  qOf: "Frage {n} von {m}", ph: "Deine Antwort …", go: "Gas geben", pass: "Passen", secs: "{n} s", settings: "Einstellungen", sound: "Ton", language: "Sprache", yourAnswer: "Deine Antwort:", roadtrip: "Dein Roadtrip", totalDist: "Gesamtdistanz", correctAns: "Richtig beantwortet", backSelect: "Zurück zur Auswahl", tagline: "Das Quiz für seltene Antworten", bonus: "Bonus-Strecke!", noBonus: "Kein Kilometer", ofPlayers: "{p} der Spieler", congrats: "Glückwunsch, du hast die Tour abgeschlossen!", hudQ: "Frage {n}/{m}",
+  checking: "Moment, die Antwort wird geprüft …", qOf: "Frage {n} von {m}", ph: "Deine Antwort …", go: "Gas geben", pass: "Passen", secs: "{n} s", settings: "Einstellungen", sound: "Ton", language: "Sprache", yourAnswer: "Deine Antwort:", roadtrip: "Dein Roadtrip", totalDist: "Gesamtdistanz", correctAns: "Richtig beantwortet", backSelect: "Zurück zur Auswahl", tagline: "Das Quiz für seltene Antworten", bonus: "Bonus-Strecke!", noBonus: "Kein Kilometer", ofPlayers: "{p} der Spieler", congrats: "Glückwunsch, du hast die Tour abgeschlossen!", hudQ: "Frage {n}/{m}",
   rarer: "Noch seltener wären gewesen", next: "Nächste Frage", arrive: "Ankommen",
   blitz: "Geblitzt! ", recog: " (erkannt aus „{x}“)", est: "Geschätzt nennen das etwa {p} der Spieler.",
   tryAgain: "„{x}“ steht nicht auf der Liste. Versuch’s nochmal!", already: "„{x}“ hast du schon probiert.", triedLbl: "Probiert: ",
@@ -1940,7 +1940,7 @@ en: {
   doneEu: "You finished today's tour: {km} km.",
   startHint: "Each mode can be played once a day. New questions arrive at midnight (German time).", resume: "Continue", nextIn: "New questions in {t}", newDay: "New questions are here!",
   todayRoute: "Today's route: ",
-  qOf: "Question {n} of {m}", ph: "Your answer …", go: "Step on it", pass: "Pass", secs: "{n} s", settings: "Settings", sound: "Sound", language: "Language", yourAnswer: "Your answer:", roadtrip: "Your road trip", totalDist: "Total distance", correctAns: "Correct answers", backSelect: "Back to the selection", tagline: "The quiz for rare answers", bonus: "Bonus stretch!", noBonus: "No distance", ofPlayers: "{p} of players", congrats: "Congratulations, you finished the tour!", hudQ: "Q {n}/{m}",
+  checking: "One moment, checking your answer …", qOf: "Question {n} of {m}", ph: "Your answer …", go: "Step on it", pass: "Pass", secs: "{n} s", settings: "Settings", sound: "Sound", language: "Language", yourAnswer: "Your answer:", roadtrip: "Your road trip", totalDist: "Total distance", correctAns: "Correct answers", backSelect: "Back to the selection", tagline: "The quiz for rare answers", bonus: "Bonus stretch!", noBonus: "No distance", ofPlayers: "{p} of players", congrats: "Congratulations, you finished the tour!", hudQ: "Q {n}/{m}",
   rarer: "Even rarer answers", next: "Next question", arrive: "Arrive",
   blitz: "Speed camera! ", recog: " (from “{x}”)", est: "Roughly {p} of players would say this.",
   tryAgain: "“{x}” isn't on the list. Try again!", already: "You already tried “{x}”.", triedLbl: "Tried: ",
@@ -3276,6 +3276,7 @@ function antwortRow(r) {
   const tr = (r.tries || []).filter(x => x && x !== r.input).slice(0, 6).map(x => String(x).slice(0, 40));
   if (tr.length) o.t = tr;
   if (r.timedOut) o.zeit = true;
+  if (r.ki) o.n = "[KI] " + (o.n || "");
   return o;
 }
 function sbLogAnswers(mode, day, results) {
@@ -3323,7 +3324,7 @@ function sbHeaders(extra) { return Object.assign({ apikey: sb.key, "Content-Type
 async function sbPost(day, punkte, antworten) {
   try {
     await fetch(sb.url + "/rest/v1/runs?on_conflict=player_id,day", { method: "POST", headers: sbHeaders({ Prefer: "resolution=ignore-duplicates,return=minimal" }),
-      body: JSON.stringify({ player_id: playerId(), name: (myName() || t("guest") + "-" + playerId().slice(0, 4)).slice(0, 24), day, km: KM(punkte), detail: { punkte, antworten } }) });
+      body: JSON.stringify({ player_id: playerId(), name: (myName() || t("guest") + "-" + playerId().slice(0, 4)).slice(0, 24), day, km: KM(punkte), detail: { punkte } }) });
   } catch (e) {}
 }
 async function sbLoad() {
@@ -3342,6 +3343,7 @@ async function sbLoad() {
     if (S.view === "result") { renderRows(); renderRank(); }
   } catch (e) { boardMsg = "unreach"; renderBoard(); }
 }
+function showLegal() { const l = $("legal"); if (l && !l.dataset.off) l.hidden = false; }
 async function initShared() {
   if (window.claude && typeof window.claude.use === "function") {
     try { [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]); } catch (e) { db = null; }
@@ -3369,9 +3371,9 @@ async function initShared() {
       return;
     }
   }
-  if (sb) { backend = "supabase"; myId = playerId(); $("legal").hidden = false; sbLoad(); setInterval(sbLoad, 60000); return; }
+  if (sb) { backend = "supabase"; myId = playerId(); showLegal(); sbLoad(); setInterval(sbLoad, 60000); return; }
   backend = "local"; myId = "me"; boardMsg = null; players = localPlayers(); renderBoard();
-  if (location.protocol.startsWith("http")) $("legal").hidden = false;
+  if (location.protocol.startsWith("http")) showLegal();
 }
 async function resolveNames() {
   if (!user || typeof user.profiles !== "function") return;
@@ -3620,14 +3622,45 @@ function startTimer(dl) {
   tick(); timer = setInterval(tick, 200);
 }
 function stopTimer() { if (timer) clearInterval(timer); timer = null; }
+/* KI-Schiedsrichter: unbekannte Antworten auf der eigenen Seite kurz prüfen lassen (Cloudflare Workers AI, /api/check).
+   true = richtig, false = falsch, null = keine Entscheidung (dann gilt die Antwort wie bisher als falsch) */
+const kiSeen = {};
+function kiCheck(qid, answer) {
+  const k = qid + "|" + norm(answer);
+  if (k in kiSeen) return Promise.resolve(kiSeen[k]);
+  if (!ownSite || location.hostname === "localhost") return Promise.resolve(null);
+  const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const t = setTimeout(() => ctl && ctl.abort(), 6000);
+  return fetch("/api/check", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({q: qid, a: answer.slice(0, 60)}), signal: ctl ? ctl.signal : undefined})
+    .then(r => r.ok ? r.json() : {ok: null}).then(j => { const v = j && typeof j.ok === "boolean" ? j.ok : null; if (v !== null) kiSeen[k] = v; return v; })
+    .catch(() => null).finally(() => clearTimeout(t));
+}
 function submit(input, timedOut) {
   if (S.answered || S.view !== "game") return;
   const q = QBYID[S.qids[S.idx]];
-  const a = match(q, input);
+  let a = match(q, input);
   const typed = String(input || "").trim();
   S.tries = S.tries || [];
-  if (!a && typed && !timedOut) { wrongTry(typed); return; }
+  if (!a && typed && !timedOut) {
+    if (S.checking) return;
+    const already = S.tries.some(x => norm(x) === norm(typed));
+    if (already || norm(typed).length < 2) { wrongTry(typed); return; }
+    S.checking = true; const idx = S.idx;
+    $("tryMsg").textContent = t("checking");
+    kiCheck(q.id, typed).then(ok => {
+      S.checking = false;
+      if (S.answered || S.view !== "game" || S.idx !== idx) return;
+      if (ok === true) {
+        const nm = typed.charAt(0).toUpperCase() + typed.slice(1);
+        const extra = { name: nm, keys: [norm(typed), norm2(typed)].filter(Boolean), words: [], p: 0.05, wiki: true, ki: true };
+        q.answers.push(extra);
+        submit(typed, false);
+      } else { $("tryMsg").textContent = ""; wrongTry(typed); }
+    });
+    return;
+  }
   const r = { qid: q.id, input: typed || (S.tries.length ? S.tries[S.tries.length - 1] : ""), name: a ? a.name : null, p: a ? a.p : null, pts: a ? tierOf(a.p).pts : 0, timedOut: !!timedOut, tries: S.tries.slice() };
+  if (a && a.ki) r.ki = true;
   stopTimer();
   S.results[S.idx] = r; S.answered = true;
   saveProg({});
@@ -3873,14 +3906,6 @@ function renderRows() {
     const akm = document.createElement("span"); akm.className = "akm"; akm.textContent = (x ? "+" : "") + KM(r.pts) + " km";
     ar.append(pill, akm);
     li.append(aq, aa, ar);
-    if (!S.train && backend !== "local") {
-      const key = dayKey(S.mode);
-      const others = players.filter(p => p.id !== myId && p.tage && p.tage[key] && p.tage[key].antworten).map(p => {
-        const a = p.tage[key].antworten[i];
-        return a && a.q === r.qid ? nameOf(p) + ": " + (a.n || "–") + " (" + KM(a.p) + " km)" : null;
-      }).filter(Boolean).slice(0, 12);
-      if (others.length) { const d = document.createElement("div"); d.className = "friends"; d.textContent = others.join(" · "); li.appendChild(d); }
-    }
     ol.appendChild(li);
   });
 }
