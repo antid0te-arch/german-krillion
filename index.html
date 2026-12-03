@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="Brummo">
 <meta property="og:title" content="Brummo – das Quiz für seltene Antworten">
 <meta property="og:description" content="Je seltener deine richtige Antwort, desto mehr Gas gibst du.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9J8Gc9fqAhmG5+EBz9yVmf+6pu0Di7AWV2JSGBAAIkc=' 'sha256-Tj8lnWNV8orjH/VObjBFFazTgdj3Lu7jlO222SIaPGE='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9J8Gc9fqAhmG5+EBz9yVmf+6pu0Di7AWV2JSGBAAIkc=' 'sha256-4tk4/dW/Rwooh26Oz+4McweVMBD1M5d0ubA304rJy5s='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <style>
 @font-face{font-family:'Baloo 2';font-style:normal;font-display:swap;font-weight:600;src:url(fonts/baloo-2-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
@@ -3353,7 +3353,8 @@ function writeMyDoc(doc) {
   });
 }
 /* Supabase (für die öffentliche Version) */
-function sbHeaders(extra) { return Object.assign({ apikey: sb.key, Authorization: "Bearer " + sb.key, "Content-Type": "application/json" }, extra || {}); }
+// Neue Supabase-Schlüssel (sb_publishable_…) sind keine JWTs: nur als apikey senden. Alte anon-Schlüssel (eyJ…) zusätzlich als Bearer.
+function sbHeaders(extra) { return Object.assign({ apikey: sb.key, "Content-Type": "application/json" }, /^eyJ/.test(sb.key) ? { Authorization: "Bearer " + sb.key } : {}, extra || {}); }
 async function sbPost(day, punkte, antworten) {
   try {
     await fetch(sb.url + "/rest/v1/runs?on_conflict=player_id,day", { method: "POST", headers: sbHeaders({ Prefer: "resolution=ignore-duplicates,return=minimal" }),

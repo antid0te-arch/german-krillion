@@ -3318,7 +3318,8 @@ function writeMyDoc(doc) {
   });
 }
 /* Supabase (für die öffentliche Version) */
-function sbHeaders(extra) { return Object.assign({ apikey: sb.key, Authorization: "Bearer " + sb.key, "Content-Type": "application/json" }, extra || {}); }
+// Neue Supabase-Schlüssel (sb_publishable_…) sind keine JWTs: nur als apikey senden. Alte anon-Schlüssel (eyJ…) zusätzlich als Bearer.
+function sbHeaders(extra) { return Object.assign({ apikey: sb.key, "Content-Type": "application/json" }, /^eyJ/.test(sb.key) ? { Authorization: "Bearer " + sb.key } : {}, extra || {}); }
 async function sbPost(day, punkte, antworten) {
   try {
     await fetch(sb.url + "/rest/v1/runs?on_conflict=player_id,day", { method: "POST", headers: sbHeaders({ Prefer: "resolution=ignore-duplicates,return=minimal" }),
