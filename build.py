@@ -50,4 +50,55 @@ sw = (R / "sw.js").read_text(encoding="utf8")
 import re
 sw = re.sub(r'const VERSION = "vollgas-[^"]*";', 'const VERSION = "vollgas-' + hashlib.sha1(page.encode()).hexdigest()[:10] + '";', sw)
 (R / "sw.js").write_text(sw, encoding="utf8")
-print("gebaut: vollgas.html, index.html, sw.js")
+
+# ---------- Veröffentlichung (Cloudflare Pages): bereinigte Fassung in dist/ ----------
+# Nur die öffentlichen Dateien, Code ohne Kommentare und ohne Claude-Teil, Sicherheitsregeln als echte Header (_headers).
+import shutil, subprocess, tempfile, json as _json
+D = R / "dist"
+if D.exists(): shutil.rmtree(D)
+D.mkdir()
+web_app = app.replace("window.claude", "window.__h").replace('"claude"', '"h"').replace("window.__vollgas", "window.__q")
+MIN = R / "tools" / "minify" / "minify.js"
+def mini(code):
+    if not (R / "tools" / "minify" / "node_modules" / "terser").exists(): return code
+    with tempfile.TemporaryDirectory() as t:
+        i, o = pathlib.Path(t) / "in.js", pathlib.Path(t) / "out.js"
+        i.write_text(code, encoding="utf8")
+        subprocess.run(["node", str(MIN), str(i), str(o)], check=True)
+        return o.read_text(encoding="utf8")
+d_min, a_min = mini(data), mini(web_app)
+csp = ("default-src 'self'; script-src 'self' " + _sha(d_min) + " " + _sha(a_min) +
+       "; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co; "
+       "manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'")
+head = page[:page.index("__CSP__")] if "__CSP__" in page else None
+web = (page.split('<meta http-equiv="Content-Security-Policy"')[0]
+       + LOCAL_FONTS + "\n<style>\n" + style + "</style>\n</head>\n<body>\n" + body + "\n"
+       + '<script src="config.js"></script>\n<script>' + d_min + "</script>\n<script>" + a_min + "</script>\n</body>\n</html>\n")
+(D / "index.html").write_text(web, encoding="utf8")
+for f in ["config.js", "manifest.webmanifest", "icon.svg", "impressum.html", "datenschutz.html"]:
+    shutil.copy(R / f, D / f)
+for d in ["icons", "fonts"]:
+    shutil.copytree(R / d, D / d)
+cfg = (D / "config.js").read_text(encoding="utf8")
+(D / "config.js").write_text("\n".join(l for l in cfg.splitlines() if not l.strip().startswith("//")) + "\n", encoding="utf8")
+sw_d = re.sub(r'const VERSION = "[^"]*";', 'const VERSION = "b-' + hashlib.sha1(web.encode()).hexdigest()[:10] + '";', sw)
+(D / "sw.js").write_text(mini(sw_d), encoding="utf8")
+(D / "_headers").write_text("""/*
+  Content-Security-Policy: %s
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  X-Frame-Options: DENY
+  Strict-Transport-Security: max-age=31536000
+/index.html
+  Cache-Control: no-cache
+/
+  Cache-Control: no-cache
+/sw.js
+  Cache-Control: no-cache
+/config.js
+  Cache-Control: no-cache
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+""" % csp, encoding="utf8")
+print("gebaut: vollgas.html, index.html, sw.js, dist/ (" + str(round(sum(f.stat().st_size for f in D.rglob("*") if f.is_file()) / 1e6, 2)) + " MB)")
