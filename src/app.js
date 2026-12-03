@@ -1479,7 +1479,7 @@ async function sbLoad() {
       const p = map[r.player_id] || (map[r.player_id] = { id: r.player_id, name: r.name, tage: {} });
       p.tage[r.day] = Object.assign(p.tage[r.day] || {}, { km: r.km, punkte: r.detail ? r.detail.punkte : Math.round(r.km / 1.1) }, r.detail ? { antworten: r.detail.antworten } : {});
     });
-    players = Object.values(map); boardMsg = null; renderBoard();
+    players = Object.values(map).map(x => cleanPlayer(x, x.id)).filter(Boolean); boardMsg = null; renderBoard();
     if (S.view === "result") { renderRows(); renderRank(); }
   } catch (e) { boardMsg = "unreach"; renderBoard(); }
 }
@@ -1496,9 +1496,12 @@ async function initShared() {
       db.collection("spieler").onSnapshot(snap => {
         if (!snap.metadata.fromCache) { loaded = true; clearTimeout(tmo); }
         boardMsg = null;
-        players = snap.docs.filter(d => d.exists).map(d => Object.assign({id: d.id}, d.data()));
+        const raw = snap.docs.filter(d => d.exists).map(d => ({id: d.id, data: d.data()}));
+        players = raw.map(d => cleanPlayer(d.data, d.id)).filter(Boolean);
         const me = players.find(p => p.id === myId);
-        if (me && !(myDoc && snap.metadata.hasPendingWrites)) myDoc = me;
+        // eigenes Dokument ungefiltert behalten (sonst gingen beim nächsten Speichern Felder verloren)
+        const meRaw = raw.find(d => d.id === myId);
+        if (me && meRaw && meRaw.data && typeof meRaw.data === "object" && !(myDoc && snap.metadata.hasPendingWrites)) myDoc = Object.assign({}, meRaw.data, {tage: me.tage});
         if (me && me.name && document.activeElement !== $("nickInput") && !$("nickInput").value) $("nickInput").value = me.name;
         resolveNames(); renderBoard();
         if (S.view === "start") renderStart();
@@ -1522,7 +1525,29 @@ async function resolveNames() {
   } catch (e) {}
 }
 const nameOf = p => (p.name && String(p.name).trim()) || profileNames[p.id] || "?";
-const entryKm = e => e.km != null ? e.km : KM(e.punkte || 0);
+const entryKm = e => !e ? 0 : Math.min(ROUTE_MAX, Math.max(0, e.km != null ? +e.km || 0 : KM(+e.punkte || 0)));
+/* Daten anderer Spieler kommen aus einer gemeinsamen Datenbank, in die jeder schreiben kann:
+   vor der Anzeige auf erlaubte Formen und Werte bringen, damit ein kaputter oder manipulierter Eintrag nichts zerstört */
+function cleanPlayer(raw, id) {
+  if (!raw || typeof raw !== "object" || id == null) return null;
+  const num = (v, lo, hi) => { const x = +v; return Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : null; };
+  const str = (v, n) => v == null ? null : (typeof v === "string" || typeof v === "number") ? String(v).replace(/\s+/g, " ").trim().slice(0, n) : null;
+  const out = {id: String(id).slice(0, 80), tage: {}};
+  const nm = str(raw.name, 24); if (nm) out.name = nm;
+  const tage = raw.tage && typeof raw.tage === "object" && !Array.isArray(raw.tage) ? raw.tage : {};
+  let n = 0;
+  for (const k of Object.keys(tage)) {
+    if (++n > 1500) break;
+    if (!/^(eu-)?\d{4}-\d{2}-\d{2}$/.test(k)) continue;
+    const e = tage[k]; if (!e || typeof e !== "object") continue;
+    const d = {punkte: num(e.punkte, 0, 1000) || 0};
+    if (e.km != null && num(e.km, 0, ROUTE_MAX) != null) d.km = num(e.km, 0, ROUTE_MAX);
+    if (Array.isArray(e.antworten)) d.antworten = e.antworten.slice(0, 7).map(a => a && typeof a === "object"
+      ? {q: str(a.q, 40) || "", a: str(a.a, 60) || "", n: str(a.n, 80), p: num(a.p, 0, 200) || 0, pp: num(a.pp, 0, 100)} : null);
+    out.tage[k] = d;
+  }
+  return out;
+}
 function renderBoard() {
   const list = $("board"); list.textContent = "";
   const empty = $("boardEmpty");
@@ -2219,7 +2244,7 @@ window.__vollgas = { match, QBYID, rotation, DE_IDS, EU_IDS, Scene, qText, qCat,
 function resumeRun() {
   try {
     const st = lsGet(), pg = st.prog;
-    if (!pg || pg.qIdx == null || pg.paused) return false;
+    if (!pg || pg.paused || (pg.qIdx == null && !(Array.isArray(pg.results) && pg.results.length))) return false;
     const m = pg.key === dayKey("de") ? "de" : pg.key === dayKey("eu") ? "eu" : null;
     if (!m || todayResult(m) || !DAILY[m]) return false;
     const keep = st.lang;
