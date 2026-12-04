@@ -1,5 +1,5 @@
 // Testet den Worker (worker/index.js) mit nachgebauter KI, Zugriffsbegrenzung und Cache.
-import worker, {check} from "../worker/index.js";
+import worker, {check, parsePct} from "../worker/index.js";
 let aiCalls = 0, lastPrompt = "";
 const store = new Map();
 globalThis.caches = {default: {
@@ -8,7 +8,7 @@ globalThis.caches = {default: {
 }};
 const env = {
   AI: {run: async (model, inp) => { aiCalls++; lastPrompt = inp.messages[1].content; const a = inp.messages[1].content;
-    return {response: /Schwarzwurzel|Pastinake/.test(a) ? '{"ok": true}' : /kaputt/.test(a) ? "???" : '{"ok": false}'}; }},
+    return {response: /Schwarzwurzel|Pastinake/.test(a) ? '{"ok": true, "p": 0.3}' : /Erbse/.test(a) ? '{"ok": true}' : /kaputt/.test(a) ? "???" : '{"ok": false}'}; }},
   LIMITER: {limit: async () => ({success: true})},
   ASSETS: {fetch: async () => new Response("asset")}
 };
@@ -17,9 +17,11 @@ const post = (body, raw) => new Request("https://brummo.de/api/check", {method: 
 const res = async req => { const r = await worker.fetch(req, env, ctx); return {status: r.status, body: await r.json().catch(() => null)}; };
 const results = [];
 const t = async (name, cond) => results.push((await cond ? "OK     " : "FEHLER ") + name);
-await t("richtige Antwort -> ok:true", (await res(post({q: "gemuese", a: "Schwarzwurzel"}))).body.ok === true);
+await t("richtige Antwort -> ok:true mit Schätzung p", ((r) => r.body.ok === true && r.body.p === 0.3)(await res(post({q: "gemuese", a: "Schwarzwurzel"}))));
 const before = aiCalls;
-await t("zweites Mal aus dem Cache (keine neue KI-Anfrage)", (await res(post({q: "gemuese", a: "schwarzwurzel"}))).body.ok === true && aiCalls === before);
+await t("zweites Mal aus dem Cache (keine neue KI-Anfrage, Schätzung bleibt)", ((r) => r.body.ok === true && r.body.p === 0.3)(await res(post({q: "gemuese", a: "schwarzwurzel"}))) && aiCalls === before);
+await t("richtig ohne Schätzung -> kein p", ((r) => r.body.ok === true && !("p" in r.body))(await res(post({q: "gemuese", a: "Erbse"}))));
+await t("Schätzung lesen", parsePct('{"ok": true, "p": 1,5}') === 1.5 && parsePct('{"ok":true,"p":0.02}') === 0.02 && parsePct('{"ok": true, "p": 500}') === null && parsePct('{"ok": true}') === null);
 await t("falsche Antwort -> ok:false", (await res(post({q: "gemuese", a: "Fahrrad"}))).body.ok === false);
 await t("unklare KI-Antwort -> ok:null", (await res(post({q: "gemuese", a: "kaputt"}))).body.ok === null);
 await t("unbekannte Frage -> ok:false ohne KI", ((n) => res(post({q: "gibtsnicht", a: "Pastinake"})).then(r => r.body.ok === false && aiCalls === n))(aiCalls));
