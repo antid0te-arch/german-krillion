@@ -142,9 +142,19 @@ def build(qid):
         if not keys or keys & have or norm(e["names"][0]) in seen: continue
         seen.add(norm(e["names"][0])); out.append(e)
         if len(out) >= (10000 if SPECS[qid][0][0] == "wikt" else CAP): break
-    top = max(1, int(len(out) * .15)) if any(e["sl"] for e in out) else 0   # ohne Bekanntheitswert: alle gleich selten
-    for i, e in enumerate(out): e["p"] = .3 if i < top else .08
+    for e in out: e["p"] = estimate(qid, e)
     return out
+
+def estimate(qid, e):
+    """Geschätzter Anteil (in %) der Leute, die diese Antwort nennen würden.
+       Personen, Orte, Werke …: nach Bekanntheit = Zahl der Wikipedia-Sprachversionen.
+       Wörter (Wiktionary): kurze Wörter sind geläufiger als lange Zusammensetzungen."""
+    sl = e.get("sl", 0)
+    if sl: return round(min(2.0, max(0.02, 0.04 * sl ** 0.85)), 3)
+    if SPECS[qid][0][0] == "wikt":
+        n = len(e["names"][0])
+        return .6 if n <= 7 else .3 if n <= 10 else .15 if n <= 13 else .07
+    return .2
 
 def fmt(entries): return ",".join("|".join(e["names"]) + ":" + str(e["p"]) for e in entries)
 

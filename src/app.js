@@ -324,8 +324,8 @@ function addWiki(q) {
     const parts = names[0].split(/[\s\-/]+/), last = norm(parts[parts.length - 1]);
     const words = parts.length > 1 && last.length >= 5 ? [last] : [];
     keys.forEach(k => have.add(k));
-    // Wiki-Antworten höchstens episch: legendär bleibt den ganz seltenen Antworten aus der eigenen Liste vorbehalten
-    q.answers.push({ name: names[0], keys: [...keys], words, p: Math.max(0.2, parseFloat(entry.slice(i + 1)) || 0.2), wiki: true });
+    // Seltenheit: in tools/wiki/gen.py aus der Bekanntheit geschätzt (Zahl der Wikipedia-Sprachversionen)
+    q.answers.push({ name: names[0], keys: [...keys], words, p: parseFloat(entry.slice(i + 1)) || 0.2, wiki: true });
   });
 }
 /* Häufige Vornamen: Ein bloßer Vorname soll nicht über einen gleichlautenden Nachnamen als Nischenantwort zählen */
@@ -1774,6 +1774,9 @@ function stopTimer() { if (timer) clearInterval(timer); timer = null; }
 /* KI-Schiedsrichter: unbekannte Antworten auf der eigenen Seite kurz prüfen lassen (Cloudflare Workers AI, /api/check).
    true = richtig, false = falsch, null = keine Entscheidung (dann gilt die Antwort wie bisher als falsch) */
 const kiSeen = {};
+/* geschätzter Anteil (in %) der Leute, die eine KI-bestätigte Antwort nennen würden; ohne Schätzung: episch */
+const kiPct = {};
+function kiP(qid, answer) { const p = kiPct[qid + "|" + norm(answer)]; return typeof p === "number" && isFinite(p) ? Math.min(3, Math.max(0.02, p)) : 0.2; }
 function kiCheck(qid, answer) {
   const k = qid + "|" + norm(answer);
   if (k in kiSeen) return Promise.resolve(kiSeen[k]);
@@ -1781,7 +1784,7 @@ function kiCheck(qid, answer) {
   const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
   const t = setTimeout(() => ctl && ctl.abort(), 6000);
   return fetch("/api/check", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({q: qid, a: answer.slice(0, 60)}), signal: ctl ? ctl.signal : undefined})
-    .then(r => r.ok ? r.json() : {ok: null}).then(j => { const v = j && typeof j.ok === "boolean" ? j.ok : null; if (v !== null) kiSeen[k] = v; return v; })
+    .then(r => r.ok ? r.json() : {ok: null}).then(j => { const v = j && typeof j.ok === "boolean" ? j.ok : null; if (v !== null) kiSeen[k] = v; if (v && typeof j.p === "number") kiPct[k] = j.p; return v; })
     .catch(() => null).finally(() => clearTimeout(t));
 }
 function submit(input, timedOut) {
@@ -1803,7 +1806,7 @@ function submit(input, timedOut) {
       if (S.answered || S.view !== "game" || S.idx !== idx) return;
       if (ok === true) {
         const nm = typed.charAt(0).toUpperCase() + typed.slice(1);
-        const extra = { name: nm, keys: [norm(typed), norm2(typed)].filter(Boolean), words: [], p: 0.2, wiki: true, ki: true };   // KI-bestätigt: höchstens episch, legendär gibt es nur aus der eigenen Liste
+        const extra = { name: nm, keys: [norm(typed), norm2(typed)].filter(Boolean), words: [], p: kiP(q.id, typed), wiki: true, ki: true };   // Seltenheit schätzt die KI mit
         q.answers.push(extra);
         submit(typed, false);
       } else { $("tryMsg").textContent = ""; wrongTry(typed); }
