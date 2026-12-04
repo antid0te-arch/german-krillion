@@ -3,11 +3,12 @@
 const CFG = (typeof window.VOLLGAS_CONFIG === "object" && window.VOLLGAS_CONFIG) || {};
 const DE_N3 = [].concat(DE_N3_1, DE_N3_2, DE_N3_3, DE_N3_4, DE_N3_5, DE_N3_6, DE_N3_7);
 const EU_N3 = [].concat(EU_N3_1, EU_N3_2, EU_N3_3, EU_N3_4, EU_N3_5);
-const ALL_RAW = RAW.concat(typeof RAW_NEU !== "undefined" ? RAW_NEU : [], DE_K.map(q => [q[0], q[1], q[2], q[3]]), DE_N2.map(q => [q[0], q[1], q[2], q[3]]), DE_N3.map(q => [q[0], q[1], q[2], q[3]]));
-const ALL_EU = EU_Q.concat(EU_K, EU_N2, EU_N3).map(q => [q[0], q[1], q[2], q[3]]);
-const EU_EN = Object.fromEntries(EU_Q.concat(EU_K, DE_K, EU_N2).map(q => [q[0], {text: q[4], cat: q[5]}]).concat(Object.entries(Object.assign({}, DE_N2_EN, DE_N3_EN, EU_N2_EN, EU_N3_EN)).map(([id, v]) => [id, {text: v[0], cat: v[1]}])));
+const DE_N4 = [].concat(DE_N4_1, DE_N4_2), EU_N4 = [].concat(typeof EU_N4_1 !== "undefined" ? EU_N4_1 : [], typeof EU_N4_2 !== "undefined" ? EU_N4_2 : [], typeof EU_N4_3 !== "undefined" ? EU_N4_3 : [], typeof EU_N4_4 !== "undefined" ? EU_N4_4 : []);
+const ALL_RAW = RAW.concat(typeof RAW_NEU !== "undefined" ? RAW_NEU : [], DE_K.map(q => [q[0], q[1], q[2], q[3]]), DE_N2.map(q => [q[0], q[1], q[2], q[3]]), DE_N3.map(q => [q[0], q[1], q[2], q[3]]), DE_N4.map(q => [q[0], q[1], q[2], q[3]]));
+const ALL_EU = EU_Q.concat(EU_K, EU_N2, EU_N3, EU_N4).map(q => [q[0], q[1], q[2], q[3]]);
+const EU_EN = Object.fromEntries(EU_Q.concat(EU_K, DE_K, EU_N2).map(q => [q[0], {text: q[4], cat: q[5]}]).concat(Object.entries(Object.assign({}, DE_N2_EN, DE_N3_EN, EU_N2_EN, EU_N3_EN, DE_N4_1_EN, DE_N4_2_EN, typeof EU_N4_EN !== "undefined" ? EU_N4_EN : {})).map(([id, v]) => [id, {text: v[0], cat: v[1]}])));
 /* Fragen, die erst ab einem bestimmten Rotationstag in die Tagesfragen kommen (damit bereits gespielte Tage gleich bleiben) */
-const NEW_FROM = Object.fromEntries(DE_N2.concat(EU_N2).map(q => [q[0], 1]).concat(DE_N3.concat(EU_N3).map(q => [q[0], 2])));
+const NEW_FROM = Object.fromEntries(DE_N2.concat(EU_N2).map(q => [q[0], 1]).concat(DE_N3.concat(EU_N3).map(q => [q[0], 2])).concat(DE_N4.concat(EU_N4).map(q => [q[0], 7])));
 const RETIRED = ["amt", "wiesn", "jugend", "firmen", "erfind", "kompon", "dichter",
   // reine Erdkunde-Fragen: nicht im Krillion-Stil
   "staedte", "landeshst", "laender", "kennz", "nachbarn", "hamburg", "berlin", "bayern", "nrw", "ostsee", "ringbahn", "flüsse", "inseln", "berge", "namen", "parteien",
@@ -465,22 +466,60 @@ const TOPICS = [
   ["fisch", "eu-seafood"],
   ["tanz", "eu-tanz"],
   ["db", "eu-bahn", "verkehr"],
-  ["eu-model", "eu-koch"]
+  ["eu-model", "eu-koch"],
+  // ab 06.12.2026 neu dazugekommen
+  ["eu-griechenland", "eu-polen", "eu-portugal", "eu-irland", "eu-tschechien", "eu-belgien", "eu-kroatien", "eu-ungarn", "eu-schottland", "eu-island"],
+  ["eu-paris", "eu-rom", "eu-london", "eu-barcelona", "eu-wien", "eu-prag", "eu-amsterdam", "eu-venedig", "eu-athen", "eu-strasse"],
+  ["eu-portugiesisch", "eu-polnisch", "eu-oesterreich", "eu-schweiz-essen", "eu-skandi-essen", "eu-balkan"],
+  ["eu-markenland", "eu-markenit", "eu-markeuk", "eu-markees", "eu-markeskandi", "eu-markech", "marke"],
+  ["eu-frvorname", "eu-itvorname", "eu-nachname"],
+  ["eu-frsong", "eu-itsong", "eu-boyband", "deutschsong", "popstar"],
+  ["eu-insel-urlaub", "eu-kuestenort", "eu-skigebiet", "eu-kreuzfahrt", "eu-souvenir"],
+  ["eu-buch", "eu-autor", "eu-shakespeare"],
+  ["eu-antike", "eu-roemer", "eu-sage"],
+  ["eu-maler", "eu-komponist", "eu-oper"],
+  ["eu-burg", "eu-kirche", "eu-statue", "burg"],
+  ["eu-got", "eu-doctor", "eu-mrbean"],
+  ["achtziger", "neunziger", "ddr"],
+  ["wuestentier", "afrikatier", "reptil"],
+  ["bahnhof", "flughafen", "eu-bahnhof"],
+  ["sommer", "fruehling"],
+  ["feuerwehr", "polizei"]
 ];
 const TOPIC_OF = {};
 TOPICS.forEach((g, i) => g.forEach(id => (TOPIC_OF[id] = TOPIC_OF[id] || []).push(i)));
 const topicsOf = id => TOPIC_OF[id] || ["solo:" + id];
-const MIN_GAP = {de: 14, eu: 12}; // eine Frage kommt frühestens nach so vielen Tagen wieder
+const MIN_GAP = {de: 14, eu: 12}; // bis 03.12.2026: eine Frage kommt frühestens nach so vielen Tagen wieder
+/* Ab 06.12.2026 gilt hart: Eine Frage, die in Deutschland ODER Europa dran war, kommt 30 Tage lang in keinem der beiden Modi wieder.
+   Verwandte Fragen (z. B. „deutsche Biermarke“ und „Biermarke aus Europa“) zählen als dieselbe Frage. Diese Regel wird nie gelockert. */
+const GAP_RULE_FROM = 7, HARD_GAP = 30;   // Tag 7 = 06.12.2026
 const TOPIC_RULE_FROM = 2; // ab 01.12.2026 (die Tage davor wurden schon gespielt und bleiben unverändert)
 const rotCache = {};
+/* Fragenfamilien: Europa-Frage und ihre deutsche Entsprechung (EU_DE_MERGE) gelten als eine Frage */
+/* zusätzlich: sehr ähnliche Fragen, die nur für die 30-Tage-Regel als eine Frage zählen (Antworten werden nicht geteilt) */
+const FAMILY_ONLY = {"eu-hund": ["hunderasse"], "eu-wissenschaft": ["eu-entdeckung"], "eu-hauptstadt": ["eu-weltstadt"], "eu-gemaelde": ["eu-maler"], "eu-fest": ["eu-tracht-fest"]};
+let _fam = null;
+function famOf(id) {
+  if (!_fam) {
+    _fam = {};
+    Object.entries(EU_DE_MERGE).concat(Object.entries(FAMILY_ONLY)).forEach(([eu, des]) => des.forEach(de => {
+      const a = _fam[eu] || eu, b = _fam[de] || de, root = a < b ? a : b;
+      Object.keys(_fam).forEach(k => { if (_fam[k] === a || _fam[k] === b) _fam[k] = root; });
+      _fam[eu] = root; _fam[de] = root;
+    }));
+  }
+  return _fam[id] || id;
+}
 function rotationBoth(date) {
   if (rotCache[date]) return rotCache[date];
   const ids = {de: DE_IDS, eu: EU_IDS}, last = {de: {}, eu: {}};
   ["de", "eu"].forEach(m => { ids[m].forEach(id => { last[m][id] = -1e9; }); HISTORY[m].forEach((day, i) => day.forEach(id => { if (id in last[m]) last[m][id] = i - HISTORY[m].length; })); });
   const n = Math.max(0, dayNo(date));
+  const famLast = {};
+  ["de", "eu"].forEach(m => ids[m].forEach(id => { const f = famOf(id); famLast[f] = Math.max(famLast[f] ?? -1e9, last[m][id]); }));
   let pick = {de: [], eu: []}, prevTopics = new Set();
   for (let d = 0; d <= n; d++) {
-    const used = new Set(), today = {de: [], eu: []}, orders = {};
+    const used = new Set(), today = {de: [], eu: []}, orders = {}, famToday = new Set();
     ["de", "eu"].forEach(m => {
       const rand = seeded("vollgas-rot-" + m + "-" + d);
       orders[m] = ids[m].map(id => [id, last[m][id], rand(), m]).filter(x => (NEW_FROM[x[0]] || 0) <= d).sort((a, b) => a[1] - b[1] || a[2] - b[2]);
@@ -488,20 +527,22 @@ function rotationBoth(date) {
     if (d < TOPIC_RULE_FROM) ["de", "eu"].forEach(m => { today[m] = orders[m].slice(0, 7).map(x => x[0]); });
     else {
       // beide Modi gemeinsam: wer am längsten nicht dran war, kommt zuerst, egal aus welchem Modus
-      const all = orders.de.concat(orders.eu).sort((a, b) => a[1] - b[1] || a[2] - b[2]);
+      // ab der 30-Tage-Regel zieht Europa zuerst (kleinerer Fragenpool), damit Deutschland ihm keine gemeinsamen Themen wegnimmt
+      const all = d >= GAP_RULE_FROM ? orders.eu.concat(orders.de) : orders.de.concat(orders.eu).sort((a, b) => a[1] - b[1] || a[2] - b[2]);
       for (const level of [2, 1, 0]) { // 2: alle Regeln, 1: ohne Mindestabstand, 0: Notfall (nur gleiches Thema am selben Tag verboten)
         for (const [id, , , m] of all) {
           if (today[m].length >= 7 || today[m].includes(id)) continue;
           const tp = topicsOf(id);
           if (tp.some(t => used.has(t))) continue;
           if (level >= 1 && tp.some(t => prevTopics.has(t))) continue;
-          if (level >= 2 && d - last[m][id] < MIN_GAP[m]) continue;
-          today[m].push(id); tp.forEach(t => used.add(t));
+          if (d >= GAP_RULE_FROM) { if (d - famLast[famOf(id)] < HARD_GAP || famToday.has(famOf(id))) continue; }
+          else if (level >= 2 && d - last[m][id] < MIN_GAP[m]) continue;
+          today[m].push(id); tp.forEach(t => used.add(t)); famToday.add(famOf(id));
         }
         if (today.de.length >= 7 && today.eu.length >= 7) break;
       }
     }
-    ["de", "eu"].forEach(m => today[m].forEach(id => { last[m][id] = d; }));
+    ["de", "eu"].forEach(m => today[m].forEach(id => { last[m][id] = d; famLast[famOf(id)] = d; }));
     pick = today;
     prevTopics = new Set(today.de.concat(today.eu).flatMap(topicsOf));
   }
@@ -2286,7 +2327,7 @@ if (saved0.nick) $("nickInput").value = saved0.nick;
 nickUi();
 Scene.start();
 Scene.setCar(currentCar());
-window.__vollgas = { match, QBYID, rotation, DE_IDS, EU_IDS, Scene, qText, qCat, setLang, get S() { return S; }, showResult, garageKm, currentCar };
+window.__vollgas = { match, QBYID, rotation, famOf, DE_IDS, EU_IDS, Scene, qText, qCat, setLang, get S() { return S; }, showResult, garageKm, currentCar };
 
 /* Neu geladen oder App vom Handy beendet: angefangene Tagesfahrt direkt fortsetzen */
 function resumeRun() {
