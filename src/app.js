@@ -49,7 +49,7 @@ de: {
   tabDe: "Deutschland", tabEu: "Europa", tabAll: "Gesamt",
   emptyToday: "Heute ist hier noch niemand losgefahren. Fahr vor!", emptyAll: "Noch keine Fahrten.",
   untilC: " · bis {c}", countries: " · {n}/7 richtig", runs: " · {n} Fahrten", run1: " · 1 Fahrt",
-  nickPh: "Dein Name", save: "Speichern", savedAs: "Gespeichert als „{x}“.",
+  nickPh: "Dein Name", save: "Speichern", savedAs: "Gespeichert als „{x}“.", nickAs: "Du fährst als", nickChange: "ändern",
   readonly: "Du kannst zuschauen, aber nicht eintragen. Bitte die Person, die dir den Link geschickt hat, um Mitspiel-Rechte.",
   local: "Nur auf diesem Gerät: Hier siehst du deine eigenen Fahrten.",
   signin: "Melde dich an, um in der Rangliste mitzufahren. Spielen kannst du trotzdem.",
@@ -98,7 +98,7 @@ en: {
   tabDe: "Germany", tabEu: "Europe", tabAll: "All time",
   emptyToday: "Nobody has driven here today. Lead the way!", emptyAll: "No runs yet.",
   untilC: " · to {c}", countries: " · {n}/7 right", runs: " · {n} runs", run1: " · 1 run",
-  nickPh: "Your name", save: "Save", savedAs: "Saved as “{x}”.",
+  nickPh: "Your name", save: "Save", savedAs: "Saved as “{x}”.", nickAs: "You drive as", nickChange: "change",
   readonly: "You can watch but not post scores. Ask whoever sent you the link for player access.",
   local: "This device only: you see your own runs here.",
   signin: "Sign in to join the leaderboard. You can still play.",
@@ -1499,7 +1499,7 @@ async function initShared() {
       backend = "claude";
       try { myId = user ? await user.id() : null; } catch (e) { myId = null; }
       try { if (user && typeof user.can === "function") { const c = await user.can("data.write"); if (c === false) canWrite = false; } } catch (e) {}
-      if (!myId || !canWrite) $("nickForm").hidden = true;
+      if (!myId || !canWrite) { nickLocked = true; nickUi(); }
       let loaded = false;
       const tmo = setTimeout(() => { if (!loaded) { boardMsg = "unreach"; renderBoard(); } }, 10000);
       db.collection("spieler").onSnapshot(snap => {
@@ -1511,7 +1511,7 @@ async function initShared() {
         // eigenes Dokument ungefiltert behalten (sonst gingen beim nächsten Speichern Felder verloren)
         const meRaw = raw.find(d => d.id === myId);
         if (me && meRaw && meRaw.data && typeof meRaw.data === "object" && !(myDoc && snap.metadata.hasPendingWrites)) myDoc = Object.assign({}, meRaw.data, {tage: me.tage});
-        if (me && me.name && document.activeElement !== $("nickInput") && !$("nickInput").value) $("nickInput").value = me.name;
+        if (me && me.name && document.activeElement !== $("nickInput") && !$("nickInput").value) { $("nickInput").value = me.name; if (!myName()) lsPatch({nick: me.name}); nickUi(); }
         resolveNames(); renderBoard();
         if (S.view === "start") renderStart();
         if (S.view === "result") { renderRows(); renderRank(); }
@@ -1608,7 +1608,7 @@ function applyLang() {
   $("langEn").setAttribute("aria-pressed", String(lang === "en"));
   garageLabel(); $("settingsBtn").setAttribute("aria-label", t("settings")); $("boardBtn").setAttribute("aria-label", t("boardBtn"));
   $("answerInput").placeholder = t("ph"); $("answerInput").setAttribute("aria-label", t("ph"));
-  $("nickInput").placeholder = t("nickPh"); $("nickInput").setAttribute("aria-label", t("nickPh"));
+  $("nickInput").placeholder = t("nickPh"); $("nickInput").setAttribute("aria-label", t("nickPh")); if ($("nickShow")) nickUi();
   $("brandSub").textContent = S.mode === "inf" ? "∞ " + t("sub_inf") : S.mode ? t("sub_" + S.mode) + " · " + (lang === "en" ? "Day " : "Tag ") + roundNo : t("sub_none");
   $("scene").setAttribute("aria-label", S.mode === "eu" ? t("sceneEu") : t("sceneDe"));
   renderTiers();
@@ -2186,9 +2186,18 @@ $("nickForm").addEventListener("submit", e => {
     if (!doc.tage) doc.tage = {};
     myDoc = doc; writeMyDoc(doc);
   } else if (backend === "local") players = localPlayers();
-  renderBoard();
+  renderBoard(); nickUi();
   $("nickToast").textContent = t("savedAs", {x: v});
 });
+/* Name einmal speichern, dann nur noch anzeigen (bleibt im Browser gespeichert, auch für die nächsten Tage) */
+var nickLocked = false, nickEditing = false;
+function nickUi() {
+  const n = myName(), show = !nickLocked && !!n && !nickEditing;
+  $("nickForm").hidden = nickLocked || show; $("nickShow").hidden = !show;
+  if (show) { const b = document.createElement("b"); b.textContent = n; $("nickShowTxt").replaceChildren(t("nickAs") + " ", b); }
+}
+$("nickEdit").onclick = () => { nickEditing = true; $("nickToast").textContent = ""; nickUi(); $("nickInput").value = myName(); $("nickInput").focus(); };
+$("nickForm").addEventListener("submit", () => { if ($("nickInput").value.trim()) nickEditing = false; nickUi(); });
 
 /* ---------- Countdown bis 0:00 Uhr (deutsche Zeit) ---------- */
 function msToMidnight() { const b = berlinParts(); const sec = new Date().getSeconds(); return Math.max(0, ((24 - b.hour) * 3600 - sec) * 1000); }
@@ -2270,6 +2279,7 @@ function garageLabel() { const c = CARS.find(x => x.id === currentCar()); if (c 
 const saved0 = lsGet();
 lang = saved0.lang === "en" ? "en" : "de";
 if (saved0.nick) $("nickInput").value = saved0.nick;
+nickUi();
 Scene.start();
 Scene.setCar(currentCar());
 window.__vollgas = { match, QBYID, rotation, DE_IDS, EU_IDS, Scene, qText, qCat, setLang, get S() { return S; }, showResult, garageKm, currentCar };
