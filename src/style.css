@@ -339,6 +339,9 @@ input[type=text]:focus { outline: none; border-color: var(--red); box-shadow: in
 .empty { color: var(--muted); font-size: .92rem; padding: 6px 0 2px; }
 .nick { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 14px; }
 .nick input { font-size: 1rem; padding: 8px 12px; }
+.nickShow { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 14px; }
+.nickShow[hidden], .nick[hidden] { display: none; }
+.nickShow b { overflow-wrap: anywhere; }
 .legal { margin-top: 18px; font-size: .8rem; color: var(--muted); display: flex; gap: 12px; flex-wrap: wrap; }
 .legal a { color: inherit; }
 
