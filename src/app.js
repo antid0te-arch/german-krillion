@@ -340,6 +340,11 @@ function firstNames() {
   ["vornamek", "jungenname", "maedchenname"].forEach(id => (QBYID[id] ? QBYID[id].answers : []).forEach(a => { if (!a.wiki) a.keys.forEach(k => _first.add(k)); }));
   return _first;
 }
+/* Wörter aus dem Fragetext (z. B. „König“, „Weihnachts“): allein eingegeben sind sie keine Antwort */
+function qWordSet(q) {
+  if (!q._qw) { q._qw = new Set(); [q.text, (EU_EN[q.id] || {}).text || "", Q_EN[q.id] || ""].join(" ").split(/[\s„“"',.:;!?()\-/]+/).forEach(w => { const k = norm(w); if (k.length >= 4) { q._qw.add(k); if (k.endsWith("e")) q._qw.add(k.slice(0, -1)); } }); }
+  return q._qw;
+}
 /* Erkennung: exakt → ganzes Wort → Anfang (halb geschrieben) → Tippfehler. Bei Mehrdeutigkeit gewinnt die häufigere Antwort. */
 /* Bei Reim- und Wortfragen zählt das Grundwort selbst nicht (sonst wäre „Bier“ per Tippfehler-Toleranz „hier“) */
 const BASE_WORD = {bierreim: "bier", hausreim: "haus", herzreim: "herz", schnee: "schnee", bundes: "bundes", autowort: "auto", hauswort: "haus",
@@ -354,7 +359,8 @@ function match(q, input) {
   const best = list => list.length ? list.sort((a, b) => (!!a.wiki - !!b.wiki) || b.p - a.p)[0] : null;
   let hit = q.answers.filter(a => a.keys.includes(n) || a.keys.includes(n2));
   if (hit.length) return best(hit);
-  if (n.length >= 4) {
+  const qWords = qWordSet(q);
+  if (n.length >= 4 && !qWords.has(n)) {
     // erst die eigene Liste (ganzes Wort, dann halb geschrieben), danach Nachnamen/Kernwörter der Zusatzliste
     hit = q.answers.filter(a => !a.wiki && a.words.includes(n));
     if (hit.length) return best(hit);
@@ -365,7 +371,7 @@ function match(q, input) {
       if (hit.length) return best(hit);
     }
   }
-  if (n.length < 4) return null;
+  if (n.length < 4 || qWords.has(n)) return null;
   const allowedOwn = k => k.length >= 13 ? 3 : k.length >= 8 ? 2 : 1;
   let found = [], bestD = 99;
   for (const a of q.answers) for (const k of a.keys.concat(a.words)) {
@@ -1759,7 +1765,7 @@ function startTimer(dl) {
     const low = left < 8000; if (box.classList.contains("low") !== low) box.classList.toggle("low", low);
     const sec = Math.ceil(left / 1000); if (sec <= 5 && sec > 0 && sec !== S.lastTick) { S.lastTick = sec; Sound.tick(); }
     const txt = t("secs", {n: Math.ceil(left / 1000)}); if (tl.textContent !== txt) tl.textContent = txt;
-    if (left <= 0) { stopTimer(); submit($("answerInput").value, true); }
+    if (left <= 0 && !S.checking) { stopTimer(); submit($("answerInput").value, true); }
   };
   tick(); timer = setInterval(tick, 200);
 }
@@ -1787,10 +1793,12 @@ function submit(input, timedOut) {
     if (S.checking) return;
     const already = S.tries.some(x => norm(x) === norm(typed));
     if (already || norm(typed).length < 2) { wrongTry(typed); return; }
-    S.checking = true; const idx = S.idx;
+    S.checking = true; const idx = S.idx, t0 = Date.now();
     $("tryMsg").textContent = t("checking");
     kiCheck(q.id, typed).then(ok => {
       S.checking = false;
+      // Prüfzeit nicht von den 30 Sekunden abziehen
+      if (!S.answered && S.idx === idx && timer) { deadline += Date.now() - t0; if (!S.train) saveProg({qIdx: S.idx, deadline}); }
       if (S.answered || S.view !== "game" || S.idx !== idx) return;
       if (ok === true) {
         const nm = typed.charAt(0).toUpperCase() + typed.slice(1);

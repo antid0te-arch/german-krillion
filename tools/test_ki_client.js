@@ -44,12 +44,15 @@ const ROOT = path.resolve(__dirname, "../dist");
   ok("bekannte Antwort: keine KI-Anfrage", calls.length === n2);
   if (await p.isVisible("#cut")) await p.click("#cut", {timeout: 1500}).catch(() => {}); await p.waitForTimeout(500);
   await p.click("#nextBtn").catch(() => {}); await p.waitForTimeout(500); if (await p.isVisible("#cut")) await p.click("#cut", {timeout: 1500}).catch(() => {});
+  const dl0 = await p.evaluate(() => JSON.parse(localStorage.getItem("vollgas-v2")).prog.deadline);
   // 6 langsame Prüfung (8 s) -> nach 6 s Abbruch, Fehlversuch, Spiel läuft weiter
   await p.fill("#answerInput", "Langsam"); await p.press("#answerInput", "Enter"); await p.waitForTimeout(1000);
   const during = (await st()).msg;
   await p.waitForTimeout(6000); s = await st();
   ok("während der Prüfung steht ein Hinweis", /geprüft/.test(during));
   ok("zu langsame Prüfung: nach 6 s Fehlversuch, kein Hänger", !s.answered && /Langsam/.test(s.msg));
+  const dl1 = await p.evaluate(() => JSON.parse(localStorage.getItem("vollgas-v2")).prog.deadline);
+  ok("Uhr stand während der Prüfung still (+" + Math.round((dl1 - dl0) / 1000) + " s)", dl1 - dl0 >= 5000);
   ok("keine JS-Fehler", !errs.length);
   console.log(out.join("\n")); if (errs.length) console.log(errs);
   await b.close();
