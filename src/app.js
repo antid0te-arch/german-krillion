@@ -17,18 +17,18 @@ const RETIRED = ["amt", "wiesn", "jugend", "firmen", "erfind", "kompon", "dichte
 /* ---------- Texte ---------- */
 const I18N = {
 de: {
-  sub_de: "Deutschland", sub_eu: "Europa", sub_inf: "Endlos", modeInfTitle: "Endlos", modeInfSub: "Alle Fragen aus Deutschland und Europa gemischt. 6 Fragen pro Runde, so oft du willst, und jede Runde bringt neue Fragen.", modeInfLang: "Zählt nicht für die Tageswertung", infHead: "Fahren, bis der Tank leer ist.", infIntro: "Im Endlos-Modus gibt es keine Tagesgrenze. Jede Runde hat 6 Fragen aus allen Kategorien, und eine Frage kommt erst wieder, wenn du alle anderen gesehen hast.", again: "Nochmal fahren", record: "Dein Rekord im Endlos-Modus: {km} km", newRecord: "Neuer Rekord!", infLeft: "Noch {n} neue Fragen, bevor neu gemischt wird.", mInf: "Endlos", sub_none: "Das Quiz für seltene Antworten",
+  sub_de: "Deutschland", sub_eu: "Europa", sub_inf: "Endlos", modeInfTitle: "Endlos", modeInfSub: "Deutschland und Europa gemischt. 6 Fragen pro Runde, so oft du willst.", modeInfLang: "Zählt nicht für die Tageswertung", infHead: "Fahren, bis der Tank leer ist.", infIntro: "Im Endlos-Modus gibt es keine Tagesgrenze. Jede Runde hat 6 Fragen aus allen Kategorien, und eine Frage kommt erst wieder, wenn du alle anderen gesehen hast.", again: "Nochmal fahren", record: "Dein Rekord im Endlos-Modus: {km} km", newRecord: "Neuer Rekord!", infLeft: "Noch {n} neue Fragen, bevor neu gemischt wird.", mInf: "Endlos", sub_none: "Das Quiz für seltene Antworten",
   chooseLabel: "Spielmodus", chooseHead: "Wohin geht die Fahrt?",
   chooseIntro: "Jeden Tag 7 Fragen. Richtig ist gut, selten ist besser: Je weniger Leute deine Antwort geben würden, desto mehr Gas gibst du.",
-  modeDeTitle: "Deutschland", modeDeSub: "Über die Autobahn von Hamburg nach München. Fragen rund um Deutschland, jeden Tag andere.",
+  modeDeTitle: "Deutschland", modeDeSub: "Von Hamburg nach München. Jeden Tag 7 neue Fragen.",
   modeDeLang: "Startet auf Deutsch", modeEuTitle: "Europa",
-  modeEuSub: "Fragen rund um ganz Europa, und bei jeder Frage fährst du durch eine andere Hauptstadt: Paris, Rom, Lissabon, Prag …",
+  modeEuSub: "Quer durch Europa, jede Frage eine andere Hauptstadt.",
   modeEuLang: "Startet auf Englisch",
   howLabel: "So geht's",
   deHead: "Seltene Antworten geben Vollgas.",
-  deIntro: "Mit 7 Antworten fährst du von Hamburg Richtung München. Pro Frage hast du 30 Sekunden und beliebig viele Versuche: Falsche Antworten kosten nichts, probier einfach die nächste. Halb geschrieben reicht oft: Wir erkennen auch Anfänge und kleine Tippfehler. Je seltener deine richtige Antwort, desto höher die Stufe. Falsche Antwort? Baustelle.",
+  deIntro: "7 Fragen, je 30 Sekunden, so viele Versuche wie du willst. Falsch kostet nichts. Je seltener deine richtige Antwort, desto weiter kommst du.",
   euHead: "Sieben Fragen, sieben Hauptstädte.",
-  euIntro: "7 Fragen rund um Europa, von Hauptstädten bis zum Eurovision Song Contest. Bei jeder Frage fährst du durch eine andere Hauptstadt. Falsch geraten? Einfach weiter probieren, bis die Zeit um ist. Je seltener deine richtige Antwort, desto höher die Stufe und desto mehr Gas gibst du.",
+  euIntro: "7 Fragen rund um Europa, je 30 Sekunden. Falsch kostet nichts, probier einfach weiter. Je seltener deine Antwort, desto mehr Gas.",
   start: "Losfahren", myRun: "Meine Fahrt", practice: "Probefahrt", switchMode: "Modus wechseln",
   doneDe: "Heute bist du schon gefahren: {km} km, bis {c}.",
   doneEu: "Deine Tour für heute ist gefahren: {km} km.",
@@ -55,7 +55,7 @@ de: {
   local: "Nur auf diesem Gerät: Hier siehst du deine eigenen Fahrten.",
   signin: "Melde dich an, um in der Rangliste mitzufahren. Spielen kannst du trotzdem.",
   loading: "Rangliste wird geladen …", unreach: "Die Rangliste ist gerade nicht erreichbar.",
-  footer: "Die Seltenheitswerte sind geschätzt. Gezählt werden nur Antworten aus unserer Liste. Bitte nicht im echten Straßenverkehr nachmachen.",
+  footer: "Wie selten eine Antwort ist, ist geschätzt. Bitte nicht im echten Straßenverkehr nachmachen.",
   toCity: "noch {km} km bis {c}", goal: "Ziel erreicht: München",
   bau: "BAUSTELLE", bauSub: "Antwort ungültig", endHere: "Endstation für heute", goalSign: "Ziel erreicht!",
   pct: "{p} der Spieler", pctMin: "ab {a}", pctRange: "{a} bis {b}", pctMax: "unter {a}",
@@ -66,18 +66,18 @@ de: {
   sign1: "A7 · Frage {n}", impressum: "Impressum", privacy: "Datenschutz", guest: "Gast"
 },
 en: {
-  sub_de: "Germany", sub_eu: "Europe", sub_inf: "Endless", modeInfTitle: "Endless", modeInfSub: "All questions from Germany and Europe mixed. 6 questions per round, as often as you like, and every round brings new questions.", modeInfLang: "Doesn't count for the daily ranking", infHead: "Drive until the tank is empty.", infIntro: "Endless mode has no daily limit. Every round has 6 questions from all categories, and a question only comes back once you've seen all the others.", again: "Drive again", record: "Your endless record: {km} km", newRecord: "New record!", infLeft: "{n} new questions left before reshuffling.", mInf: "Endless", sub_none: "The quiz for rare answers",
+  sub_de: "Germany", sub_eu: "Europe", sub_inf: "Endless", modeInfTitle: "Endless", modeInfSub: "Germany and Europe mixed. 6 questions per round, as often as you like.", modeInfLang: "Doesn't count for the daily ranking", infHead: "Drive until the tank is empty.", infIntro: "Endless mode has no daily limit. Every round has 6 questions from all categories, and a question only comes back once you've seen all the others.", again: "Drive again", record: "Your endless record: {km} km", newRecord: "New record!", infLeft: "{n} new questions left before reshuffling.", mInf: "Endless", sub_none: "The quiz for rare answers",
   chooseLabel: "Game mode", chooseHead: "Where are you driving today?",
   chooseIntro: "7 questions a day. Right is good, rare is better: the fewer people would give your answer, the faster you go.",
-  modeDeTitle: "Germany", modeDeSub: "On the Autobahn from Hamburg to Munich. Questions all about Germany.",
+  modeDeTitle: "Germany", modeDeSub: "Hamburg to Munich. 7 new questions every day.",
   modeDeLang: "Starts in German", modeEuTitle: "Europe",
-  modeEuSub: "Questions about all of Europe, and with every question you drive through a different capital: Paris, Rome, Lisbon, Prague …",
+  modeEuSub: "Across Europe, a different capital for every question.",
   modeEuLang: "Starts in English",
   howLabel: "How it works",
   deHead: "Rare answers mean full throttle.",
-  deIntro: "Drive from Hamburg towards Munich with 7 answers. You get 30 seconds per question and as many tries as you like: wrong answers cost nothing, just try the next one. Half a word is often enough: we recognise beginnings and small typos. The rarer your correct answer, the higher its rarity. Wrong answer? Roadworks.",
+  deIntro: "7 questions, 30 seconds each, as many tries as you like. Wrong costs nothing. The rarer your correct answer, the further you get.",
   euHead: "Seven questions, seven capitals.",
-  euIntro: "7 questions about Europe, from capitals to the Eurovision Song Contest. With every question you drive through a different capital. Wrong guess? Keep trying until time runs out. The rarer your correct answer, the higher its rarity and the faster you go.",
+  euIntro: "7 questions about Europe, 30 seconds each. Wrong costs nothing, just keep trying. The rarer your answer, the faster you go.",
   start: "Hit the road", myRun: "My run", practice: "Test drive", switchMode: "Switch mode",
   doneDe: "You already drove today: {km} km, as far as {c}.",
   doneEu: "You finished today's tour: {km} km.",
@@ -104,7 +104,7 @@ en: {
   local: "This device only: you see your own runs here.",
   signin: "Sign in to join the leaderboard. You can still play.",
   loading: "Loading leaderboard …", unreach: "The leaderboard can't be reached right now.",
-  footer: "Rarity values are estimates. Only answers on our list count. Please don't try this on real roads.",
+  footer: "How rare an answer is, is an estimate. Please don't try this on real roads.",
   toCity: "{km} km to {c}", goal: "Destination: Munich",
   bau: "ROADWORKS", bauSub: "Answer not valid", endHere: "End of the road today", goalSign: "You made it!",
   pct: "{p} of players", pctMin: "{a} or more", pctRange: "{a} to {b}", pctMax: "under {a}",
@@ -1138,8 +1138,8 @@ const Scene = (function () {
       ctx.fillStyle = sg.kind === "bau" ? "#F2BE60" : P.sign; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(sx, sy, sw, 34, 6) : ctx.rect(sx, sy, sw, 34); ctx.fill(); ctx.strokeStyle = "#142638"; ctx.lineWidth = 2.2; ctx.stroke();
       ctx.strokeStyle = sg.kind === "bau" ? "#16181a" : "#fff"; ctx.lineWidth = 1.5; ctx.strokeRect(sx + 2.5, sy + 2.5, sw - 5, 29);
       ctx.fillStyle = sg.kind === "bau" ? "#16181a" : "#fff"; ctx.textBaseline = "middle";
-      ctx.font = "800 13px 'Baloo 2', 'Arial Rounded MT Bold', sans-serif"; const w1 = ctx.measureText(sg.t1).width; ctx.fillText(sg.t1, sx + 8, sy + 12);
-      ctx.font = "600 11px 'Nunito', Arial, sans-serif"; const w2 = ctx.measureText(sg.t2).width; ctx.fillText(sg.t2, sx + 8, sy + 25);
+      ctx.font = "800 13px 'Overpass', Arial, sans-serif"; const w1 = ctx.measureText(sg.t1).width; ctx.fillText(sg.t1, sx + 8, sy + 12);
+      ctx.font = "600 11px 'Overpass', Arial, sans-serif"; const w2 = ctx.measureText(sg.t2).width; ctx.fillText(sg.t2, sx + 8, sy + 25);
       sg.w = Math.max(w1, w2) + 18;
     });
     ctx.fillStyle = P.rail;
@@ -2109,42 +2109,42 @@ async function shareImage() {
   const R = resultSummary(), W = 1080, H = 1350;
   const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
   const g = cv.getContext("2d");
-  try { await Promise.all([document.fonts.load("800 100px 'Baloo 2'"), document.fonts.load("700 40px 'Nunito'")]); } catch (e) {}
-  const D = "'Baloo 2', 'Arial Rounded MT Bold', sans-serif", B = "'Nunito', Arial, sans-serif";
-  const bg = g.createRadialGradient(W / 2, 0, 50, W / 2, 300, 1300); bg.addColorStop(0, "#2c3656"); bg.addColorStop(.55, "#151925"); bg.addColorStop(1, "#0d1017");
-  g.fillStyle = bg; g.fillRect(0, 0, W, H);
-  if (R.eu) { g.fillStyle = "#1f3f99"; g.fillRect(0, 0, W, 18); g.fillStyle = "#f2c200"; for (let i = 0; i < 12; i++) { g.beginPath(); g.arc(90 + i * 82, 9, 5, 0, 7); g.fill(); } }
-  else { ["#16181a", "#d0251c", "#f2b705"].forEach((c, i) => { g.fillStyle = c; g.fillRect(i * W / 3, 0, W / 3 + 1, 18); }); }
-  g.fillStyle = "#f2f3ef"; g.textBaseline = "alphabetic";
-  g.font = "800 120px " + D; g.fillText("VOLL", 80, 200); const w1 = g.measureText("VOLL").width;
-  g.fillStyle = R.eu ? "#6f95ff" : "#ff5a4e"; g.fillText("GAS", 80 + w1, 200);
-  g.fillStyle = "rgba(242,243,239,.7)"; g.font = "600 40px " + D; g.fillText(S.mode === "inf" ? (t("mInf") + "  ∞").toUpperCase() : (R.eu ? t("mEu") : t("mDe")).toUpperCase() + "  ·  " + (lang === "en" ? "DAY " : "TAG ") + roundNo, 84, 262);
-  g.fillStyle = "#f2f3ef"; g.font = "800 300px " + D; const kmTxt = String(R.km); g.fillText(kmTxt, 74, 590);
-  const kw = g.measureText(kmTxt).width; g.font = "800 90px " + D; g.fillStyle = "rgba(242,243,239,.7)"; g.fillText("km", 100 + kw, 590);
-  g.fillStyle = "rgba(242,243,239,.9)"; g.font = "600 48px " + B;
+  try { await Promise.all([document.fonts.load("400 100px 'Bagel Fat One'"), document.fonts.load("800 100px 'Overpass'"), document.fonts.load("600 40px 'Overpass'"), document.fonts.load("700 40px 'Caveat'")]); } catch (e) {}
+  const L = "'Bagel Fat One', 'Arial Black', sans-serif", D = "'Overpass', Arial, sans-serif", B = D, HD = "'Caveat', cursive";
+  const INK = "#1D2330";
+  g.fillStyle = "#FBF4E2"; g.fillRect(0, 0, W, H);
+  g.strokeStyle = "rgba(29,35,48,.06)"; g.lineWidth = 2; for (let y = 60; y < H; y += 60) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+  g.fillStyle = R.eu ? "#2E7D4F" : "#1F5AA6"; g.fillRect(0, 0, W, 22); g.fillStyle = INK; g.fillRect(0, 22, W, 5);
+  g.textBaseline = "alphabetic"; g.lineJoin = "round";
+  g.save(); g.translate(80, 210); g.rotate(-.04); g.font = "400 130px " + L;
+  g.fillStyle = INK; g.fillText("Brummo", 8, 10); g.lineWidth = 12; g.strokeStyle = INK; g.strokeText("Brummo", 0, 0); g.fillStyle = "#F5C22F"; g.fillText("Brummo", 0, 0); g.restore();
+  g.fillStyle = "#2850A8"; g.font = "700 58px " + HD; g.fillText(S.mode === "inf" ? t("mInf") + " ∞" : (R.eu ? t("mEu") : t("mDe")) + " · " + (lang === "en" ? "day " : "Tag ") + roundNo, 88, 290);
+  g.fillStyle = INK; g.font = "800 300px " + D; const kmTxt = String(R.km); g.fillText(kmTxt, 74, 590);
+  const kw = g.measureText(kmTxt).width; g.font = "800 90px " + D; g.fillStyle = "#6E6656"; g.fillText("km", 100 + kw, 590);
+  g.fillStyle = INK; g.font = "600 48px " + B;
   g.fillText((R.eu || S.mode === "inf") ? t("correctN", {n: R.right, m: QN()}) : (R.km >= ROUTE_MAX ? (lang === "en" ? "All the way to Munich!" : "Bis nach München!") : t("reached", {c: cityLabel(R.c[0])})), 84, 670);
   const NQ = QN(), tw = NQ > 6 ? 122 : 136, gap = 16, x0 = (W - (NQ * tw + (NQ - 1) * gap)) / 2, y0 = 760, th = 170;
   S.results.forEach((r, i) => {
     const x = r.pts > 0 ? tierByPts(r.pts) : null, X = x0 + i * (tw + gap);
-    g.save(); g.beginPath(); g.roundRect ? g.roundRect(X, y0, tw, th, 20) : g.rect(X, y0, tw, th); g.clip();
-    if (x) { g.fillStyle = TIER_RGB[x.key]; g.fillRect(X, y0, tw, th); g.fillStyle = "rgba(0,0,0,.18)"; g.fillRect(X, y0 + th - 10, tw, 10); }
-    else { g.fillStyle = "#1d2026"; g.fillRect(X, y0, tw, th); g.strokeStyle = "#f2b705"; g.lineWidth = 12; for (let k = -th; k < tw + th; k += 30) { g.beginPath(); g.moveTo(X + k, y0); g.lineTo(X + k - th, y0 + th); g.stroke(); } }
-    g.restore();
+    g.save(); g.beginPath(); g.roundRect ? g.roundRect(X, y0, tw, th, 10) : g.rect(X, y0, tw, th); g.clip();
+    if (x) { g.fillStyle = TIER_RGB[x.key]; g.fillRect(X, y0, tw, th); }
+    else { g.fillStyle = "#1D2330"; g.fillRect(X, y0, tw, th); g.strokeStyle = "#F5C22F"; g.lineWidth = 12; for (let k = -th; k < tw + th; k += 30) { g.beginPath(); g.moveTo(X + k, y0); g.lineTo(X + k - th, y0 + th); g.stroke(); } }
+    g.restore(); g.strokeStyle = "#1D2330"; g.lineWidth = 6; g.beginPath(); g.roundRect ? g.roundRect(X, y0, tw, th, 10) : g.rect(X, y0, tw, th); g.stroke();
     g.textAlign = "center"; g.fillStyle = x ? "#111" : "#fff"; g.font = "800 50px " + D;
     const ky = (tourMode() && S.places && S.places[i]) ? y0 + 135 : y0 + th / 2 + 18;
-    if (!x) { g.fillStyle = "#1d2026"; g.fillRect(X + tw / 2 - 32, ky - 44, 64, 54); g.fillStyle = "#fff"; }
+    if (!x) { g.fillStyle = "#1D2330"; g.fillRect(X + tw / 2 - 32, ky - 44, 64, 54); g.fillStyle = "#fff"; }
     g.fillText(x ? "+" + KM(r.pts) : "0", X + tw / 2, ky);
     const plc = tourMode() && S.places ? S.places[i] : null;
     if (plc) { g.font = "40px sans-serif"; g.fillText(CBY[plc].flag, X + tw / 2, y0 + 62); }
     g.textAlign = "left";
   });
   const st = standing();
-  if (st && st.pct !== null) { g.fillStyle = "#ffd166"; g.font = "800 64px " + D; g.fillText((lang === "en" ? "Better than " : "Besser als ") + st.pct + " %", 84, 1200); g.fillStyle = "rgba(242,243,239,.75)"; g.font = "600 34px " + B; g.fillText(lang === "en" ? "of today's players · rank " + st.rank + " of " + st.n : "der Spieler heute · Platz " + st.rank + " von " + st.n, 84, 1245); }
+  if (st && st.pct !== null) { g.fillStyle = "#E0533D"; g.font = "800 64px " + D; g.fillText((lang === "en" ? "Better than " : "Besser als ") + st.pct + " %", 84, 1200); g.fillStyle = "#3a4152"; g.font = "600 34px " + B; g.fillText(lang === "en" ? "of today's players · rank " + st.rank + " of " + st.n : "der Spieler heute · Platz " + st.rank + " von " + st.n, 84, 1245); }
   let ly = 1030; g.font = "600 40px " + B;
   const items = TIERS.slice().reverse().filter(x => R.counts[x.i]).map(x => [TIER_RGB[x.key], R.counts[x.i] + "× " + tName(x)]).concat(R.wrong ? [["#ff6a00", R.wrong + "× " + t("bWrong")]] : []);
   let lx = 84;
-  items.forEach(([c, txt]) => { const w = g.measureText(txt).width + 60; if (lx + w > W - 60) { lx = 84; ly += 60; } g.fillStyle = c; g.beginPath(); g.arc(lx + 14, ly - 14, 14, 0, 7); g.fill(); g.fillStyle = "rgba(242,243,239,.9)"; g.fillText(txt, lx + 40, ly); lx += w + 20; });
-  g.fillStyle = "rgba(242,243,239,.55)"; g.font = "600 32px " + B; g.fillText(CFG.publicUrl ? CFG.publicUrl.replace(/^https?:\/\//, "").replace(/\/$/, "") : (lang === "en" ? "The quiz for rare answers" : "Das Quiz für seltene Antworten"), 84, H - 50);
+  items.forEach(([c, txt]) => { const w = g.measureText(txt).width + 60; if (lx + w > W - 60) { lx = 84; ly += 60; } g.fillStyle = c; g.beginPath(); g.arc(lx + 14, ly - 14, 14, 0, 7); g.fill(); g.lineWidth = 4; g.strokeStyle = "#1D2330"; g.stroke(); g.fillStyle = "#1D2330"; g.fillText(txt, lx + 40, ly); lx += w + 20; });
+  g.fillStyle = "#6E6656"; g.font = "700 44px " + HD; g.fillText(CFG.publicUrl ? CFG.publicUrl.replace(/^https?:\/\//, "").replace(/\/$/, "") : (lang === "en" ? "The quiz for rare answers" : "Das Quiz für seltene Antworten"), 84, H - 50);
   const blob = await new Promise(res => cv.toBlob(res, "image/png"));
   const text = $("shareText").textContent;
   const file = blob ? new File([blob], "brummo-" + TODAY + ".png", {type: "image/png"}) : null;

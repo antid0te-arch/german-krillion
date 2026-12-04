@@ -50,15 +50,23 @@
   <div class="topbar">
     <div class="brand">
       <svg class="logo" viewBox="0 0 100 100" aria-hidden="true">
-        <defs><clipPath id="lc"><rect width="100" height="100" rx="22"/></clipPath></defs>
-        <g clip-path="url(#lc)" id="lgDe"><rect width="100" height="34" fill="#142638"/><rect y="33" width="100" height="34" fill="#D65340"/><rect y="66" width="100" height="34" fill="#F2BE60"/></g>
-        <g clip-path="url(#lc)" id="lgEu" hidden><rect width="100" height="100" fill="#243E50"/><g fill="#F2BE60" id="lgStars"></g></g>
-        <g stroke="#F7EBD4" stroke-width="3.5" stroke-linecap="round"><path d="M6 46h16M2 55h18M8 64h12"/></g>
-        <g transform="translate(20 72) scale(.66)" stroke="#142638" stroke-width="3" stroke-linejoin="round">
-          <path d="M0 -12L0 -28Q1 -32 8 -32L22 -33L34 -47Q37 -50 44 -50L66 -50Q72 -50 76 -46L90 -33L110 -30Q118 -29 118 -22L118 -12Z" fill="#F7EBD4"/>
-          <path d="M27 -34L37 -45L44 -47L66 -47L73 -45L85 -34Z" fill="#142638"/>
-          <circle cx="24" cy="-10" r="11" fill="#142638"/><circle cx="94" cy="-10" r="11" fill="#142638"/>
-          <circle cx="24" cy="-10" r="5" fill="#F2BE60" stroke="none"/><circle cx="94" cy="-10" r="5" fill="#F2BE60" stroke="none"/>
+        <defs><clipPath id="lc"><rect width="100" height="100" rx="14"/></clipPath></defs>
+        <g clip-path="url(#lc)" id="lgDe"><rect width="100" height="100" fill="#1F5AA6"/><rect x="5" y="5" width="90" height="90" rx="10" fill="none" stroke="#fff" stroke-width="3.5"/></g>
+        <g clip-path="url(#lc)" id="lgEu" hidden><rect width="100" height="100" fill="#2E7D4F"/><g fill="#F5C22F" id="lgStars"></g></g>
+        <g class="mascot" transform="translate(-1 22) scale(.86)">
+          <g class="bm-body">
+            <path d="M12 64V40Q12 20 34 18H78Q98 18 105 37L110 51Q112 64 102 64Z" fill="#F5C22F" stroke="#1D2330" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M24 12h26v6H24z" fill="#B8692E" stroke="#1D2330" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M20 26h22v16H20z" fill="#CFE6F3" stroke="#1D2330" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M52 25h30q10 0 14 12l2 6H52z" fill="#CFE6F3" stroke="#1D2330" stroke-width="3" stroke-linejoin="round"/>
+            <g class="bm-eyes"><ellipse cx="66" cy="35" rx="5.5" ry="6.5" fill="#fff" stroke="#1D2330" stroke-width="2.4"/><ellipse cx="83" cy="35" rx="5.5" ry="6.5" fill="#fff" stroke="#1D2330" stroke-width="2.4"/><circle cx="68" cy="36" r="2.6" fill="#1D2330"/><circle cx="85" cy="36" r="2.6" fill="#1D2330"/></g>
+            <circle cx="96" cy="50" r="3.4" fill="#F29C8F"/>
+            <path d="M86 54q6 4 12 0" fill="none" stroke="#1D2330" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M12 50h44" stroke="#E0533D" stroke-width="4"/>
+            <circle cx="106" cy="44" r="3.2" fill="#FFF6C8" stroke="#1D2330" stroke-width="2"/>
+          </g>
+          <g class="bm-wheel"><circle cx="34" cy="64" r="11" fill="#1D2330"/><circle cx="34" cy="64" r="4.2" fill="#FBF4E2"/></g>
+          <g class="bm-wheel"><circle cx="90" cy="64" r="11" fill="#1D2330"/><circle cx="90" cy="64" r="4.2" fill="#FBF4E2"/></g>
         </g>
       </svg>
       <div class="brandtxt"><h1>Brum<em>mo</em></h1><small id="brandSub"></small></div>
@@ -88,7 +96,23 @@
     <main class="panel" id="panel">
       <section id="vMode">
         <div class="hero" aria-hidden="true">
-          <div class="wordmark"><span>Brum</span><span class="gas">mo</span><svg class="swoosh" viewBox="0 0 300 30" preserveAspectRatio="none"><path d="M6 22C80 6 190 2 294 12" fill="none" stroke="#D65340" stroke-width="9" stroke-linecap="round"/><path d="M40 26C110 14 200 12 280 18" fill="none" stroke="#F2BE60" stroke-width="5" stroke-linecap="round"/></svg></div>
+          <div class="wordmark"><span>Brum</span><span class="gas">mo</span></div>
+          <svg class="mascot hero-car" viewBox="0 0 120 80">
+          <g class="puffs"><circle cx="6" cy="58" r="4"/><circle cx="-2" cy="52" r="3"/><circle cx="-8" cy="60" r="2.4"/></g>
+          <g class="bm-body">
+            <path d="M12 64V40Q12 20 34 18H78Q98 18 105 37L110 51Q112 64 102 64Z" fill="#F5C22F" stroke="#1D2330" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M24 12h26v6H24z" fill="#B8692E" stroke="#1D2330" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M20 26h22v16H20z" fill="#CFE6F3" stroke="#1D2330" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M52 25h30q10 0 14 12l2 6H52z" fill="#CFE6F3" stroke="#1D2330" stroke-width="3" stroke-linejoin="round"/>
+            <g class="bm-eyes"><ellipse cx="66" cy="35" rx="5.5" ry="6.5" fill="#fff" stroke="#1D2330" stroke-width="2.4"/><ellipse cx="83" cy="35" rx="5.5" ry="6.5" fill="#fff" stroke="#1D2330" stroke-width="2.4"/><circle cx="68" cy="36" r="2.6" fill="#1D2330"/><circle cx="85" cy="36" r="2.6" fill="#1D2330"/></g>
+            <circle cx="96" cy="50" r="3.4" fill="#F29C8F"/>
+            <path d="M86 54q6 4 12 0" fill="none" stroke="#1D2330" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M12 50h44" stroke="#E0533D" stroke-width="4"/>
+            <circle cx="106" cy="44" r="3.2" fill="#FFF6C8" stroke="#1D2330" stroke-width="2"/>
+          </g>
+          <g class="bm-wheel"><circle cx="34" cy="64" r="11" fill="#1D2330"/><circle cx="34" cy="64" r="4.2" fill="#FBF4E2"/></g>
+          <g class="bm-wheel"><circle cx="90" cy="64" r="11" fill="#1D2330"/><circle cx="90" cy="64" r="4.2" fill="#FBF4E2"/></g>
+          </svg>
           <div class="tape" data-i="tagline"></div>
         </div>
         <div class="card sheet">
@@ -97,12 +121,12 @@
           <p class="hint" data-i="chooseIntro"></p>
           <div class="modes">
             <button type="button" class="modebtn m-de" id="pickDe">
-              <span class="mflag de"></span>
+              <span class="mflag de"><i>A7</i></span>
               <span class="mtxt"><b data-i="modeDeTitle"></b><small data-i="modeDeSub"></small><em data-i="modeDeLang"></em></span>
               <svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg>
             </button>
             <button type="button" class="modebtn m-eu" id="pickEu">
-              <span class="mflag eu"></span>
+              <span class="mflag eu"><i>E</i></span>
               <span class="mtxt"><b data-i="modeEuTitle"></b><small data-i="modeEuSub"></small><em data-i="modeEuLang"></em></span>
               <svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg>
             </button>
