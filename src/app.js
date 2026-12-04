@@ -324,7 +324,8 @@ function addWiki(q) {
     const parts = names[0].split(/[\s\-/]+/), last = norm(parts[parts.length - 1]);
     const words = parts.length > 1 && last.length >= 5 ? [last] : [];
     keys.forEach(k => have.add(k));
-    q.answers.push({ name: names[0], keys: [...keys], words, p: parseFloat(entry.slice(i + 1)), wiki: true });
+    // Wiki-Antworten höchstens episch: legendär bleibt den ganz seltenen Antworten aus der eigenen Liste vorbehalten
+    q.answers.push({ name: names[0], keys: [...keys], words, p: Math.max(0.2, parseFloat(entry.slice(i + 1)) || 0.2), wiki: true });
   });
 }
 /* Häufige Vornamen: Ein bloßer Vorname soll nicht über einen gleichlautenden Nachnamen als Nischenantwort zählen */
@@ -1802,7 +1803,7 @@ function submit(input, timedOut) {
       if (S.answered || S.view !== "game" || S.idx !== idx) return;
       if (ok === true) {
         const nm = typed.charAt(0).toUpperCase() + typed.slice(1);
-        const extra = { name: nm, keys: [norm(typed), norm2(typed)].filter(Boolean), words: [], p: 0.05, wiki: true, ki: true };
+        const extra = { name: nm, keys: [norm(typed), norm2(typed)].filter(Boolean), words: [], p: 0.2, wiki: true, ki: true };   // KI-bestätigt: höchstens episch, legendär gibt es nur aus der eigenen Liste
         q.answers.push(extra);
         submit(typed, false);
       } else { $("tryMsg").textContent = ""; wrongTry(typed); }

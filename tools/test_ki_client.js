@@ -35,7 +35,7 @@ const ROOT = path.resolve(__dirname, "../dist");
   s = await st(); ok("KI ohne Entscheidung: zählt als Fehlversuch", !s.answered);
   // 4 KI sagt ja -> legendär
   await p.fill("#answerInput", "Kipruefwort"); await p.press("#answerInput", "Enter"); await p.waitForTimeout(800);
-  s = await st(); ok("KI sagt ja: Antwort zählt als legendär", s.answered && s.r && s.r.ki === true && s.r.pts >= 100 && s.r.name === "Kipruefwort");
+  s = await st(); ok("KI sagt ja: Antwort zählt als episch (nicht legendär)", s.answered && s.r && s.r.ki === true && s.r.pts === 80 && s.r.name === "Kipruefwort");
   // 5 bekannte Antwort -> gar keine Anfrage
   if (await p.isVisible("#cut")) await p.click("#cut", {timeout: 1500}).catch(() => {}); await p.waitForTimeout(500);
   await p.click("#nextBtn").catch(() => {}); await p.waitForTimeout(500); if (await p.isVisible("#cut")) await p.click("#cut", {timeout: 1500}).catch(() => {});

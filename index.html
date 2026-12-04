@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="Brummo">
 <meta property="og:title" content="Brummo – das Quiz für seltene Antworten">
 <meta property="og:description" content="Je seltener deine richtige Antwort, desto mehr Gas gibst du.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yN9yr1g4pWghyvr6CAqBehJ3Rb3tllUb6YzKT4BweSo=' 'sha256-TpyXb2kzbHMBMwJtdwIR++bFdWfXBvKUlK2/IOZiYLA='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-yN9yr1g4pWghyvr6CAqBehJ3Rb3tllUb6YzKT4BweSo=' 'sha256-KHytV1Tyydddss4zS1KQp65FbFIuXgQ7b5ALobI1GWY='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <style>
 @font-face{font-family:'Baloo 2';font-style:normal;font-display:swap;font-weight:600;src:url(fonts/baloo-2-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
@@ -2221,7 +2221,8 @@ function addWiki(q) {
     const parts = names[0].split(/[\s\-/]+/), last = norm(parts[parts.length - 1]);
     const words = parts.length > 1 && last.length >= 5 ? [last] : [];
     keys.forEach(k => have.add(k));
-    q.answers.push({ name: names[0], keys: [...keys], words, p: parseFloat(entry.slice(i + 1)), wiki: true });
+    // Wiki-Antworten höchstens episch: legendär bleibt den ganz seltenen Antworten aus der eigenen Liste vorbehalten
+    q.answers.push({ name: names[0], keys: [...keys], words, p: Math.max(0.2, parseFloat(entry.slice(i + 1)) || 0.2), wiki: true });
   });
 }
 /* Häufige Vornamen: Ein bloßer Vorname soll nicht über einen gleichlautenden Nachnamen als Nischenantwort zählen */
@@ -3699,7 +3700,7 @@ function submit(input, timedOut) {
       if (S.answered || S.view !== "game" || S.idx !== idx) return;
       if (ok === true) {
         const nm = typed.charAt(0).toUpperCase() + typed.slice(1);
-        const extra = { name: nm, keys: [norm(typed), norm2(typed)].filter(Boolean), words: [], p: 0.05, wiki: true, ki: true };
+        const extra = { name: nm, keys: [norm(typed), norm2(typed)].filter(Boolean), words: [], p: 0.2, wiki: true, ki: true };   // KI-bestätigt: höchstens episch, legendär gibt es nur aus der eigenen Liste
         q.answers.push(extra);
         submit(typed, false);
       } else { $("tryMsg").textContent = ""; wrongTry(typed); }
