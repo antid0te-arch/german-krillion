@@ -1,18 +1,6 @@
 (function () {
 "use strict";
 const CFG = (typeof window.VOLLGAS_CONFIG === "object" && window.VOLLGAS_CONFIG) || {};
-const DE_N3 = [].concat(DE_N3_1, DE_N3_2, DE_N3_3, DE_N3_4, DE_N3_5, DE_N3_6, DE_N3_7);
-const EU_N3 = [].concat(EU_N3_1, EU_N3_2, EU_N3_3, EU_N3_4, EU_N3_5);
-const DE_N4 = [].concat(DE_N4_1, DE_N4_2), EU_N4 = [].concat(typeof EU_N4_1 !== "undefined" ? EU_N4_1 : [], typeof EU_N4_2 !== "undefined" ? EU_N4_2 : [], typeof EU_N4_3 !== "undefined" ? EU_N4_3 : [], typeof EU_N4_4 !== "undefined" ? EU_N4_4 : []);
-const ALL_RAW = RAW.concat(typeof RAW_NEU !== "undefined" ? RAW_NEU : [], DE_K.map(q => [q[0], q[1], q[2], q[3]]), DE_N2.map(q => [q[0], q[1], q[2], q[3]]), DE_N3.map(q => [q[0], q[1], q[2], q[3]]), DE_N4.map(q => [q[0], q[1], q[2], q[3]]));
-const ALL_EU = EU_Q.concat(EU_K, EU_N2, EU_N3, EU_N4).map(q => [q[0], q[1], q[2], q[3]]);
-const EU_EN = Object.fromEntries(EU_Q.concat(EU_K, DE_K, EU_N2).map(q => [q[0], {text: q[4], cat: q[5]}]).concat(Object.entries(Object.assign({}, DE_N2_EN, DE_N3_EN, EU_N2_EN, EU_N3_EN, DE_N4_1_EN, DE_N4_2_EN, typeof EU_N4_EN !== "undefined" ? EU_N4_EN : {})).map(([id, v]) => [id, {text: v[0], cat: v[1]}])));
-/* Fragen, die erst ab einem bestimmten Rotationstag in die Tagesfragen kommen (damit bereits gespielte Tage gleich bleiben) */
-const NEW_FROM = Object.fromEntries(DE_N2.concat(EU_N2).map(q => [q[0], 1]).concat(DE_N3.concat(EU_N3).map(q => [q[0], 2])).concat(DE_N4.concat(EU_N4).map(q => [q[0], 7])));
-const RETIRED = ["amt", "wiesn", "jugend", "firmen", "erfind", "kompon", "dichter",
-  // reine Erdkunde-Fragen: nicht im Krillion-Stil
-  "staedte", "landeshst", "laender", "kennz", "nachbarn", "hamburg", "berlin", "bayern", "nrw", "ostsee", "ringbahn", "flüsse", "inseln", "berge", "namen", "parteien",
-  "eu-hauptstadt", "eu-eu", "eu-euro", "eu-binnen", "eu-millionen", "eu-meer", "eu-fluss", "eu-berg", "eu-insel", "eu-essen"];
 
 /* ---------- Texte ---------- */
 const I18N = {
@@ -50,6 +38,7 @@ de: {
   tabDe: "Deutschland", tabEu: "Europa", tabAll: "Gesamt",
   emptyToday: "Heute ist hier noch niemand losgefahren. Fahr vor!", emptyAll: "Noch keine Fahrten.",
   untilC: " · bis {c}", countries: " · {n}/7 richtig", runs: " · {n} Fahrten", run1: " · 1 Fahrt",
+  netErr: "Keine Verbindung zum Server. Versuch es gleich nochmal.", offHead: "Gerade keine Verbindung", offline: "Brummo braucht Internet: Fragen und Antworten liegen auf dem Server.", retry: "Nochmal versuchen", nickTaken: "Den Namen hat schon jemand. Nimm einen anderen.", nickLimit: "Heute kannst du den Namen nicht mehr ändern.", nickBad: "2 bis 20 Zeichen, nur Buchstaben, Zahlen, Leerzeichen, Punkt, Strich.",
   nickPh: "Dein Name", save: "Speichern", savedAs: "Gespeichert als „{x}“.", nickAs: "Du fährst als", nickChange: "ändern",
   readonly: "Du kannst zuschauen, aber nicht eintragen. Bitte die Person, die dir den Link geschickt hat, um Mitspiel-Rechte.",
   local: "Nur auf diesem Gerät: Hier siehst du deine eigenen Fahrten.",
@@ -99,6 +88,7 @@ en: {
   tabDe: "Germany", tabEu: "Europe", tabAll: "All time",
   emptyToday: "Nobody has driven here today. Lead the way!", emptyAll: "No runs yet.",
   untilC: " · to {c}", countries: " · {n}/7 right", runs: " · {n} runs", run1: " · 1 run",
+  netErr: "No connection to the server. Try again in a moment.", offHead: "No connection right now", offline: "Brummo needs the internet: questions and answers live on the server.", retry: "Try again", nickTaken: "Someone already has that name. Pick another one.", nickLimit: "You can't change your name again today.", nickBad: "2 to 20 characters: letters, numbers, spaces, dots, dashes.",
   nickPh: "Your name", save: "Save", savedAs: "Saved as “{x}”.", nickAs: "You drive as", nickChange: "change",
   readonly: "You can watch but not post scores. Ask whoever sent you the link for player access.",
   local: "This device only: you see your own runs here.",
@@ -115,82 +105,6 @@ en: {
   sign1: "A7 · Question {n}", impressum: "Legal notice", privacy: "Privacy", guest: "Guest"
 }};
 const TIER_NAMES = { de: ["Gewöhnlich","Selten","Sehr selten","Episch","Legendär"], en: ["Common","Rare","Very rare","Epic","Legendary"] };
-const CAT_EN = {"Städte":"Cities","Politik & Länder":"Politics & states","Autobahn":"Autobahn","Landschaft":"Landscape","Reisen":"Travel","Essen":"Food","Trinken":"Drinks","Feiertage":"Holidays","Fußball":"Football","Kultur":"Culture","Musik":"Music","Spieleabend":"Game night","Technik":"Technology","Sprache":"Language","Leute":"People","Amtsstube":"Bureaucracy","Fernsehen":"TV","Sport":"Sport","Wirtschaft":"Business","Natur":"Nature"};
-const Q_EN = {
-  staedte:"Name a German city with over 100,000 inhabitants.", landeshst:"Name a German state capital.", laender:"Name a German federal state.",
-  kanzler:"Name a German chancellor.", autos:"Name a German car brand (past or present).", "flüsse":"Name a river in Germany.",
-  inseln:"Name a German island.", berge:"Name a mountain in Germany.", sehens:"Name a sight or landmark in Germany.",
-  wurst:"Name a German sausage.", gerichte:"Name a typical German dish.", bier:"Name a German beer brand.",
-  suess:"Name a German sweet or candy brand.", weihn:"Name a German Christmas treat.",
-  vereine:"Name a club that has played in the Bundesliga.", kompon:"Name a German composer.", bands:"Name a German band.",
-  grimm:"Name a character from the Brothers Grimm fairy tales.", spiele:"Name a board or card game from Germany.",
-  woerter:"Name a German word that is also used in English.", namen:"Name one of the 100 most common German surnames.",
-  kennz:"Name a German licence plate code (e.g. HH).", nachbarn:"Name a country that borders Germany.", parteien:"Name a party that sits or sat in the Bundestag.",
-  brot:"Name a German type of bread or bread roll.", kaese:"Name a cheese from Germany.", tv:"Name a German TV show or series.",
-  sport:"Name a German athlete.", brauch:"Name a German holiday or tradition.",
-  dichter:"Name a German-language writer.", wald:"Name an animal that lives in German forests.",
-  wm2014:"Name a player from Germany's 2014 World Cup winning squad.", praes:"Name a German Federal President.",
-  hamburg:"Name a district of Hamburg.", berlin:"Name a Berlin borough or neighbourhood.", ringbahn:"Name a station on Berlin's Ringbahn.",
-  bayern:"Name a town or city in Bavaria.", nrw:"Name a town or city in North Rhine-Westphalia.", ostsee:"Name a place on Germany's Baltic coast.",
-  rammstein:"Name a Rammstein song.", ritter:"Name a Ritter Sport flavour.", haribo:"Name a Haribo product.",
-  tatort:"Name a city or region where a 'Tatort' episode is set.", dax:"Name a company that is or was in the DAX.",
-  bierreim:"Name a German word that rhymes with „Bier“.", schnee:"Name a German word that starts with „Schnee“.",
-  doener:"Name something that goes in or on a döner kebab.", karneval:"Name a word from German carnival."
-};
-const EXTRA_ALIASES = {
-  staedte: {"München":"Munich","Köln":"Cologne","Nürnberg":"Nuremberg","Hannover":"Hanover","Braunschweig":"Brunswick"},
-  landeshst: {"München":"Munich","Hannover":"Hanover"},
-  laender: {"Bayern":"Bavaria","Sachsen":"Saxony","Hessen":"Hesse","Niedersachsen":"Lower Saxony","Thüringen":"Thuringia","Nordrhein-Westfalen":"North Rhine-Westphalia","Rheinland-Pfalz":"Rhineland-Palatinate","Sachsen-Anhalt":"Saxony-Anhalt","Mecklenburg-Vorpommern":"Mecklenburg-Western Pomerania"},
-  nachbarn: {"Frankreich":"France","Österreich":"Austria","Schweiz":"Switzerland","Polen":"Poland","Niederlande":"Netherlands|The Netherlands","Dänemark":"Denmark","Belgien":"Belgium","Tschechien":"Czech Republic|Czechia","Luxemburg":"Luxembourg"},
-  "flüsse": {"Donau":"Danube","Rhein":"Rhine","Mosel":"Moselle"},
-  sehens: {"Kölner Dom":"Cologne Cathedral","Brandenburger Tor":"Brandenburg Gate","Berliner Mauer":"Berlin Wall"},
-  gerichte: {"Brezel":"Pretzel","Knödel":"Dumplings","Kartoffelsalat":"Potato salad","Schweinshaxe":"Pork knuckle","Kartoffelpuffer":"Potato pancakes"},
-  vereine: {"Bayern München":"Bayern Munich"},
-  bayern: {"München":"Munich","Nürnberg":"Nuremberg"}, nrw: {"Köln":"Cologne"},
-  "fr-stadt": {"Straßburg":"Strasbourg","Dünkirchen":"Dunkirk"},
-  "fr-essen": {"Escargots":"Snails","Froschschenkel":"Frog legs|Frogs legs","Zwiebelsuppe":"Onion soup|French onion soup"},
-  "it-stadt": {"Rom":"Rome","Mailand":"Milan","Venedig":"Venice","Neapel":"Naples","Florenz":"Florence","Genua":"Genoa","Syrakus":"Syracuse"},
-  "it-essen": {"Gelato":"Ice cream"}, "it-fussball": {"Inter Mailand":"Inter Milan","AS Rom":"AS Roma"},
-  "es-essen": {"Serranoschinken":"Ham|Serrano ham"},
-  "pt-stadt": {"Lissabon":"Lisbon"}, "pt-essen": {"Sardinen":"Sardines","Bacalhau":"Cod|Salt cod","Portwein":"Port wine"},
-  "pt-fussball": {"Sporting Lissabon":"Sporting Lisbon|Sporting CP"},
-  "nl-stadt": {"Den Haag":"The Hague|Hague"}, "nl-essen": {"Pommes":"Fries|French fries","Hering":"Herring","Pannenkoeken":"Pancakes","Drop":"Liquorice|Licorice"},
-  "at-stadt": {"Wien":"Vienna"}, "at-essen": {"Apfelstrudel":"Apple strudel","Gulasch":"Goulash","Knödel":"Dumplings"},
-  "ch-stadt": {"Genf":"Geneva","Luzern":"Lucerne"}, "ch-essen": {"Käsefondue":"Cheese fondue","Schweizer Schokolade":"Swiss chocolate"},
-  "be-stadt": {"Brüssel":"Brussels","Brügge":"Bruges","Antwerpen":"Antwerp","Gent":"Ghent","Ostende":"Ostend"},
-  "be-essen": {"Pommes":"Fries|French fries|Chips","Waffeln":"Waffles","Pralinen":"Chocolate|Pralines","Muscheln":"Mussels"},
-  "be-fussball": {"FC Brügge":"Club Brugge|Bruges","Standard Lüttich":"Standard Liege"},
-  "gr-stadt": {"Athen":"Athens","Korfu":"Corfu","Rhodos":"Rhodes","Korinth":"Corinth","Piräus":"Piraeus"},
-  "gr-essen": {"Bauernsalat":"Greek salad","Oliven":"Olives"}, "gr-fussball": {"Olympiakos Piräus":"Olympiacos","AEK Athen":"AEK Athens"},
-  "pl-stadt": {"Warschau":"Warsaw","Krakau":"Krakow|Cracow"}, "pl-essen": {"Pierogi":"Dumplings","Wodka":"Vodka"},
-  "pl-fussball": {"Legia Warschau":"Legia Warsaw","Lech Posen":"Lech Poznan","Wisła Krakau":"Wisla Krakow"},
-  "cz-essen": {"Knödel":"Dumplings","Gulasch":"Goulash","Pilsner":"Beer|Pilsner Urquell"},
-  "dk-essen": {"Plundergebäck":"Danish|Pastry","Frikadeller":"Meatballs","Kanelsnegl":"Cinnamon roll|Cinnamon bun"},
-  "se-essen": {"Köttbullar":"Meatballs|Swedish meatballs","Zimtschnecke":"Cinnamon bun|Cinnamon roll","Knäckebrot":"Crispbread"},
-  "hu-essen": {"Gulasch":"Goulash","Paprikahuhn":"Chicken paprikash"},
-  "ie-essen": {"Irish Stew":"Stew","Whiskey":"Whisky"}
-};
-const COUNTRIES = [
-  {code:"de", de:"Deutschland", en:"Germany", cityDe:"Berlin", cityEn:"Berlin", flag:"🇩🇪", qs:["staedte","gerichte","vereine","berlin","sehens"]},
-  {code:"fr", de:"Frankreich", en:"France", inDe:"in Frankreich", ausDe:"aus Frankreich", cityDe:"Paris", cityEn:"Paris", flag:"🇫🇷"},
-  {code:"gb", de:"Großbritannien", en:"the United Kingdom", short:"UK", inDe:"in Großbritannien", ausDe:"aus Großbritannien", cityDe:"London", cityEn:"London", flag:"🇬🇧"},
-  {code:"it", de:"Italien", en:"Italy", inDe:"in Italien", ausDe:"aus Italien", cityDe:"Rom", cityEn:"Rome", flag:"🇮🇹"},
-  {code:"es", de:"Spanien", en:"Spain", inDe:"in Spanien", ausDe:"aus Spanien", cityDe:"Madrid", cityEn:"Madrid", flag:"🇪🇸"},
-  {code:"pt", de:"Portugal", en:"Portugal", inDe:"in Portugal", ausDe:"aus Portugal", cityDe:"Lissabon", cityEn:"Lisbon", flag:"🇵🇹"},
-  {code:"nl", de:"Niederlande", en:"the Netherlands", short:"Netherlands", inDe:"in den Niederlanden", ausDe:"aus den Niederlanden", cityDe:"Amsterdam", cityEn:"Amsterdam", flag:"🇳🇱"},
-  {code:"at", de:"Österreich", en:"Austria", inDe:"in Österreich", ausDe:"aus Österreich", cityDe:"Wien", cityEn:"Vienna", flag:"🇦🇹"},
-  {code:"ch", de:"Schweiz", en:"Switzerland", inDe:"in der Schweiz", ausDe:"aus der Schweiz", cityDe:"Bern", cityEn:"Bern", flag:"🇨🇭"},
-  {code:"be", de:"Belgien", en:"Belgium", inDe:"in Belgien", ausDe:"aus Belgien", cityDe:"Brüssel", cityEn:"Brussels", flag:"🇧🇪"},
-  {code:"gr", de:"Griechenland", en:"Greece", inDe:"in Griechenland", ausDe:"aus Griechenland", cityDe:"Athen", cityEn:"Athens", flag:"🇬🇷"},
-  {code:"pl", de:"Polen", en:"Poland", inDe:"in Polen", ausDe:"aus Polen", cityDe:"Warschau", cityEn:"Warsaw", flag:"🇵🇱"},
-  {code:"cz", de:"Tschechien", en:"Czechia", inDe:"in Tschechien", ausDe:"aus Tschechien", cityDe:"Prag", cityEn:"Prague", flag:"🇨🇿"},
-  {code:"dk", de:"Dänemark", en:"Denmark", inDe:"in Dänemark", ausDe:"aus Dänemark", cityDe:"Kopenhagen", cityEn:"Copenhagen", flag:"🇩🇰"},
-  {code:"se", de:"Schweden", en:"Sweden", inDe:"in Schweden", ausDe:"aus Schweden", cityDe:"Stockholm", cityEn:"Stockholm", flag:"🇸🇪"},
-  {code:"hu", de:"Ungarn", en:"Hungary", inDe:"in Ungarn", ausDe:"aus Ungarn", cityDe:"Budapest", cityEn:"Budapest", flag:"🇭🇺"},
-  {code:"ie", de:"Irland", en:"Ireland", inDe:"in Irland", ausDe:"aus Irland", cityDe:"Dublin", cityEn:"Dublin", flag:"🇮🇪"}
-];
-const CBY = Object.fromEntries(COUNTRIES.map(c => [c.code, c]));
-const countryOfQ = {};
 
 let lang = "de";
 function t(key, vars) {
@@ -202,373 +116,13 @@ const cName = c => lang === "en" ? (c.short || c.en).replace(/^the /, "") : c.de
 const cCity = c => lang === "en" ? c.cityEn : c.cityDe;
 const capFirst = s => s.charAt(0).toUpperCase() + s.slice(1);
 
-/* ---------- Stufen ---------- */
-const TIERS = [
-  {key:"common", min:8,   pts:10,  kmh:100, emoji:"⬜"},
-  {key:"rare",   min:2,   pts:30,  kmh:150, emoji:"🟩"},
-  {key:"vrare",  min:.5,  pts:55,  kmh:200, emoji:"🟦"},
-  {key:"epic",   min:.15, pts:80,  kmh:250, emoji:"🟪"},
-  {key:"legend", min:0,   pts:100, kmh:300, emoji:"🟨"}
-];
-TIERS.forEach((x, i) => { x.i = i; x.css = "var(--t-" + x.key + ")"; });
-const TIER_RGB = {common: "#8A949C", rare: "#2FAE5B", vrare: "#2F7DE1", epic: "#8B4FD8", legend: "#F2BE60"};
-const tierOf = p => TIERS.find(x => p >= x.min);
-const tierByPts = pts => { let r = null; TIERS.forEach(x => { if (pts >= x.pts) r = x; }); return r; };
 const tName = x => TIER_NAMES[lang][x.i];
-const KM = pts => Math.round(pts * 1.1);
-const SECONDS = 30;
-const CITIES = [["Hamburg",0],["Hannover",150],["Göttingen",265],["Kassel",310],["Fulda",415],["Würzburg",515],["Nürnberg",620],["Ingolstadt",705],["München",770]];
-const ROUTE_MAX = 770;
 const cityLabel = n => lang === "en" ? ({"München":"Munich","Hannover":"Hanover","Nürnberg":"Nuremberg"}[n] || n) : n;
-const lastCity = km => CITIES.filter(c => c[1] <= km).pop();
-const nextCity = km => CITIES.find(c => c[1] > km);
 
-/* ---------- Normalisierung & Abgleich ---------- */
-function norm(s) {
-  return String(s).toLowerCase()
-    .replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss")
-    .replace(/ł/g,"l").replace(/ø/g,"o").replace(/æ/g,"ae").replace(/œ/g,"oe").replace(/å/g,"a")
-    .normalize("NFD").replace(/[̀-ͯ]/g,"")
-    .replace(/^(der|die|das|den|dem|ein|eine|the|a|an)\s+/,"")
-    .replace(/[^a-z0-9]/g,"");
-}
-// Variante ohne Umlaut-Auflösung, damit "Munchen" auch "München" trifft
-function norm2(s) { return norm(String(s).replace(/ä/g,"a").replace(/ö/g,"o").replace(/ü/g,"u").replace(/Ä/g,"A").replace(/Ö/g,"O").replace(/Ü/g,"U")); }
-function lev(a, b, max) {
-  if (Math.abs(a.length - b.length) > max) return 99;
-  let prev = Array.from({length: b.length + 1}, (_, j) => j);
-  for (let i = 1; i <= a.length; i++) {
-    const cur = [i]; let best = i;
-    for (let j = 1; j <= b.length; j++) {
-      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-      if (cur[j] < best) best = cur[j];
-    }
-    if (best > max) return 99;
-    prev = cur;
-  }
-  return prev[b.length];
-}
-const QUESTIONS = ALL_RAW.concat(ALL_EU).map(([id, text, cat, list0]) => {
-  const list = typeof EXTRA !== "undefined" && EXTRA[id] ? list0 + "," + EXTRA[id] : list0;
-  const seen = new Set();
-  const answers = [];
-  list.split(",").forEach(entry => {
-    const i = entry.lastIndexOf(":");
-    const names = entry.slice(0, i).split("|").map(s => s.trim()).filter(Boolean);
-    if (!names.length || seen.has(names[0])) return;
-    seen.add(names[0]);
-    const keys = new Set();
-    names.forEach(n => { keys.add(norm(n)); keys.add(norm2(n)); });
-    const words = new Set();
-    names.forEach(n => n.split(/[\s\-/]+/).forEach(w => { const k = norm(w); if (k.length >= 5) words.add(k); }));
-    answers.push({ name: names[0], keys: Array.from(keys).filter(Boolean), words: Array.from(words), p: parseFloat(entry.slice(i + 1)) });
-  });
-  return { id, text, cat, answers };
-});
-/* Europa-Fragen: deutsche Antworten zählen auch. Antworten der passenden Deutschland-Frage werden übernommen
-   (etwas seltener gewertet, weil im Europa-Vergleich mehr Auswahl besteht). */
-const EU_DE_MERGE = {"eu-wurst": ["wurst"], "eu-brot": ["brot"], "eu-saengerin": ["saengerin"], "eu-brettspiel": ["spiele"], "eu-markt": ["markt"],
-  "eu-bier": ["bier"], "eu-politiker": ["kanzler", "praes"], "eu-rapper": ["rapper"], "eu-zeitung": ["zeitung"], "eu-komiker": ["comedian"],
-  "eu-verein": ["vereine"], "eu-schauspiel": ["schauspiel"], "eu-musik": ["bands"],
-  "eu-serie": ["tv"], "eu-film": ["film"], "eu-spiel": ["spiel"], "eu-auto": ["autos"], "eu-tech": ["geraete"], "eu-schnaps": ["dschnaps"],
-  "eu-wein": ["wein"], "eu-limo": ["limo"], "eu-xmasfood": ["weihn"], "eu-dessert": ["kuchen"], "eu-fussballer": ["wm2014"], "eu-trainer": ["btrainer"],
-  "eu-kaese": ["kaese"], "eu-suess": ["suess"], "eu-lebensmittel": ["suess"], "eu-comic": ["kinderbuch"], "eu-cocktail": ["cocktail"]};
-(function mergeGerman() {
-  const by = Object.fromEntries(QUESTIONS.map(q => [q.id, q]));
-  Object.entries(EU_DE_MERGE).forEach(([eu, des]) => {
-    const q = by[eu]; if (!q) return;
-    const have = new Set(q.answers.flatMap(a => a.keys));
-    des.forEach(de => (by[de] ? by[de].answers : []).forEach(a => {
-      if (a.keys.some(k => have.has(k))) return;
-      q.answers.push(Object.assign({}, a, { p: Math.round(a.p * 0.6 * 100) / 100 }));
-      a.keys.forEach(k => have.add(k));
-    }));
-  });
-})();
-const QBYID = Object.fromEntries(QUESTIONS.map(q => [q.id, q]));
-Object.keys(EXTRA_ALIASES).forEach(id => {
-  const q = QBYID[id]; if (!q) return;
-  Object.keys(EXTRA_ALIASES[id]).forEach(name => {
-    const a = q.answers.find(x => x.name === name || x.name.startsWith(name));
-    if (a) EXTRA_ALIASES[id][name].split("|").forEach(al => a.keys.push(norm(al)));
-  });
-});
-const DE_IDS = ALL_RAW.map(r => r[0]).filter(id => !RETIRED.includes(id));
-function qText(q) {
-  if (EU_EN[q.id]) return lang === "en" ? EU_EN[q.id].text : q.text;
-  const cc = countryOfQ[q.id];
-  if (cc) {
-    const c = CBY[cc], type = q.id.split("-")[1];
-    if (lang === "en") return {stadt: "Name a city or town in " + c.en + ".", essen: "Name a dish, food or drink from " + c.en + ".", fussball: "Name a football club from " + c.en + "."}[type];
-    return {stadt: "Nenne eine Stadt " + c.inDe + ".", essen: "Nenne ein Essen oder Getränk " + c.ausDe + ".", fussball: "Nenne einen Fußballverein " + c.ausDe + "."}[type];
-  }
-  return lang === "en" ? (Q_EN[q.id] || q.text) : q.text;
-}
-function qCat(q) {
-  if (EU_EN[q.id]) return lang === "en" ? EU_EN[q.id].cat : q.cat;
-  const cc = countryOfQ[q.id];
-  if (cc) return capFirst(cName(CBY[cc]));
-  return lang === "en" ? (CAT_EN[q.cat] || q.cat) : q.cat;
-}
-/* Seltene Zusatzantworten aus Wikidata/Wikipedia (src/data-wiki.js): erst beim ersten Bedarf einlesen.
-   Sie ergänzen nur, was noch fehlt, und verdrängen nie eine Antwort aus der eigenen Liste. */
-function addWiki(q) {
-  if (q.wikiDone) return; q.wikiDone = true;
-  const raw = typeof WIKI !== "undefined" && WIKI[q.id]; if (!raw) return;
-  const have = new Set(q.answers.flatMap(a => a.keys));
-  raw.split(",").forEach(entry => {
-    const i = entry.lastIndexOf(":"); if (i < 1) return;
-    const names = entry.slice(0, i).split("|").map(x => x.trim()).filter(Boolean);
-    if (!names.length) return;
-    const keys = new Set(); names.forEach(nm => { keys.add(norm(nm)); keys.add(norm2(nm)); }); keys.delete("");
-    if (!keys.size || [...keys].some(k => have.has(k))) return;
-    const parts = names[0].split(/[\s\-/]+/), last = norm(parts[parts.length - 1]);
-    const words = parts.length > 1 && last.length >= 5 ? [last] : [];
-    keys.forEach(k => have.add(k));
-    // Seltenheit: in tools/wiki/gen.py aus der Bekanntheit geschätzt (Zahl der Wikipedia-Sprachversionen)
-    q.answers.push({ name: names[0], keys: [...keys], words, p: parseFloat(entry.slice(i + 1)) || 0.2, wiki: true });
-  });
-}
-/* Häufige Vornamen: Ein bloßer Vorname soll nicht über einen gleichlautenden Nachnamen als Nischenantwort zählen */
-let _first = null;
-function firstNames() {
-  if (_first) return _first;
-  _first = new Set(("thomas michael peter andreas stefan klaus hans daniel martin christian alexander markus jan tobias florian sebastian " +
-    "matthias frank juergen uwe wolfgang werner dieter manfred guenter horst karl heinz paul max felix lukas leon jonas tim tom david simon " +
-    "anna maria julia laura sarah lisa lena katharina andrea sabine petra monika susanne claudia nicole stefanie christina melanie sandra " +
-    "eva emma mia hannah sophie marie lea johanna elena nina jana kim robert richard walter kurt otto ernst friedrich wilhelm georg johann " +
-    "joseph josef franz ludwig heinrich hermann jacob jakob philipp oliver patrick kevin marco mario luca george james john william henry " +
-    "charles louis pierre jean carlos jose antonio francesco giovanni ivan sergei").split(" "));
-  ["vornamek", "jungenname", "maedchenname"].forEach(id => (QBYID[id] ? QBYID[id].answers : []).forEach(a => { if (!a.wiki) a.keys.forEach(k => _first.add(k)); }));
-  return _first;
-}
-/* Wörter aus dem Fragetext (z. B. „König“, „Weihnachts“): allein eingegeben sind sie keine Antwort */
-function qWordSet(q) {
-  if (!q._qw) { q._qw = new Set(); [q.text, (EU_EN[q.id] || {}).text || "", Q_EN[q.id] || ""].join(" ").split(/[\s„“"',.:;!?()\-/]+/).forEach(w => { const k = norm(w); if (k.length >= 4) { q._qw.add(k); if (k.endsWith("e")) q._qw.add(k.slice(0, -1)); } }); }
-  return q._qw;
-}
-/* Erkennung: exakt → ganzes Wort → Anfang (halb geschrieben) → Tippfehler. Bei Mehrdeutigkeit gewinnt die häufigere Antwort. */
-/* Bei Reim- und Wortfragen zählt das Grundwort selbst nicht (sonst wäre „Bier“ per Tippfehler-Toleranz „hier“) */
-const BASE_WORD = {bierreim: "bier", hausreim: "haus", herzreim: "herz", schnee: "schnee", bundes: "bundes", autowort: "auto", hauswort: "haus",
-  kinderwort: "kinder", weihnwort: "weihnachts", fusswort: "fuss", handwort: "hand", sonnenwort: "sonnen", schulwort: "schul", bahnwort: "bahn",
-  hausende: "haus", mannende: "mann", zeugende: "zeug", lingende: "ling", kaesewort: "kaese"};
-function match(q, input) {
-  addWiki(q);
-  const n = norm(input), n2 = norm2(input);
-  if (!n) return null;
-  if (BASE_WORD[q.id] && (n === BASE_WORD[q.id] || n2 === BASE_WORD[q.id])) return null;
-  // bei Gleichstand gewinnt die eigene Liste, dann die häufigere Antwort
-  const best = list => list.length ? list.sort((a, b) => (!!a.wiki - !!b.wiki) || b.p - a.p)[0] : null;
-  let hit = q.answers.filter(a => a.keys.includes(n) || a.keys.includes(n2));
-  if (hit.length) return best(hit);
-  const qWords = qWordSet(q);
-  if (n.length >= 4 && !qWords.has(n)) {
-    // erst die eigene Liste (ganzes Wort, dann halb geschrieben), danach Nachnamen/Kernwörter der Zusatzliste
-    hit = q.answers.filter(a => !a.wiki && a.words.includes(n));
-    if (hit.length) return best(hit);
-    hit = q.answers.filter(a => !a.wiki && a.keys.some(k => k.length > n.length && k.startsWith(n) && n.length >= Math.max(4, Math.ceil(k.length * .45))));
-    if (hit.length) return best(hit);
-    if (!firstNames().has(n)) {
-      hit = q.answers.filter(a => a.wiki && a.words.includes(n));
-      if (hit.length) return best(hit);
-    }
-  }
-  if (n.length < 4 || qWords.has(n)) return null;
-  const allowedOwn = k => k.length >= 13 ? 3 : k.length >= 8 ? 2 : 1;
-  let found = [], bestD = 99;
-  for (const a of q.answers) for (const k of a.keys.concat(a.words)) {
-    if (k.length < 4) continue;
-    const lim = a.wiki ? (k.length >= 10 ? 1 : 0) : allowedOwn(k);
-    if (!lim) continue;
-    const d = Math.min(lev(n, k, lim), lev(n2, k, lim));
-    if (d <= lim) { if (d < bestD) { bestD = d; found = [a]; } else if (d === bestD && !found.includes(a)) found.push(a); }
-  }
-  return best(found);
-}
-
-/* ---------- Datum & Tagesauswahl ---------- */
-function berlinParts(d = new Date()) {
-  const f = new Intl.DateTimeFormat("en-CA", {timeZone: "Europe/Berlin", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false}).formatToParts(d);
-  const g = k => (f.find(x => x.type === k) || {}).value;
-  return { date: g("year") + "-" + g("month") + "-" + g("day"), hour: (+g("hour") % 24) + (+g("minute")) / 60 };
-}
-const TODAY = berlinParts().date;
-const EU_KEY = "eu-" + TODAY;
-const EPOCH = Date.UTC(2026, 10, 23);
-const roundNo = Math.floor((Date.parse(TODAY + "T00:00:00Z") - EPOCH) / 864e5) + 1;
-function seeded(str) {
-  let h = 1779033703 ^ str.length;
-  for (let i = 0; i < str.length; i++) { h = Math.imul(h ^ str.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; }
-  return function () { h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; };
-}
-function shuffle(arr, rand) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-const EU_IDS = ALL_EU.map(q => q[0]).filter(id => !RETIRED.includes(id));
-/* Tagesfragen ohne Wiederholung: Jeden Tag kommen die 7 Fragen dran, die am längsten nicht gefragt wurden.
-   So kommt keine Frage zwei Tage hintereinander, und jede erst wieder, wenn der ganze Katalog durch ist. */
-const ROT_START = "2026-11-29";
-const dayNo = d => Math.round((Date.parse(d + "T00:00:00Z") - Date.parse(ROT_START + "T00:00:00Z")) / 864e5);
-// Was vor der Umstellung schon dran war (alte Auslosung), damit es nicht direkt wiederkommt
-// chronologisch, älteste zuerst: 28.11., 29.11. (alte Auslosung), 29.11. (erste Rotation)
-const HISTORY = {
-  de: [["bands","landeshst","staedte","woerter","kompon","haribo","doener"], ["bierreim","berlin","kompon","vereine","berge","grimm","laender"], ["schnee","autos","sehens","suess","gerichte","praes","hamburg"]],
-  eu: [["eu-insel","eu-berg","eu-millionen","eu-f1","eu-mode","eu-cl","eu-essen"], ["eu-f1","eu-cl","eu-hauptstadt","eu-auto","eu-eu","eu-esc","eu-mode"], ["eu-fluss","eu-euro","eu-vulkan","eu-bauwerk","eu-kreuz","eu-tier","eu-sprache"]]
-};
-/* Themengruppen: Fragen mit ähnlichem Thema (auch zwischen Deutschland und Europa) kommen nie am selben Tag
-   und nie an zwei Tagen hintereinander. Eine Frage kann in mehreren Gruppen sein. */
-const TOPICS = [
-  ["suess", "ritter", "haribo", "eu-suess", "eu-lebensmittel", "knabber"],
-  ["kuchen", "weihn", "eu-dessert", "baeckerei"],
-  ["weihn", "wmarkt", "eu-geschenk", "kinderlied", "eu-xmasfood", "eu-xmasfilm", "weihnwort"],
-  ["brauch", "karneval", "silvester", "eu-fest", "ostern", "kostuem"],
-  ["autos", "eu-auto", "eu-automodell", "autoteil", "fahrschule", "eu-motorrad"],
-  ["eu-f1", "eu-f1fahrer", "eu-moto"],
-  ["vereine", "wm2014", "btrainer", "eu-cl", "eu-fussballer", "eu-verein", "fussballwort", "fcb", "bvb", "stadion", "eu-torwart", "eu-trainer", "eu-stadion", "eu-spitzname", "eu-liga"],
-  ["sport", "eu-tennis", "eu-f1fahrer", "sportart", "wintersport", "eu-tour", "eu-winter", "eu-darts", "eu-ballsport", "eu-boxer", "eu-athlet", "eu-sporterfind", "eu-sportevent", "eu-moto"],
-  ["film", "eu-film", "schauspiel", "eu-schauspiel", "eu-bond", "eu-xmasfilm"],
-  ["tv", "eu-serie", "sender", "moderator", "comedian", "youtuber", "quizshow", "reality", "eu-tvformat", "eu-kinderserie", "eu-komiker", "eu-detektiv"],
-  ["spiel", "eu-spiel", "eu-gamefigur"],
-  ["spiele", "kigeb", "karten", "eu-brettspiel", "spielzeug", "eu-spielzeug"],
-  ["kohl", "eu-kohl", "gerichte", "kartoffel", "eu-kartoffel", "suppe", "eu-suppe", "mensa", "schnitzel"],
-  ["kaese", "eu-kaese", "milch"],
-  ["bier", "biersorte", "eu-schnaps", "limo", "cocktail", "eu-cocktail", "dschnaps", "wein", "eu-wein", "eu-bier", "eu-limo"],
-  ["kaffee", "eu-kaffee", "tee"],
-  ["bands", "rammstein", "rapper", "schlager", "eu-musik", "eu-escsong", "eu-esc", "kinderlied", "saengerin", "helene", "ndw", "partyhit", "eu-saengerin", "eu-ukband", "eu-beatles", "eu-abba", "eu-queen", "eu-dj", "eu-rapper", "eu-sommerhit", "eu-musical"],
-  ["blaskapelle", "eu-instrument"],
-  ["koenig", "eu-royal", "eu-kaiser", "mittelalter"],
-  ["kanzler", "praes", "eu-politiker"],
-  ["bibel", "eu-papst", "eu-heilige"],
-  ["kinderbuch", "eu-comic", "grimm", "bibi", "hoerspiel", "eu-lindgren", "eu-asterix", "eu-schluempfe"],
-  ["grimm", "eu-andersen", "eu-disney", "eu-fabelwesen", "eu-mythos"],
-  ["eu-hp", "eu-hdr", "eu-zauberer", "eu-boese", "eu-bond"],
-  ["kleidmarke", "eu-mode", "eu-luxus", "eu-sportmarke", "eu-uhr", "kleidung", "eu-tracht", "eu-kosmetik"],
-  ["geraete", "eu-tech", "dax"],
-  ["markt", "kette", "eu-markt"],
-  ["wald", "vogel", "eu-tier", "eu-hund", "bauernhof", "insekt", "zoo", "haustier", "dino", "eu-wildtier", "eu-pferd"],
-  ["schnee", "bundes", "autowort", "hauswort", "bahnwort", "woerter", "kinderwort", "weihnwort", "hausende", "fusswort", "handwort", "sonnenwort", "mannende", "zeugende", "kaesewort", "hausreim", "herzreim", "esszett", "schulwort", "lingende", "bierreim", "eu-anglizismus", "eu-franzwort", "eu-itwort"],
-  ["vornamek", "maedchenname", "jungenname", "tiername", "kosename"],
-  ["fach", "federmappe"],
-  ["wurst", "grill", "broetchen", "eu-wurst"],
-  ["brot", "eu-brot", "baeckerei", "broetchen"],
-  ["sehens", "eu-bauwerk", "eu-museum", "eu-gemaelde"],
-  ["kirmes", "eu-park", "zirkus"],
-  ["dialekt", "eu-sprache", "eu-hallo"],
-  ["bayerisch", "eu-skandi", "eu-nl", "eu-it", "eu-fr", "eu-uk", "eu-alpen", "eu-es"],
-  ["eu-franz", "eu-tapas", "eu-griech", "eu-brit", "eu-ital", "eu-ost", "eu-pizza", "pizza", "eu-pasta", "eu-streetfood", "doener", "eu-fruehstueck", "eu-salat", "eu-sosse", "sosse"],
-  ["herbst", "winter", "wetter"],
-  ["strand", "camping", "freibad", "koffer"],
-  ["moebel", "kueche", "bad", "keller", "haushalt", "kuehlschrank", "eu-ikea", "werkzeug", "flohmarkt"],
-  ["farbe", "rot", "gelb"],
-  ["koerper", "hausmittel", "gefuehl"],
-  ["weltall", "eu-wissenschaft"],
-  ["eu-entdecker", "eu-schiff"],
-  ["zeitung", "eu-zeitung", "sender"],
-  ["gemuese", "obst", "gruen"],
-  ["fisch", "eu-seafood"],
-  ["tanz", "eu-tanz"],
-  ["db", "eu-bahn", "verkehr"],
-  ["eu-model", "eu-koch"],
-  // ab 06.12.2026 neu dazugekommen
-  ["eu-griechenland", "eu-polen", "eu-portugal", "eu-irland", "eu-tschechien", "eu-belgien", "eu-kroatien", "eu-ungarn", "eu-schottland", "eu-island"],
-  ["eu-paris", "eu-rom", "eu-london", "eu-barcelona", "eu-wien", "eu-prag", "eu-amsterdam", "eu-venedig", "eu-athen", "eu-strasse"],
-  ["eu-portugiesisch", "eu-polnisch", "eu-oesterreich", "eu-schweiz-essen", "eu-skandi-essen", "eu-balkan"],
-  ["eu-markenland", "eu-markenit", "eu-markeuk", "eu-markees", "eu-markeskandi", "eu-markech", "marke"],
-  ["eu-frvorname", "eu-itvorname", "eu-nachname"],
-  ["eu-frsong", "eu-itsong", "eu-boyband", "deutschsong", "popstar"],
-  ["eu-insel-urlaub", "eu-kuestenort", "eu-skigebiet", "eu-kreuzfahrt", "eu-souvenir"],
-  ["eu-buch", "eu-autor", "eu-shakespeare"],
-  ["eu-antike", "eu-roemer", "eu-sage"],
-  ["eu-maler", "eu-komponist", "eu-oper"],
-  ["eu-burg", "eu-kirche", "eu-statue", "burg"],
-  ["eu-got", "eu-doctor", "eu-mrbean"],
-  ["achtziger", "neunziger", "ddr"],
-  ["wuestentier", "afrikatier", "reptil"],
-  ["bahnhof", "flughafen", "eu-bahnhof"],
-  ["sommer", "fruehling"],
-  ["feuerwehr", "polizei"]
-];
-const TOPIC_OF = {};
-TOPICS.forEach((g, i) => g.forEach(id => (TOPIC_OF[id] = TOPIC_OF[id] || []).push(i)));
-const topicsOf = id => TOPIC_OF[id] || ["solo:" + id];
-const MIN_GAP = {de: 14, eu: 12}; // bis 03.12.2026: eine Frage kommt frühestens nach so vielen Tagen wieder
-/* Ab 06.12.2026 gilt hart: Eine Frage, die in Deutschland ODER Europa dran war, kommt 30 Tage lang in keinem der beiden Modi wieder.
-   Verwandte Fragen (z. B. „deutsche Biermarke“ und „Biermarke aus Europa“) zählen als dieselbe Frage. Diese Regel wird nie gelockert. */
-const GAP_RULE_FROM = 7, HARD_GAP = 30;   // Tag 7 = 06.12.2026
-const TOPIC_RULE_FROM = 2; // ab 01.12.2026 (die Tage davor wurden schon gespielt und bleiben unverändert)
-const rotCache = {};
-/* Fragenfamilien: Europa-Frage und ihre deutsche Entsprechung (EU_DE_MERGE) gelten als eine Frage */
-/* zusätzlich: sehr ähnliche Fragen, die nur für die 30-Tage-Regel als eine Frage zählen (Antworten werden nicht geteilt) */
-const FAMILY_ONLY = {"eu-hund": ["hunderasse"], "eu-wissenschaft": ["eu-entdeckung"], "eu-hauptstadt": ["eu-weltstadt"], "eu-gemaelde": ["eu-maler"], "eu-fest": ["eu-tracht-fest"]};
-let _fam = null;
-function famOf(id) {
-  if (!_fam) {
-    _fam = {};
-    Object.entries(EU_DE_MERGE).concat(Object.entries(FAMILY_ONLY)).forEach(([eu, des]) => des.forEach(de => {
-      const a = _fam[eu] || eu, b = _fam[de] || de, root = a < b ? a : b;
-      Object.keys(_fam).forEach(k => { if (_fam[k] === a || _fam[k] === b) _fam[k] = root; });
-      _fam[eu] = root; _fam[de] = root;
-    }));
-  }
-  return _fam[id] || id;
-}
-function rotationBoth(date) {
-  if (rotCache[date]) return rotCache[date];
-  const ids = {de: DE_IDS, eu: EU_IDS}, last = {de: {}, eu: {}};
-  ["de", "eu"].forEach(m => { ids[m].forEach(id => { last[m][id] = -1e9; }); HISTORY[m].forEach((day, i) => day.forEach(id => { if (id in last[m]) last[m][id] = i - HISTORY[m].length; })); });
-  const n = Math.max(0, dayNo(date));
-  const famLast = {};
-  ["de", "eu"].forEach(m => ids[m].forEach(id => { const f = famOf(id); famLast[f] = Math.max(famLast[f] ?? -1e9, last[m][id]); }));
-  let pick = {de: [], eu: []}, prevTopics = new Set();
-  for (let d = 0; d <= n; d++) {
-    const used = new Set(), today = {de: [], eu: []}, orders = {}, famToday = new Set();
-    ["de", "eu"].forEach(m => {
-      const rand = seeded("vollgas-rot-" + m + "-" + d);
-      orders[m] = ids[m].map(id => [id, last[m][id], rand(), m]).filter(x => (NEW_FROM[x[0]] || 0) <= d).sort((a, b) => a[1] - b[1] || a[2] - b[2]);
-    });
-    if (d < TOPIC_RULE_FROM) ["de", "eu"].forEach(m => { today[m] = orders[m].slice(0, 7).map(x => x[0]); });
-    else {
-      // beide Modi gemeinsam: wer am längsten nicht dran war, kommt zuerst, egal aus welchem Modus
-      // ab der 30-Tage-Regel zieht Europa zuerst (kleinerer Fragenpool), damit Deutschland ihm keine gemeinsamen Themen wegnimmt
-      const all = d >= GAP_RULE_FROM ? orders.eu.concat(orders.de) : orders.de.concat(orders.eu).sort((a, b) => a[1] - b[1] || a[2] - b[2]);
-      for (const level of [2, 1, 0]) { // 2: alle Regeln, 1: ohne Mindestabstand, 0: Notfall (nur gleiches Thema am selben Tag verboten)
-        for (const [id, , , m] of all) {
-          if (today[m].length >= 7 || today[m].includes(id)) continue;
-          const tp = topicsOf(id);
-          if (tp.some(t => used.has(t))) continue;
-          if (level >= 1 && tp.some(t => prevTopics.has(t))) continue;
-          if (d >= GAP_RULE_FROM) { if (d - famLast[famOf(id)] < HARD_GAP || famToday.has(famOf(id))) continue; }
-          else if (level >= 2 && d - last[m][id] < MIN_GAP[m]) continue;
-          today[m].push(id); tp.forEach(t => used.add(t)); famToday.add(famOf(id));
-        }
-        if (today.de.length >= 7 && today.eu.length >= 7) break;
-      }
-    }
-    ["de", "eu"].forEach(m => today[m].forEach(id => { last[m][id] = d; famLast[famOf(id)] = d; }));
-    pick = today;
-    prevTopics = new Set(today.de.concat(today.eu).flatMap(topicsOf));
-  }
-  const res = {de: shuffle(pick.de, seeded("vollgas-order-de-" + date)), eu: shuffle(pick.eu, seeded("vollgas-order-eu-" + date))};
-  rotCache[date] = res;
-  return res;
-}
-function rotation(ids, mode, date) { return rotationBoth(date)[mode]; }
-const pickDe = rand => ({ qids: shuffle(DE_IDS, rand).slice(0, 7), places: null });
-function pickEu(rand) {
-  const cs = shuffle(COUNTRIES, rand).slice(0, 7);
-  return { qids: shuffle(EU_IDS, rand).slice(0, 7), places: cs.map(c => c.code) };
-}
-const DAILY = {
-  de: { qids: rotation(DE_IDS, "de", TODAY), places: null },
-  eu: { qids: rotation(EU_IDS, "eu", TODAY), places: shuffle(COUNTRIES, seeded("vollgas-eu-places-" + TODAY)).slice(0, 7).map(c => c.code) }
-};
 
 const LS_KEY = "vollgas-v2";
 function lsGet() { try { return JSON.parse(localStorage.getItem(LS_KEY)) || {}; } catch (e) { return {}; } }
 function lsPatch(v) { try { localStorage.setItem(LS_KEY, JSON.stringify(Object.assign(lsGet(), v))); } catch (e) {} }
-function playerId() {
-  let id = lsGet().pid;
-  if (!id) { id = (crypto && crypto.randomUUID) ? crypto.randomUUID() : "p" + Math.random().toString(36).slice(2) + Date.now().toString(36); lsPatch({pid: id}); }
-  return id;
-}
 
 const $ = id => document.getElementById(id);
 const reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1369,35 +923,45 @@ const Sound = (function () {
 document.addEventListener("click", e => { if (e.target.closest && e.target.closest(".cta, .modecard")) Sound.click(); });
 
 /* ---------- Zustand ---------- */
-let S = { mode: null, view: "mode", train: false, qids: [], places: null, idx: 0, results: [], answered: false };
+// Der Server entscheidet alles (Fragen, Antworten, Zeit, Kilometer). Hier steht nur, was gerade angezeigt wird.
+let S = { mode: null, view: "mode", n: 7, places: null, idx: 0, results: [], answered: false, q: null };
 let timer = null, deadline = 0;
+let TODAY = berlinParts().date, roundNo = roundOf(TODAY);
+let SERVER = null;   // Antwort von /api/hello: Datum, Name, Stand der heutigen Fahrten
 const kmOf = rs => rs.reduce((s, r) => s + KM(r.pts), 0);
-const dayKey = m => m === "eu" ? EU_KEY : TODAY;
-
-/* ---------- Rundenlänge & Endlos-Modus ---------- */
-const QN = () => (S.qids && S.qids.length) || 7;
+const dayKey = m => m === "eu" ? "eu-" + TODAY : TODAY;
+const QN = () => S.n || 7;
 const LASTQ = () => QN() - 1;
 const tourMode = () => S.mode === "eu" || S.mode === "inf";
-const INF_N = 6;
-function drawInf() {
-  const pool = DE_IDS.concat(EU_IDS), ls = lsGet();
-  let deck = (ls.infDeck || []).filter(id => pool.includes(id));
-  if (deck.length < INF_N) {
-    const last = ls.infLast || [];
-    const fresh = shuffle(pool.filter(id => !deck.includes(id)), Math.random);
-    fresh.sort((a, b) => (last.includes(a) ? 1 : 0) - (last.includes(b) ? 1 : 0));
-    deck = deck.concat(fresh);
-  }
-  // pro Runde jedes Thema nur einmal; was nicht passt, bleibt für später im Stapel
-  const qids = [], used = new Set();
-  for (const id of deck) { if (qids.length >= INF_N) break; const tp = topicsOf(id); if (tp.some(t => used.has(t))) continue; qids.push(id); tp.forEach(t => used.add(t)); }
-  for (const id of deck) { if (qids.length >= INF_N) break; if (!qids.includes(id)) qids.push(id); }
-  lsPatch({infDeck: deck.filter(id => !qids.includes(id)), infLast: qids});
-  const cs = shuffle(COUNTRIES.filter(c => c.code !== "de"), Math.random);
-  const places = qids.map((id, i) => id.startsWith("eu-") ? cs[i % cs.length].code : null);
-  return { qids, places };
-}
 const stopLabel = (p, i) => p ? CBY[p].flag + " " + cCity(CBY[p]) : (S.mode === "inf" ? "🇩🇪 A7" : String(i + 1));
+
+/* ---------- Verbindung zum Spiel-Server ---------- */
+const tok = () => { const v = lsGet().tok; return typeof v === "string" ? v : null; };
+async function api(path, body) {
+  const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const tm = setTimeout(() => ctl && ctl.abort(), 20000);
+  try {
+    const r = await fetch("/api/" + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(Object.assign({ t: tok() }, body || {})), signal: ctl ? ctl.signal : undefined });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 401) lsPatch({ tok: null });
+    if (!r.ok && !j.error) j.error = "http";
+    return j;
+  } catch (e) { return { error: "net" }; } finally { clearTimeout(tm); }
+}
+async function hello() {
+  const j = await api("hello");
+  if (j.error) return false;
+  if (j.t) lsPatch({ tok: j.t });
+  SERVER = j; TODAY = j.date; roundNo = j.round;
+  if (j.name) lsPatch({ nick: j.name }); else if (lsGet().nick && !j.t) lsPatch({ nick: null });
+  if (j.inf) lsPatch({ infBest: j.inf.best });
+  nickUi(); applyLang();
+  return true;
+}
+function netError(where) {
+  const el = where || $("tryMsg");
+  if (el) el.textContent = t("netErr");
+}
 
 /* ---------- Strecke & Odometer ---------- */
 function buildRoute() {
@@ -1443,204 +1007,42 @@ function setProgress(km, stopIdx) {
   Scene.setProgress(S.mode === "de" ? km / ROUTE_MAX : (S.mode ? .5 : .45), S.mode);
 }
 
-/* ---------- Rangliste: Claude-Datenbank, Supabase oder nur lokal ---------- */
-let backend = "local", db = null, user = null, myId = null, myDoc = null, players = [], boardTab = "de", writing = Promise.resolve(), canWrite = true, boardMsg = "loading";
-const profileNames = {};
-const sb = CFG.supabaseUrl && CFG.supabaseKey ? { url: CFG.supabaseUrl.replace(/\/$/, ""), key: CFG.supabaseKey } : null;
+/* ---------- Rangliste (kommt fertig vom Server) ---------- */
+let BOARD = null, boardTab = "de", boardMsg = "loading";
 const myName = () => (lsGet().nick || "").trim();
-
-function localPlayers() {
-  const h = lsGet().history || {};
-  return [{ id: "me", name: myName() || t("guest"), tage: h }];
-}
-function todayResult(mode) {
-  if (mode === "inf") return null;
-  const ls = lsGet(), key = dayKey(mode);
-  if (ls.history && ls.history[key] && ls.history[key].results) return ls.history[key].results;
-  const mine = myDoc && myDoc.tage && myDoc.tage[key];
-  return mine ? mine.antworten.map(a => ({qid: a.q, input: a.a, name: a.n || null, pts: a.p, p: a.pp ?? null})) : null;
-}
-/* Jede abgegebene Antwort merken, auch Fehlversuche: daraus werden später die Antwortlisten verbessert */
-function antwortRow(r) {
-  const o = {q: r.qid, a: String(r.input || "").slice(0, 60), n: r.name, p: r.pts, pp: r.p};
-  const tr = (r.tries || []).filter(x => x && x !== r.input).slice(0, 6).map(x => String(x).slice(0, 40));
-  if (tr.length) o.t = tr;
-  if (r.timedOut) o.zeit = true;
-  if (r.ki) o.n = "[KI] " + (o.n || "");
-  return o;
-}
-function sbLogAnswers(mode, day, results) {
-  if (backend !== "supabase") return;
-  const rows = results.filter(Boolean).map(r => { const o = antwortRow(r); return {
-    player_id: playerId(), day, modus: mode, frage: String(o.q).slice(0, 40), eingabe: o.a || null, erkannt: o.n ? String(o.n).slice(0, 80) : null,
-    km: KM(o.p || 0), versuche: o.t || null, zeit_um: !!o.zeit }; });
-  if (!rows.length) return;
-  fetch(sb.url + "/rest/v1/antworten", { method: "POST", headers: sbHeaders({ Prefer: "return=minimal" }), body: JSON.stringify(rows) }).catch(() => {});
-}
-function logEndless(results) {
-  sbLogAnswers("inf", TODAY, results);
-  if (backend !== "claude" || !db || !myId || !canWrite) return;
-  const doc = Object.assign({}, myDoc || {});
-  const rows = results.filter(Boolean).map(r => Object.assign(antwortRow(r), {d: TODAY}));
-  doc.endlos = (Array.isArray(doc.endlos) ? doc.endlos : []).concat(rows).slice(-300);
-  if (!doc.tage) doc.tage = {};
-  if (myName()) doc.name = myName();
-  myDoc = doc; writeMyDoc(doc);
-}
-function saveResult(mode, results) {
-  const key = dayKey(mode), total = results.reduce((s, r) => s + r.pts, 0);
-  const antworten = results.map(antwortRow);
-  const h = lsGet().history || {};
-  h[key] = { punkte: total, km: KM(total), antworten, results };
-  lsPatch({history: h, prog: null});
-  if (backend === "claude" && db && myId && canWrite) {
-    const doc = Object.assign({}, myDoc || {});
-    doc.tage = Object.assign({}, doc.tage || {});
-    doc.tage[key] = { punkte: total, antworten };
-    if (myName()) doc.name = myName();
-    myDoc = doc; writeMyDoc(doc);
-  } else if (backend === "supabase") {
-    sbPost(key, total, antworten).then(sbLoad); sbLogAnswers(mode, key, results);
-  } else { players = localPlayers(); renderBoard(); }
-}
-function writeMyDoc(doc) {
-  writing = writing.then(() => db.doc("spieler/" + myId).set(doc)).catch(e => {
-    if (e && e.code === "invalid_argument") { canWrite = false; renderBoard(); }
-  });
-}
-/* Supabase (für die öffentliche Version) */
-// Neue Supabase-Schlüssel (sb_publishable_…) sind keine JWTs: nur als apikey senden. Alte anon-Schlüssel (eyJ…) zusätzlich als Bearer.
-function sbHeaders(extra) { return Object.assign({ apikey: sb.key, "Content-Type": "application/json" }, /^eyJ/.test(sb.key) ? { Authorization: "Bearer " + sb.key } : {}, extra || {}); }
-async function sbPost(day, punkte, antworten) {
-  try {
-    await fetch(sb.url + "/rest/v1/runs?on_conflict=player_id,day", { method: "POST", headers: sbHeaders({ Prefer: "resolution=ignore-duplicates,return=minimal" }),
-      body: JSON.stringify({ player_id: playerId(), name: (myName() || t("guest") + "-" + playerId().slice(0, 4)).slice(0, 24), day, km: KM(punkte), detail: { punkte } }) });
-  } catch (e) {}
-}
-async function sbLoad() {
-  try {
-    const q = (s) => fetch(sb.url + "/rest/v1/runs?" + s, { headers: sbHeaders() }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
-    const [today, all] = await Promise.all([
-      q("select=player_id,name,day,km,detail&day=in.(" + encodeURIComponent(TODAY + "," + EU_KEY) + ")&order=km.desc&limit=500"),
-      q("select=player_id,name,day,km&order=created_at.desc&limit=5000")
-    ]);
-    const map = {};
-    all.concat(today).forEach(r => {
-      const p = map[r.player_id] || (map[r.player_id] = { id: r.player_id, name: r.name, tage: {} });
-      p.tage[r.day] = Object.assign(p.tage[r.day] || {}, { km: r.km, punkte: r.detail ? r.detail.punkte : Math.round(r.km / 1.1) }, r.detail ? { antworten: r.detail.antworten } : {});
-    });
-    players = Object.values(map).map(x => cleanPlayer(x, x.id)).filter(Boolean); boardMsg = null; renderBoard();
-    if (S.view === "result") { renderRows(); renderRank(); }
-  } catch (e) { boardMsg = "unreach"; renderBoard(); }
+function todayResult(mode) { const m = SERVER && SERVER[mode]; return m && m.state === "done" ? m.results : null; }
+async function loadBoard() {
+  const j = await api("board");
+  if (j.error) { boardMsg = j.error === "net" ? "unreach" : "unreach"; if (!BOARD) renderBoard(); return; }
+  BOARD = j; boardMsg = null; renderBoard();
+  if (S.view === "result") renderRank();
 }
 function showLegal() { const l = $("legal"); if (l && !l.dataset.off) l.hidden = false; }
-async function initShared() {
-  if (window.claude && typeof window.claude.use === "function") {
-    try { [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]); } catch (e) { db = null; }
-    if (db) {
-      backend = "claude";
-      try { myId = user ? await user.id() : null; } catch (e) { myId = null; }
-      try { if (user && typeof user.can === "function") { const c = await user.can("data.write"); if (c === false) canWrite = false; } } catch (e) {}
-      if (!myId || !canWrite) { nickLocked = true; nickUi(); }
-      let loaded = false;
-      const tmo = setTimeout(() => { if (!loaded) { boardMsg = "unreach"; renderBoard(); } }, 10000);
-      db.collection("spieler").onSnapshot(snap => {
-        if (!snap.metadata.fromCache) { loaded = true; clearTimeout(tmo); }
-        boardMsg = null;
-        const raw = snap.docs.filter(d => d.exists).map(d => ({id: d.id, data: d.data()}));
-        players = raw.map(d => cleanPlayer(d.data, d.id)).filter(Boolean);
-        const me = players.find(p => p.id === myId);
-        // eigenes Dokument ungefiltert behalten (sonst gingen beim nächsten Speichern Felder verloren)
-        const meRaw = raw.find(d => d.id === myId);
-        if (me && meRaw && meRaw.data && typeof meRaw.data === "object" && !(myDoc && snap.metadata.hasPendingWrites)) myDoc = Object.assign({}, meRaw.data, {tage: me.tage});
-        if (me && me.name && document.activeElement !== $("nickInput") && !$("nickInput").value) { $("nickInput").value = me.name; if (!myName()) lsPatch({nick: me.name}); nickUi(); }
-        resolveNames(); renderBoard();
-        if (S.view === "start") renderStart();
-        if (S.view === "result") { renderRows(); renderRank(); }
-      }, () => { clearTimeout(tmo); boardMsg = "unreach"; renderBoard(); });
-      return;
-    }
-  }
-  if (sb) { backend = "supabase"; myId = playerId(); showLegal(); sbLoad(); setInterval(sbLoad, 60000); return; }
-  backend = "local"; myId = "me"; boardMsg = null; players = localPlayers(); renderBoard();
-  if (location.protocol.startsWith("http")) showLegal();
-}
-async function resolveNames() {
-  if (!user || typeof user.profiles !== "function") return;
-  const need = players.filter(p => !p.name && !(p.id in profileNames)).map(p => p.id);
-  if (!need.length) return;
-  try {
-    const ps = await user.profiles(need);
-    need.forEach(id => { profileNames[id] = (ps[id] && ps[id].name) || ""; });
-    renderBoard(); if (S.view === "result") { renderRows(); renderRank(); }
-  } catch (e) {}
-}
-const nameOf = p => (p.name && String(p.name).trim()) || profileNames[p.id] || "?";
-const entryKm = e => !e ? 0 : Math.min(ROUTE_MAX, Math.max(0, e.km != null ? +e.km || 0 : KM(+e.punkte || 0)));
-/* Daten anderer Spieler kommen aus einer gemeinsamen Datenbank, in die jeder schreiben kann:
-   vor der Anzeige auf erlaubte Formen und Werte bringen, damit ein kaputter oder manipulierter Eintrag nichts zerstört */
-function cleanPlayer(raw, id) {
-  if (!raw || typeof raw !== "object" || id == null) return null;
-  const num = (v, lo, hi) => { const x = +v; return Number.isFinite(x) ? Math.min(hi, Math.max(lo, x)) : null; };
-  const str = (v, n) => v == null ? null : (typeof v === "string" || typeof v === "number") ? String(v).replace(/\s+/g, " ").trim().slice(0, n) : null;
-  const out = {id: String(id).slice(0, 80), tage: {}};
-  const nm = str(raw.name, 24); if (nm) out.name = nm;
-  const tage = raw.tage && typeof raw.tage === "object" && !Array.isArray(raw.tage) ? raw.tage : {};
-  let n = 0;
-  for (const k of Object.keys(tage)) {
-    if (++n > 1500) break;
-    if (!/^(eu-)?\d{4}-\d{2}-\d{2}$/.test(k)) continue;
-    const e = tage[k]; if (!e || typeof e !== "object") continue;
-    const d = {punkte: num(e.punkte, 0, 1000) || 0};
-    if (e.km != null && num(e.km, 0, ROUTE_MAX) != null) d.km = num(e.km, 0, ROUTE_MAX);
-    if (Array.isArray(e.antworten)) d.antworten = e.antworten.slice(0, 7).map(a => a && typeof a === "object"
-      ? {q: str(a.q, 40) || "", a: str(a.a, 60) || "", n: str(a.n, 80), p: num(a.p, 0, 200) || 0, pp: num(a.pp, 0, 100)} : null);
-    out.tage[k] = d;
-  }
-  return out;
-}
 function renderBoard() {
   const list = $("board"); list.textContent = "";
   const empty = $("boardEmpty");
-  if (boardMsg && !players.length) { empty.hidden = false; empty.textContent = t(boardMsg); return; }
-  const rows = players.map(p => {
-    const tage = p.tage || {};
-    let km = null, sub = "";
-    if (boardTab === "all") {
-      const ks = Object.keys(tage);
-      if (ks.length) { km = ks.reduce((s, k) => s + entryKm(tage[k]), 0); sub = ks.length === 1 ? t("run1") : t("runs", {n: ks.length}); }
-    } else {
-      const d = tage[dayKey(boardTab)];
-      if (d) {
-        km = entryKm(d);
-        if (boardTab === "de") sub = t("untilC", {c: cityLabel(lastCity(km)[0])});
-        else if (d.antworten) sub = t("countries", {n: d.antworten.filter(a => a.p > 0).length});
-      }
-    }
-    return {p, km, sub};
-  }).filter(r => r.km !== null).sort((a, b) => b.km - a.km).slice(0, 100);
-  rows.forEach((r, i) => {
-    const li = document.createElement("li"); if (r.p.id === myId) li.className = "me";
+  if (!BOARD) { empty.hidden = false; empty.textContent = t(boardMsg || "loading"); return; }
+  const rows = (BOARD[boardTab] || []).map(r => ({ r, sub: boardTab === "all" ? (r.runs === 1 ? t("run1") : t("runs", { n: r.runs }))
+    : boardTab === "de" ? t("untilC", { c: cityLabel(lastCity(r.km)[0]) }) : t("countries", { n: r.right }) }));
+  rows.forEach((x, i) => {
+    const li = document.createElement("li"); if (x.r.me) li.className = "me";
     li.style.animationDelay = Math.min(i, 12) * 30 + "ms";
     const rk = document.createElement("span"); rk.className = "rk"; rk.textContent = (i + 1) + ".";
     const nm = document.createElement("span"); nm.className = "nm";
-    const who = document.createElement("span"); who.className = "who"; who.textContent = r.p.id === myId && backend !== "claude" ? (myName() || nameOf(r.p)) : nameOf(r.p); nm.appendChild(who);
-    const sm = document.createElement("small"); sm.textContent = r.sub; nm.appendChild(sm);
-    const sc = document.createElement("span"); sc.className = "sc"; sc.textContent = r.km + " km";
+    const who = document.createElement("span"); who.className = "who"; who.textContent = x.r.n === null ? t("guest") : String(x.r.n).replace(/^Gast /, t("guest") + " "); nm.appendChild(who);
+    const sm = document.createElement("small"); sm.textContent = x.sub; nm.appendChild(sm);
+    const sc = document.createElement("span"); sc.className = "sc"; sc.textContent = x.r.km + " km";
     li.append(rk, nm, sc); list.appendChild(li);
   });
-  empty.hidden = false;
+  empty.hidden = !!rows.length;
   if (!rows.length) empty.textContent = boardTab === "all" ? t("emptyAll") : t("emptyToday");
-  else if (backend === "local") empty.textContent = t("local");
-  else empty.hidden = true;
-  if (backend === "claude" && !canWrite) { empty.hidden = false; empty.textContent = t("readonly"); }
 }
 function setTab(tab) {
   boardTab = tab;
   [["de","tabDe"],["eu","tabEu"],["all","tabAll"]].forEach(([k, id]) => $(id).setAttribute("aria-pressed", String(k === tab)));
   renderBoard();
 }
-function openBoard(open) { $("drawer").classList.toggle("open", open); $("scrim").classList.toggle("open", open); }
+function openBoard(open) { $("drawer").classList.toggle("open", open); $("scrim").classList.toggle("open", open); if (open) loadBoard(); }
 
 /* ---------- Sprache & Modus ---------- */
 function applyLang() {
@@ -1669,20 +1071,16 @@ function setBrand() {
 }
 function enter() { const p = $("panel"); p.classList.remove("enter"); void p.offsetWidth; p.classList.add("enter"); p.scrollTop = 0; }
 function chooseMode(m) {
-  if (m === "inf") {
-    S = { mode: "inf", view: "start", train: true, qids: [], places: [], idx: 0, results: [], answered: false };
-    lang = "de"; lsPatch({mode: m, lang}); setBrand(); applyLang(); buildRoute(); setTab("de"); Scene.clearSigns(); show("start"); renderStart(); return;
-  }
-  S = { mode: m, view: "start", train: false, qids: DAILY[m].qids, places: DAILY[m].places, idx: 0, results: [], answered: false };
-  lang = m === "eu" ? "en" : "de"; lsPatch({lang, mode: m});
-  setBrand(); applyLang(); buildRoute(); setTab(m);
+  S = { mode: m, view: "start", n: m === "inf" ? 6 : 7, places: m === "inf" ? [] : (SERVER && SERVER[m] ? SERVER[m].places : null), idx: 0, results: [], answered: false, q: null };
+  lang = m === "eu" ? "en" : "de"; lsPatch({ lang, mode: m });
+  setBrand(); applyLang(); buildRoute(); setTab(m === "inf" ? "de" : m);
   Scene.clearSigns();
   show("start"); renderStart();
 }
 function toModeSelect() {
   stopTimer();
-  const pg = lsGet().prog; if (pg && !pg.paused) lsPatch({prog: Object.assign({}, pg, {paused: true})});
-  S = { mode: null, view: "mode", train: false, qids: [], places: null, idx: 0, results: [], answered: false };
+  const pg = lsGet().prog; if (pg && !pg.paused) lsPatch({ prog: Object.assign({}, pg, { paused: true }) });
+  S = { mode: null, view: "mode", n: 7, places: null, idx: 0, results: [], answered: false, q: null };
   setBrand(); applyLang(); buildRoute(); Scene.place(null); Scene.cruise(60);
   $("odoKm").textContent = "0 km"; $("odoNext").textContent = "";
   show("mode");
@@ -1717,64 +1115,87 @@ function renderTiers() {
 }
 function renderStart() {
   const m = S.mode, row = $("startRow"); row.textContent = "";
+  const sw = document.createElement("button"); sw.className = "ghost"; sw.textContent = t("switchMode"); sw.onclick = toModeSelect;
+  if (!SERVER) {
+    $("startHead").textContent = t("offHead"); $("startIntro").textContent = t("offline"); $("startHint").textContent = "";
+    const b = document.createElement("button"); b.className = "cta"; b.textContent = t("retry");
+    b.onclick = async () => { b.disabled = true; if (await hello()) { if (S.mode) chooseMode(S.mode); loadBoard(); } else b.disabled = false; };
+    row.append(b, sw); return;
+  }
   if (m === "inf") {
     $("startHead").textContent = t("infHead"); $("startIntro").textContent = t("infIntro");
     Scene.cruise(60); Scene.place(null); setProgress(0, 0);
-    const best = lsGet().infBest || 0, left = (lsGet().infDeck || []).length;
-    $("startHint").textContent = (best ? t("record", {km: best}) + " " : "") + (left >= INF_N ? t("infLeft", {n: left}) : "");
+    const best = lsGet().infBest || 0;
+    $("startHint").textContent = best ? t("record", { km: best }) : "";
     const b = document.createElement("button"); b.className = "cta"; b.textContent = t("start"); b.onclick = startInfinite;
-    const sw = document.createElement("button"); sw.className = "ghost"; sw.textContent = t("switchMode"); sw.onclick = toModeSelect;
     row.append(b, sw); return;
   }
   $("startHead").textContent = m === "eu" ? t("euHead") : t("deHead");
   $("startIntro").textContent = m === "eu" ? t("euIntro") : t("deIntro");
-  const done = todayResult(m);
+  const sum = SERVER[m], done = todayResult(m);
   Scene.cruise(60);
-  if (m === "eu") Scene.place(S.places[0]); else Scene.place(null);
+  if (m === "eu" && S.places) Scene.place(S.places[0]); else Scene.place(null);
   if (done) {
     const km = kmOf(done);
     setProgress(km, m === "eu" ? 6 : 0);
-    $("startHint").textContent = m === "eu" ? t("doneEu", {km}) : t("doneDe", {km, c: cityLabel(lastCity(km)[0])});
+    $("startHint").textContent = m === "eu" ? t("doneEu", { km }) : t("doneDe", { km, c: cityLabel(lastCity(km)[0]) });
     const b1 = document.createElement("button"); b1.className = "cta"; b1.textContent = t("myRun");
-    b1.onclick = () => { S.train = false; S.qids = DAILY[m].qids; S.places = DAILY[m].places; S.results = done; buildRoute(); showResult(true); };
+    b1.onclick = () => { S.results = done; S.n = done.length; buildRoute(); showResult(true); };
     row.append(b1);
   } else {
     setProgress(0, 0);
-    $("startHint").textContent = (m === "eu" ? t("todayRoute") + S.places.map(p => cCity(CBY[p])).join(" → ") + ". " : "") + t("startHint");
-    const pg = lsGet().prog, going = pg && pg.key === dayKey(m) && pg.results && pg.results.length;
-    const b = document.createElement("button"); b.className = "cta"; b.textContent = going ? t("resume") : t("start"); b.onclick = startDaily;
+    $("startHint").textContent = (m === "eu" && S.places ? t("todayRoute") + S.places.map(p => cCity(CBY[p])).join(" → ") + ". " : "") + t("startHint");
+    const b = document.createElement("button"); b.className = "cta"; b.textContent = sum && sum.state === "going" ? t("resume") : t("start"); b.onclick = startDaily;
     row.append(b);
   }
-  const sw = document.createElement("button"); sw.className = "ghost"; sw.textContent = t("switchMode"); sw.onclick = toModeSelect;
   row.append(sw);
 }
-function saveProg(extra) { if (S.train) return; lsPatch({prog: Object.assign({key: dayKey(S.mode), results: S.results.filter(Boolean)}, extra || {})}); }
-function startDaily() {
-  Object.assign(S, { train: false, qids: DAILY[S.mode].qids, places: DAILY[S.mode].places, idx: 0, results: [], answered: false });
-  const pg = lsGet().prog;
-  if (pg && pg.key === dayKey(S.mode) && Array.isArray(pg.results)) { S.results = pg.results.slice(0, 7); S.idx = S.results.length; }
-  if (S.idx >= 7) { saveResult(S.mode, S.results); buildRoute(); showResult(true); return; }
-  buildRoute(); Scene.clearSigns(); show("game"); renderQuestion();
+function saveProg(extra) { if (S.mode === "inf") return; lsPatch({ prog: Object.assign({ key: dayKey(S.mode) }, extra || {}) }); }
+let busy = false;
+async function play(fresh) {
+  if (busy) return; busy = true;
+  const btns = [...document.querySelectorAll("#startRow button, #nextBtn")]; btns.forEach(b => { b.disabled = true; });
+  const j = await api("play", { mode: S.mode, fresh: !!fresh });
+  busy = false; btns.forEach(b => { b.disabled = false; });
+  if (j.error) { if (S.view === "start") netError($("startHint")); else netError(); return; }
+  applyState(j);
 }
-function startInfinite() {
-  const pk = drawInf();
-  Object.assign(S, { mode: "inf", train: true, qids: pk.qids, places: pk.places, idx: 0, results: [], answered: false, recordSaved: false });
-  buildRoute(); Scene.clearSigns(); show("game"); renderQuestion();
+/* Antwort des Servers anzeigen: neue Frage, Auswertung einer Frage oder Endergebnis */
+function applyState(j) {
+  S.n = j.n; S.places = j.places || S.places; S.results = j.results || [];
+  if (j.phase === "done") {
+    S.idx = S.n - 1; S.answered = true; finishRun(); return;
+  }
+  if (j.phase === "verdict") {
+    stopTimer();
+    S.idx = j.idx - 1; S.answered = true; S.last = !!j.last; S.record = !!j.record;
+    if (S.view !== "game") { buildRoute(); Scene.clearSigns(); show("game"); renderQuestionTexts(); }
+    const r = j.result; S.results[S.idx] = r;
+    $("answerInput").blur();
+    playCut(r).then(() => { if (S.view === "game" && S.results[S.idx] === r) renderVerdict(r, true); });
+    return;
+  }
+  // phase "ask": nächste Frage, die Uhr läuft auf dem Server schon
+  const fresh = S.view !== "game" || S.idx !== j.idx || S.answered;
+  S.idx = j.idx; S.q = j.q; S.answered = false; S.tries = j.tries || [];
+  deadline = Date.now() + j.left;
+  if (S.view !== "game") { buildRoute(); Scene.clearSigns(); show("game"); }
+  else if (fresh) enter();
+  saveProg({ going: true });
+  renderQuestion();
 }
-function startTraining() {
-  const pk = S.mode === "eu" ? pickEu(Math.random) : pickDe(Math.random);
-  Object.assign(S, { train: true, qids: pk.qids, places: pk.places, idx: 0, results: [], answered: false });
-  buildRoute(); Scene.clearSigns(); show("game"); renderQuestion();
-}
+function startDaily() { play(false); }
+function startInfinite() { S.results = []; S.idx = 0; play(true); }
 function renderQuestionTexts() {
-  const q = QBYID[S.qids[S.idx]];
+  const q = S.q || (S.results[S.idx] && S.results[S.idx].q);
+  if (!q) return;
+  const L = q[lang] || q.de;
   const pl = tourMode() && S.places ? S.places[S.idx] : null;
-  const cat = pl ? CBY[pl].flag + " " + cCity(CBY[pl]) + " · " + qCat(q) : qCat(q);
-  $("qCat").textContent = (S.train && S.mode !== "inf" ? t("practice") + " · " : "") + (pl ? cCity(CBY[pl]) + " · " + qCat(q) : qCat(q));
+  $("qCat").textContent = pl ? cCity(CBY[pl]) + " · " + L.cat : L.cat;
   const fl = $("qFlag"); fl.className = "qflag"; fl.textContent = "";
   if (pl) fl.textContent = CBY[pl].flag; else if (S.mode === "eu" || String(q.id).startsWith("eu-")) fl.classList.add("eu"); else fl.classList.add("de");
   { const hq = $("hudQ"); hq.textContent = ""; const sm = document.createElement("small"); sm.textContent = lang === "en" ? "Q" : "Frage"; hq.append(sm, (S.idx + 1) + "/" + QN()); }
-  $("qText").textContent = qText(q);
+  $("qText").textContent = L.text;
   $("nextBtn").textContent = S.idx === LASTQ() ? t("arrive") : t("next");
 }
 function renderQuestion() {
@@ -1783,19 +1204,16 @@ function renderQuestion() {
   for (let i = 0; i < QN(); i++) { const d = document.createElement("i"); if (i < S.idx) d.className = "done"; else if (i === S.idx) d.className = "now"; dots.appendChild(d); }
   const kmBefore = kmOf(S.results.slice(0, S.idx));
   setProgress(S.answered ? kmBefore + KM(S.results[S.idx].pts) : kmBefore, S.idx);
-  if (tourMode()) Scene.place(S.places[S.idx] || null);
+  if (tourMode()) Scene.place((S.places && S.places[S.idx]) || null);
   if (S.answered) { renderVerdict(S.results[S.idx], false); return; }
-  Scene.cruise(tourMode() && S.places[S.idx] ? 70 : 100);
-  if (S.mode === "inf" && !S.places[S.idx]) Scene.sign("A7 · ∞", t("qOf", {n: S.idx + 1, m: QN()}));
-  if (S.mode === "de") { const n = nextCity(shownKm); Scene.sign(t("sign1", {n: S.idx + 1}), n ? cityLabel(n[0]) + " " + (n[1] - shownKm) + " km" : cityLabel("München")); }
+  Scene.cruise(tourMode() && S.places && S.places[S.idx] ? 70 : 100);
+  if (S.mode === "inf" && !(S.places && S.places[S.idx])) Scene.sign("A7 · ∞", t("qOf", { n: S.idx + 1, m: QN() }));
+  if (S.mode === "de") { const n = nextCity(shownKm); Scene.sign(t("sign1", { n: S.idx + 1 }), n ? cityLabel(n[0]) + " " + (n[1] - shownKm) + " km" : cityLabel("München")); }
   $("askBox").hidden = false; $("verdictBox").hidden = true; $("vGame").classList.remove("answered");
-  S.tries = []; $("tryMsg").textContent = "";
+  $("tryMsg").textContent = S.tries && S.tries.length ? t("triedLbl") + S.tries.join(", ") : "";
   const inp = $("answerInput"); inp.value = "";
-  setTimeout(() => inp.focus({preventScroll: true}), 30);
-  const pg = lsGet().prog;
-  const dl = !S.train && pg && pg.key === dayKey(S.mode) && pg.qIdx === S.idx && pg.deadline ? pg.deadline : Date.now() + SECONDS * 1000;
-  saveProg({qIdx: S.idx, deadline: dl});
-  startTimer(dl);
+  setTimeout(() => inp.focus({ preventScroll: true }), 30);
+  startTimer(deadline);
 }
 function startTimer(dl) {
   stopTimer();
@@ -1803,72 +1221,43 @@ function startTimer(dl) {
   const bar = $("timerBar"), box = $("timer"), tl = $("timeLeft");
   const tick = () => {
     const left = Math.max(0, deadline - Date.now());
-    bar.style.transform = "scaleX(" + (left / (SECONDS * 1000)).toFixed(4) + ")";
+    bar.style.transform = "scaleX(" + Math.min(1, left / (SECONDS * 1000)).toFixed(4) + ")";
     const low = left < 8000; if (box.classList.contains("low") !== low) box.classList.toggle("low", low);
     const sec = Math.ceil(left / 1000); if (sec <= 5 && sec > 0 && sec !== S.lastTick) { S.lastTick = sec; Sound.tick(); }
-    const txt = t("secs", {n: Math.ceil(left / 1000)}); if (tl.textContent !== txt) tl.textContent = txt;
-    if (left <= 0 && !S.checking) { stopTimer(); submit($("answerInput").value, true); }
+    const txt = t("secs", { n: Math.ceil(left / 1000) }); if (tl.textContent !== txt) tl.textContent = txt;
+    if (left <= 0 && !S.checking) { stopTimer(); submit("", true); }
   };
   tick(); timer = setInterval(tick, 200);
 }
 function stopTimer() { if (timer) clearInterval(timer); timer = null; }
-/* KI-Schiedsrichter: unbekannte Antworten auf der eigenen Seite kurz prüfen lassen (Cloudflare Workers AI, /api/check).
-   true = richtig, false = falsch, null = keine Entscheidung (dann gilt die Antwort wie bisher als falsch) */
-const kiSeen = {};
-/* geschätzter Anteil (in %) der Leute, die eine KI-bestätigte Antwort nennen würden; ohne Schätzung: episch */
-const kiPct = {};
-function kiP(qid, answer) { const p = kiPct[qid + "|" + norm(answer)]; return typeof p === "number" && isFinite(p) ? Math.min(3, Math.max(0.02, p)) : 0.2; }
-function kiCheck(qid, answer) {
-  const k = qid + "|" + norm(answer);
-  if (k in kiSeen) return Promise.resolve(kiSeen[k]);
-  if (!ownSite || location.hostname === "localhost") return Promise.resolve(null);
-  const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
-  const t = setTimeout(() => ctl && ctl.abort(), 6000);
-  return fetch("/api/check", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({q: qid, a: answer.slice(0, 60)}), signal: ctl ? ctl.signal : undefined})
-    .then(r => r.ok ? r.json() : {ok: null}).then(j => { const v = j && typeof j.ok === "boolean" ? j.ok : null; if (v !== null) kiSeen[k] = v; if (v && typeof j.p === "number") kiPct[k] = j.p; return v; })
-    .catch(() => null).finally(() => clearTimeout(t));
-}
-function submit(input, timedOut) {
-  if (S.answered || S.view !== "game") return;
-  const q = QBYID[S.qids[S.idx]];
-  let a = match(q, input);
+/* Antwort an den Server schicken. Er prüft gegen die Liste, fragt bei Bedarf den KI-Schiedsrichter und misst die Zeit. */
+async function submit(input, timedOut) {
+  if (S.answered || S.view !== "game" || S.checking) return;
   const typed = String(input || "").trim();
-  S.tries = S.tries || [];
-  if (!a && typed && !timedOut) {
-    if (S.checking) return;
-    const already = S.tries.some(x => norm(x) === norm(typed));
-    if (already || norm(typed).length < 2) { wrongTry(typed); return; }
-    S.checking = true; const idx = S.idx, t0 = Date.now();
-    $("tryMsg").textContent = t("checking");
-    kiCheck(q.id, typed).then(ok => {
-      S.checking = false;
-      // Prüfzeit nicht von den 30 Sekunden abziehen
-      if (!S.answered && S.idx === idx && timer) { deadline += Date.now() - t0; if (!S.train) saveProg({qIdx: S.idx, deadline}); }
-      if (S.answered || S.view !== "game" || S.idx !== idx) return;
-      if (ok === true) {
-        const nm = typed.charAt(0).toUpperCase() + typed.slice(1);
-        const extra = { name: nm, keys: [norm(typed), norm2(typed)].filter(Boolean), words: [], p: kiP(q.id, typed), wiki: true, ki: true };   // Seltenheit schätzt die KI mit
-        q.answers.push(extra);
-        submit(typed, false);
-      } else { $("tryMsg").textContent = ""; wrongTry(typed); }
-    });
+  const k = norm(typed);
+  if (typed && !timedOut && (S.tries || []).some(x => norm(x) === k)) { wrongTry(typed, true); return; }
+  S.checking = true;
+  const slow = setTimeout(() => { if (S.checking) $("tryMsg").textContent = t("checking"); }, 450);
+  const j = await api(typed && !timedOut ? "answer" : "pass", { mode: S.mode, a: typed });
+  clearTimeout(slow); S.checking = false;
+  if (S.answered || S.view !== "game") return;
+  if (j.error) {
+    if (j.error === "state") { play(false); return; }
+    netError(); if (timedOut) setTimeout(() => submit("", true), 2500); return;
+  }
+  if (j.phase === "ask") {
+    deadline = Date.now() + j.left; S.tries = j.tries || S.tries;
+    if (j.wrong) wrongTry(j.wrong, j.dup); else $("tryMsg").textContent = "";
+    if (!timer) startTimer(deadline);
     return;
   }
-  const r = { qid: q.id, input: typed || (S.tries.length ? S.tries[S.tries.length - 1] : ""), name: a ? a.name : null, p: a ? a.p : null, pts: a ? tierOf(a.p).pts : 0, timedOut: !!timedOut, tries: S.tries.slice() };
-  if (a && a.ki) r.ki = true;
-  stopTimer();
-  S.results[S.idx] = r; S.answered = true;
-  saveProg({});
-  $("answerInput").blur();
-  playCut(r).then(() => { if (S.view === "game" && S.results[S.idx] === r) renderVerdict(r, true); });
+  applyState(j);
 }
-function wrongTry(typed) {
-  const inp = $("answerInput"), k = norm(typed);
-  const dup = S.tries.some(x => norm(x) === k);
-  if (!dup) S.tries.push(typed);
+function wrongTry(typed, dup) {
+  const inp = $("answerInput");
   Sound.buzz();
-  $("tryMsg").textContent = dup ? t("already", {x: typed}) : t("tryAgain", {x: typed});
-  inp.value = ""; inp.focus({preventScroll: true});
+  $("tryMsg").textContent = dup ? t("already", { x: typed }) : t("tryAgain", { x: typed });
+  inp.value = ""; inp.focus({ preventScroll: true });
   inp.classList.remove("shake"); void inp.offsetWidth; if (!reduceMotion) inp.classList.add("shake");
   Scene.cruise(25);
   setTimeout(() => { if (!S.answered && S.view === "game") Scene.cruise(S.mode === "eu" ? 70 : 100); }, 800);
@@ -1954,7 +1343,6 @@ function burst(kind) {
   setTimeout(() => { if (box) box.textContent = ""; }, 1300);
 }
 function renderVerdict(r, animate) {
-  const q = QBYID[r.qid];
   $("askBox").hidden = true; $("verdictBox").hidden = false; $("vGame").classList.add("answered");
   const before = kmOf(S.results.slice(0, S.idx)), after = before + KM(r.pts);
   const b = $("badge"), vb = $("verdictBox"), card = $("kmCard");
@@ -1963,8 +1351,8 @@ function renderVerdict(r, animate) {
     const x = tierByPts(r.pts) || tierOf(r.p);
     vb.style.setProperty("--tc", x.css); b.style.setProperty("--tc", x.css); b.classList.add("t-" + x.key);
     $("bTier").textContent = tName(x);
-    $("vHead").textContent = (x.key === "legend" ? t("blitz") : "") + r.name + (r.input && norm(r.name) !== norm(r.input) ? t("recog", {x: r.input}) : "");
-    $("vSub").textContent = r.p != null ? t("ofPlayers", {p: fmtP(r.p)}) : "";
+    $("vHead").textContent = (x.key === "legend" ? t("blitz") : "") + r.name + (r.input && norm(r.name) !== norm(r.input) ? t("recog", { x: r.input }) : "");
+    $("vSub").textContent = r.p != null ? t("ofPlayers", { p: fmtP(r.p) }) : "";
     card.classList.remove("zero");
     countUp($("bKm"), animate ? 0 : KM(r.pts), KM(r.pts), 900, v => "+" + v + " km");
     $("bKmh").textContent = t("bonus") + " · " + x.kmh + " km/h";
@@ -1972,82 +1360,89 @@ function renderVerdict(r, animate) {
   } else {
     vb.style.setProperty("--tc", "var(--t-common)"); b.style.removeProperty("--tc"); b.classList.add("none");
     $("bTier").textContent = r.timedOut ? t("bTime") : (r.tries && r.tries.length ? t("bPass") : (r.input ? t("bWrong") : t("bPass")));
-    $("vHead").textContent = r.timedOut ? t("timeHead") : (r.input && !(r.tries && r.tries.length) ? t("wrongHead", {x: r.input}) : t("passHead"));
-    const top = q.answers.slice().sort((x, y) => y.p - x.p)[0];
-    $("vSub").textContent = (r.tries && r.tries.length ? t("triedLbl") + r.tries.join(", ") + ". " : "") + t("topWas", {x: top.name});
+    $("vHead").textContent = r.timedOut ? t("timeHead") : (r.input && !(r.tries && r.tries.length) ? t("wrongHead", { x: r.input }) : t("passHead"));
+    $("vSub").textContent = (r.tries && r.tries.length ? t("triedLbl") + r.tries.join(", ") + ". " : "") + (r.top ? t("topWas", { x: r.top }) : "");
     card.classList.add("zero"); $("bKm").textContent = "0 km"; $("bKmh").textContent = t("noBonus");
   }
   if (animate) { void b.offsetWidth; b.classList.add("pop"); }
   setTimeout(() => setProgress(after, tourMode() ? S.idx + 1 : 0), animate ? 350 : 0);
   $("nextBtn").textContent = S.idx === LASTQ() ? t("arrive") : t("next");
-  setTimeout(() => $("nextBtn").focus({preventScroll: true}), 30);
+  setTimeout(() => $("nextBtn").focus({ preventScroll: true }), 30);
 }
 function next() {
-  if (S.idx < LASTQ()) { S.idx++; S.answered = false; enter(); renderQuestion(); return; }
+  if (S.idx < LASTQ() && !S.last) { play(false); return; }
+  finishRun();
+}
+/* Fahrt fertig: Ergebnis zeigen, Stand und Rangliste neu holen */
+function finishRun() {
   S.garBefore = garageKm();
-  if (!S.train) saveResult(S.mode, S.results);
+  if (S.mode === "inf") { const km = kmOf(S.results); lsPatch({ infKm: (lsGet().infKm || 0) + km, infBest: Math.max(lsGet().infBest || 0, km) }); }
+  else {
+    const h = lsGet().history || {}; h[dayKey(S.mode)] = { km: kmOf(S.results) }; lsPatch({ history: h, prog: null });
+    if (SERVER && SERVER[S.mode]) SERVER[S.mode] = Object.assign({}, SERVER[S.mode], { state: "done", results: S.results, km: kmOf(S.results) });
+  }
   showResult(true);
+  loadBoard();
 }
 function resultSummary() {
   const km = kmOf(S.results), c = lastCity(km), eu = S.mode === "eu";
   const right = S.results.filter(r => r.pts > 0).length;
   const counts = TIERS.map(x => S.results.filter(r => r.pts > 0 && tierByPts(r.pts) === x).length);
   const wrong = S.results.filter(r => r.pts === 0).length;
-  const where = (eu || S.mode === "inf") ? t("correctN", {n: right, m: QN()}) : (km >= ROUTE_MAX ? t("allWay") : t("reached", {c: cityLabel(c[0])}));
+  const where = (eu || S.mode === "inf") ? t("correctN", { n: right, m: QN() }) : (km >= ROUTE_MAX ? t("allWay") : t("reached", { c: cityLabel(c[0]) }));
   const head = S.mode === "inf" ? "Brummo " + t("mInf") + " ∞" : "Brummo " + (eu ? t("mEu") : t("mDe")) + " · " + (lang === "en" ? "Day " : "Tag ") + roundNo;
   return { km, c, eu, right, counts, wrong, where, head };
 }
-/* Vergleich mit allen Spielern: heute und alle Tage zusammengerechnet */
+/* Vergleich mit allen Spielern: rechnet der Server */
 function standing() {
-  if (S.train || backend === "local") return null;
-  const key = dayKey(S.mode), mine = kmOf(S.results);
-  const others = players.filter(p => p.id !== myId && p.tage && p.tage[key]).map(p => entryKm(p.tage[key]));
-  const totals = players.map(p => ({ id: p.id, km: Object.values(p.tage || {}).reduce((s, e) => s + entryKm(e), 0) }));
-  const meTotal = Math.max(mine, (totals.find(x => x.id === myId) || {}).km || 0);
-  const otherTotals = totals.filter(x => x.id !== myId && x.km > 0).map(x => x.km);
-  const pct = (arr, v) => arr.length ? Math.round(100 * arr.filter(k => k < v).length / arr.length) : null;
-  return {
-    n: others.length + 1, rank: others.filter(k => k > mine).length + 1, pct: pct(others, mine),
-    totalKm: meTotal, totalN: otherTotals.length + 1, totalRank: otherTotals.filter(k => k > meTotal).length + 1, totalPct: pct(otherTotals, meTotal)
-  };
+  if (S.mode === "inf" || !BOARD || !BOARD.me) return null;
+  const d = BOARD.me[S.mode], a = BOARD.me.all;
+  if (!d) return null;
+  return { n: d.n, rank: d.rank, pct: d.pct, totalKm: a ? a.km : kmOf(S.results), totalN: a ? a.n : 1, totalRank: a ? a.rank : 1, totalPct: a ? a.pct : null };
 }
 function renderRank(animate) {
   const box = $("resRank"); if (!box || S.view !== "result") return;
   box.textContent = "";
   if (S.mode === "inf") {
     const d = document.createElement("div"); d.className = "rk-main";
-    const b = document.createElement("b"); b.textContent = S.isRecord ? "🏆 " + t("newRecord") : t("record", {km: lsGet().infBest || 0}).replace(/^.*: /, "");
-    const sp = document.createElement("span"); sp.textContent = S.isRecord ? kmOf(S.results) + " km" : (lang === "en" ? "your endless record" : "dein Endlos-Rekord");
+    const b = document.createElement("b"); b.textContent = S.record ? "🏆 " + t("newRecord") : t("record", { km: lsGet().infBest || 0 }).replace(/^.*: /, "");
+    const sp = document.createElement("span"); sp.textContent = S.record ? kmOf(S.results) + " km" : (lang === "en" ? "your endless record" : "dein Endlos-Rekord");
     d.append(b, sp); box.appendChild(d); return;
   }
-  if (S.train) return;
   const st = standing();
   const sub = (txt) => { const d = document.createElement("div"); d.className = "rk-sub"; d.textContent = txt; box.appendChild(d); };
-  if (!st) { sub(t("noShared")); return; }
+  if (!st) { sub(t(BOARD ? "noShared" : "loading")); return; }
   if (st.pct === null) { sub(t("fewPlayers")); }
   else {
     const m = document.createElement("div"); m.className = "rk-main";
     const b = document.createElement("b"); b.textContent = (st.rank === 1 ? "🏆 " : "") + (lang === "en" ? "Better than " : "Besser als ") + st.pct + " %";
     const sp = document.createElement("span");
-    sp.textContent = (lang === "en" ? "of today's players · " : "der Spieler heute · ") + t("rankOf", {r: st.rank, n: st.n});
+    sp.textContent = (lang === "en" ? "of today's players · " : "der Spieler heute · ") + t("rankOf", { r: st.rank, n: st.n });
     m.append(b, sp); box.appendChild(m);
     const bar = document.createElement("div"); bar.className = "rk-bar"; const fill = document.createElement("i"); bar.appendChild(fill); box.appendChild(bar);
     requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = st.pct + "%"; }));
   }
-  sub(st.totalPct === null ? t("allTimeSolo", {km: st.totalKm}) : t("allTimeRank", {km: st.totalKm, p: st.totalPct, r: st.totalRank, n: st.totalN}));
+  sub(st.totalPct === null ? t("allTimeSolo", { km: st.totalKm }) : t("allTimeRank", { km: st.totalKm, p: st.totalPct, r: st.totalRank, n: st.totalN }));
+  if (S.view === "result") $("shareText").textContent = shareTextOf();
+}
+function shareTextOf() {
+  const R = resultSummary(), { km, c, eu } = R, inf = S.mode === "inf";
+  const tallyTxt = TIERS.slice().reverse().filter(x => R.counts[x.i]).map(x => R.counts[x.i] + "× " + tName(x)).concat(R.wrong ? [R.wrong + "× " + t("bWrong")] : []).join(" · ");
+  const st0 = standing(), pctLine = st0 && st0.pct !== null ? "\n" + (lang === "en" ? "Better than " : "Besser als ") + st0.pct + " % " + (lang === "en" ? "of players" : "der Spieler") : "";
+  return R.head + pctLine + "\n" + km + " km · " + ((eu || inf) ? t("correctN", { n: R.right, m: QN() }) : (lang === "en" ? "to " : "bis ") + cityLabel(km >= ROUTE_MAX ? "München" : c[0])) + "\n" + tallyTxt + (CFG.publicUrl ? "\n" + CFG.publicUrl : "");
 }
 function showResult(animate) {
+  stopTimer();
   show("result");
   const R = resultSummary(), { km, c, eu } = R, inf = S.mode === "inf";
   setProgress(km, LASTQ());
-  if (inf && !S.recordSaved) { S.recordSaved = true; logEndless(S.results); const l0 = lsGet(), best = l0.infBest || 0; S.isRecord = km > best; lsPatch({infKm: (l0.infKm || 0) + km}); if (km > best) lsPatch({infBest: km}); }
   const un = $("resUnlock"); un.hidden = true;
   if (S.garBefore != null) { const now = garageKm(), fresh = CARS.filter(c => c.km > S.garBefore && c.km <= now); S.garBefore = null;
-    if (fresh.length) { const c = fresh[fresh.length - 1]; un.textContent = t("unlocked", {c: carName(c)}); un.hidden = false; un.onclick = () => openGarage(true, c.id); } }
+    if (fresh.length) { const c = fresh[fresh.length - 1]; un.textContent = t("unlocked", { c: carName(c) }); un.hidden = false; un.onclick = () => openGarage(true, c.id); } }
   if (animate) {
     Scene.cruise(eu || inf ? 30 : (km >= ROUTE_MAX ? 0 : 40));
-    if (inf) Scene.place(S.places[LASTQ()] || null);
-    else if (eu) Scene.place(S.places[6]);
+    if (inf) Scene.place((S.places && S.places[LASTQ()]) || null);
+    else if (eu) Scene.place(S.places ? S.places[6] : null);
     else Scene.sign(km >= ROUTE_MAX ? cityLabel("München").toUpperCase() : cityLabel(c[0]).toUpperCase(), km >= ROUTE_MAX ? t("goalSign") : t("endHere"));
     if (km >= 500) setTimeout(() => Scene.celebrate(km >= 650 ? "legend" : "epic"), 400);
   }
@@ -2060,8 +1455,7 @@ function showResult(animate) {
   else num.textContent = km;
   $("resRight").textContent = R.right + "/" + QN(); $("hudQ").textContent = "";
   if (eu || inf) $("resWhere").textContent = R.where;
-  else { const n = nextCity(km); $("resWhere").textContent = R.where + (km < ROUTE_MAX && n ? t("missing", {c: cityLabel(n[0]), km: n[1] - km}) : ""); }
-  // Kacheln
+  else { const n = nextCity(km); $("resWhere").textContent = R.where + (km < ROUTE_MAX && n ? t("missing", { c: cityLabel(n[0]), km: n[1] - km }) : ""); }
   const tiles = $("resTiles"); tiles.textContent = ""; tiles.style.gridTemplateColumns = "repeat(" + QN() + ", minmax(0, 1fr))";
   S.results.forEach((r, i) => {
     const x = r.pts > 0 ? tierByPts(r.pts) : null;
@@ -2075,24 +1469,21 @@ function showResult(animate) {
     const tt = document.createElement("span"); tt.className = "tt"; tt.textContent = x ? tName(x) : t("bWrong");
     d.append(top, k, tt); tiles.appendChild(d);
   });
-  // Zusammenfassung nach Stufen
   const tally = $("resTally"); tally.textContent = "";
   TIERS.slice().reverse().forEach(x => { const n = R.counts[x.i]; if (!n) return; const s = document.createElement("span"); const dot = document.createElement("i"); dot.style.setProperty("--tc", TIER_RGB[x.key]); s.append(dot, n + "× " + tName(x)); tally.appendChild(s); });
   if (R.wrong) { const s = document.createElement("span"); const dot = document.createElement("i"); dot.style.setProperty("--tc", "#ff6a00"); s.append(dot, R.wrong + "× " + t("bWrong")); tally.appendChild(s); }
   renderRows(); renderRank(animate);
   $("againBtn").hidden = !inf;
-  const tallyTxt = TIERS.slice().reverse().filter(x => R.counts[x.i]).map(x => R.counts[x.i] + "× " + tName(x)).concat(R.wrong ? [R.wrong + "× " + t("bWrong")] : []).join(" · ");
-  const st0 = standing(), pctLine = st0 && st0.pct !== null ? "\n" + (lang === "en" ? "Better than " : "Besser als ") + st0.pct + " % " + (lang === "en" ? "of players" : "der Spieler") : "";
-  $("shareText").textContent = R.head + pctLine + "\n" + km + " km · " + ((eu || inf) ? t("correctN", {n: R.right, m: QN()}) : (lang === "en" ? "to " : "bis ") + cityLabel(km >= ROUTE_MAX ? "München" : c[0])) + "\n" + tallyTxt + (CFG.publicUrl ? "\n" + CFG.publicUrl : "");
+  $("shareText").textContent = shareTextOf();
   $("copyToast").textContent = "";
 }
 function renderRows() {
   if (S.view !== "result") return;
   const ol = $("resRows"); ol.textContent = "";
   S.results.forEach((r, i) => {
-    const q = QBYID[r.qid], x = r.pts > 0 ? tierByPts(r.pts) : null;
+    const x = r.pts > 0 ? tierByPts(r.pts) : null, L = r.q ? (r.q[lang] || r.q.de) : { text: "" };
     const li = document.createElement("li"); li.className = "ans"; li.style.setProperty("--tc", x ? TIER_RGB[x.key] : "#ff6a00");
-    const aq = document.createElement("div"); aq.className = "aq"; aq.textContent = (i + 1) + " · " + qText(q);
+    const aq = document.createElement("div"); aq.className = "aq"; aq.textContent = (i + 1) + " · " + L.text;
     const aa = document.createElement("div"); aa.className = "aa" + (r.name ? "" : " miss");
     aa.textContent = r.name || (r.tries && r.tries.length ? r.tries.join(", ") : (r.input || "—"));
     const ar = document.createElement("div"); ar.className = "ar";
@@ -2101,6 +1492,7 @@ function renderRows() {
     const akm = document.createElement("span"); akm.className = "akm"; akm.textContent = (x ? "+" : "") + KM(r.pts) + " km";
     ar.append(pill, akm);
     li.append(aq, aa, ar);
+    if (!r.name && r.top) { const f = document.createElement("div"); f.className = "friends"; f.textContent = t("topWas", { x: r.top }); li.appendChild(f); }
     ol.appendChild(li);
   });
 }
@@ -2221,18 +1613,15 @@ $("shareBtn").onclick = async () => {
 $("tabDe").onclick = () => setTab("de");
 $("tabEu").onclick = () => setTab("eu");
 $("tabAll").onclick = () => setTab("all");
-$("nickForm").addEventListener("submit", e => {
+$("nickForm").addEventListener("submit", async e => {
   e.preventDefault();
-  const v = $("nickInput").value.trim().slice(0, 24);
+  const v = $("nickInput").value.replace(/\s+/g, " ").trim().slice(0, 20);
   if (!v) return;
-  lsPatch({nick: v});
-  if (backend === "claude" && db && myId && canWrite) {
-    const doc = Object.assign({}, myDoc || {}, {name: v});
-    if (!doc.tage) doc.tage = {};
-    myDoc = doc; writeMyDoc(doc);
-  } else if (backend === "local") players = localPlayers();
-  renderBoard(); nickUi();
-  $("nickToast").textContent = t("savedAs", {x: v});
+  const j = await api("name", { name: v });
+  if (j.error) { $("nickToast").textContent = t(j.error === "taken" ? "nickTaken" : j.error === "limit" ? "nickLimit" : j.error === "invalid" ? "nickBad" : "netErr"); return; }
+  lsPatch({ nick: j.name }); nickEditing = false;
+  nickUi(); loadBoard();
+  $("nickToast").textContent = t("savedAs", { x: j.name });
 });
 /* Name einmal speichern, dann nur noch anzeigen (bleibt im Browser gespeichert, auch für die nächsten Tage) */
 var nickLocked = false, nickEditing = false;
@@ -2242,7 +1631,6 @@ function nickUi() {
   if (show) { const b = document.createElement("b"); b.textContent = n; $("nickShowTxt").replaceChildren(t("nickAs") + " ", b); }
 }
 $("nickEdit").onclick = () => { nickEditing = true; $("nickToast").textContent = ""; nickUi(); $("nickInput").value = myName(); $("nickInput").focus(); };
-$("nickForm").addEventListener("submit", () => { if ($("nickInput").value.trim()) nickEditing = false; nickUi(); });
 
 /* ---------- Countdown bis 0:00 Uhr (deutsche Zeit) ---------- */
 function msToMidnight() { const b = berlinParts(); const sec = new Date().getSeconds(); return Math.max(0, ((24 - b.hour) * 3600 - sec) * 1000); }
@@ -2288,9 +1676,8 @@ const CARS = [
 ];
 const carName = c => lang === "en" ? c.en : c.de;
 function garageKm() {
-  const l = lsGet(), hist = Object.values(l.history || {}).reduce((a, e) => a + entryKm(e), 0);
-  const doc = myDoc && myDoc.tage ? Object.values(myDoc.tage).reduce((a, e) => a + entryKm(e), 0) : 0;
-  return Math.max(hist, doc) + (l.infKm || 0);
+  const l = lsGet(), hist = Object.values(l.history || {}).reduce((a, e) => a + (e && +e.km || 0), 0);
+  return Math.max(hist, SERVER ? SERVER.total : 0) + Math.max(l.infKm || 0, SERVER && SERVER.inf ? SERVER.inf.km : 0);
 }
 function currentCar() { const id = lsGet().car, c = CARS.find(x => x.id === id); return c && c.km <= garageKm() ? c.id : "classic"; }
 function renderGarage(focusId) {
@@ -2327,36 +1714,25 @@ if (saved0.nick) $("nickInput").value = saved0.nick;
 nickUi();
 Scene.start();
 Scene.setCar(currentCar());
-window.__vollgas = { match, QBYID, rotation, famOf, DE_IDS, EU_IDS, Scene, qText, qCat, setLang, get S() { return S; }, showResult, garageKm, currentCar };
+window.__vollgas = { Scene, setLang, get S() { return S; }, showResult, garageKm, currentCar };
 
 /* Neu geladen oder App vom Handy beendet: angefangene Tagesfahrt direkt fortsetzen */
 function resumeRun() {
-  try {
-    const st = lsGet(), pg = st.prog;
-    if (!pg || pg.paused || (pg.qIdx == null && !(Array.isArray(pg.results) && pg.results.length))) return false;
-    const m = pg.key === dayKey("de") ? "de" : pg.key === dayKey("eu") ? "eu" : null;
-    if (!m || todayResult(m) || !DAILY[m]) return false;
-    const keep = st.lang;
-    chooseMode(m);
-    if (keep && keep !== lang) { lang = keep; lsPatch({lang}); applyLang(); }
-    startDaily();
-    return S.view === "game" || S.view === "result";
-  } catch (e) { console.warn(e); return false; }
+  const pg = lsGet().prog;
+  if (!pg || pg.paused || !SERVER) return false;
+  const m = pg.key === dayKey("de") ? "de" : pg.key === dayKey("eu") ? "eu" : null;
+  if (!m || !SERVER[m] || SERVER[m].state !== "going") return false;
+  const keep = lsGet().lang;
+  chooseMode(m);
+  if (keep && keep !== lang) { lang = keep; lsPatch({ lang }); applyLang(); }
+  startDaily();
+  return true;
 }
-function boot(saved) {
-  if (saved && saved.S && saved.day === TODAY && saved.S.mode) {
-    S = saved.S; lang = saved.lang || lang;
-    setBrand(); applyLang(); buildRoute(); setTab(S.mode); show(S.view);
-    if (S.view === "game") renderQuestion(); else if (S.view === "result") showResult(true); else renderStart();
-  } else if (resumeRun()) {
-    renderBoard();
-  } else {
-    setBrand(); applyLang(); buildRoute(); show("mode"); Scene.cruise(60); Scene.sign("A7 · HAMBURG", (lang === "en" ? "Munich" : "München") + " 770 km");
-    renderBoard();
-  }
-  initShared();
+async function boot() {
+  setBrand(); applyLang(); buildRoute(); show("mode"); Scene.cruise(60); Scene.sign("A7 · HAMBURG", (lang === "en" ? "Munich" : "München") + " 770 km");
+  renderBoard(); showLegal();
+  if (await hello()) { if (!resumeRun()) { if (S.view === "start") renderStart(); } loadBoard(); setInterval(loadBoard, 60000); }
+  else { boardMsg = "unreach"; renderBoard(); if (S.view === "start") renderStart(); }
 }
-const hot = window.claude && window.claude.hot;
-if (hot && typeof hot.snapshot === "function") hot.snapshot(() => ({S, day: TODAY, lang}));
-if (hot && typeof hot.ready === "function") hot.ready(boot); else boot(hot && hot.data ? hot.data : {});
+boot();
 })();
