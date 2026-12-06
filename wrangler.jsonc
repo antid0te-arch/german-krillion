@@ -1,5 +1,6 @@
 // Cloudflare Worker: liefert den bereinigten Ordner dist/ aus (Header aus dist/_headers)
-// und beantwortet /api/check (KI-Schiedsrichter mit dem Gratis-Kontingent von Workers AI).
+// und leitet /api/* an den Spiel-Server weiter (Durable Object „Hub“ mit eigener SQLite-Datenbank).
+// Der Spiel-Server prüft alle Antworten, misst die Zeit und führt die Rangliste. KI-Schiedsrichter: Workers AI (Gratis-Kontingent).
 {
   "name": "german-krillion",
   "main": "worker/index.js",
@@ -13,8 +14,10 @@
   },
   "ai": { "binding": "AI" },
   "ratelimits": [
-    { "name": "LIMITER", "namespace_id": "1001", "simple": { "limit": 20, "period": 60 } }
+    { "name": "LIMITER", "namespace_id": "1001", "simple": { "limit": 120, "period": 60 } }
   ],
+  "durable_objects": { "bindings": [ { "name": "HUB", "class_name": "Hub" } ] },
+  "migrations": [ { "tag": "v1", "new_sqlite_classes": ["Hub"] } ],
   "workers_dev": false,
   "preview_urls": false
 }

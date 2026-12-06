@@ -28,8 +28,10 @@ Retro-Roadtrip-Stil: Karten im Papier-Look (`--card` #F7EBD4), Text `--ink` #142
 | `build.py` | baut aus `src/` die fertigen Seiten: `python3 build.py` |
 | `index.html` | öffentliche Webseite (GitHub Pages) |
 | `vollgas.html` | Version für die Claude-Seite |
-| `config.js` | Einstellungen der Webseite (Supabase-Rangliste, Adresse) |
-| `supabase/setup.sql` | Datenbank für die öffentliche Rangliste |
+| `config.js` | Einstellungen der Webseite (Adresse im Teilen-Text) |
+| `worker/hub.js` | Spiel-Server: prüft Antworten, misst die Zeit, führt die Rangliste (Durable Object mit SQLite) |
+| `worker/engine.js` | von `build.py` erzeugt: Fragen, Antworten und Erkennung, nur auf dem Server |
+| `supabase/abschalten.sql` | sperrt die alte Supabase-Rangliste (wird nicht mehr gebraucht) |
 | `impressum.html`, `datenschutz.html` | **Vorlagen**, vor dem Veröffentlichen ausfüllen |
 
 Neue Fragen: in einer der `src/data-*.js`-Dateien eintragen (zuletzt `src/data-n3-*.js`), englische Texte in `src/data-n3-en.js` bzw. `DE_N3_EN`, Themengruppe in `TOPICS` in `src/app.js`,
@@ -37,15 +39,12 @@ Format `"Antwort|Alias|Alias:geschätzte Prozent"`, dann `python3 build.py`.
 
 ## Veröffentlichen
 
-1. **Webseite (GitHub Pages):** Im Repo unter *Settings → Pages → Build and deployment* „Deploy from a branch“
-   wählen, als Branch `claude/amazing-pascal-g1qlzv` (oder nach dem Mergen `main`) und Ordner `/ (root)`, dann *Save*.
-   Nach ein bis zwei Minuten läuft das Spiel unter `https://<benutzername>.github.io/<repo-name>/`.
-   Bei einem kostenlosen GitHub-Konto muss das Repo dafür öffentlich sein.
-   **Als App installieren:** Die Webseite ist eine installierbare Web-App (Manifest, Symbole, Offline-Speicher).
-   In Chrome/Edge/Android erscheint im Spiel der Knopf „App installieren“, auf dem iPhone über Safari → Teilen → „Zum Home-Bildschirm“.
-2. **Öffentliche Rangliste (optional):** Kostenloses Projekt auf supabase.com anlegen, im *SQL Editor*
-   den Inhalt von `supabase/setup.sql` ausführen, dann in `config.js` die Projekt-URL und den
-   „anon public“-Schlüssel eintragen. Ohne das zeigt die Rangliste nur die eigenen Fahrten auf dem Gerät.
+1. **Cloudflare Worker:** `wrangler.jsonc` beschreibt alles: Webseite aus `dist/`, Spiel-Server (Durable Object `Hub`
+   mit eigener SQLite-Datenbank), KI-Schiedsrichter (Workers AI) und Zugriffsbegrenzung. Vorher `python3 build.py` laufen lassen.
+   Optional in Cloudflare unter *Settings → Variables and Secrets* ein Geheimnis `ADMIN_TOKEN` anlegen:
+   Damit lassen sich alle abgegebenen Antworten über `/api/admin/log` abrufen, um die Listen zu verbessern.
+   **Als App installieren:** Die Webseite ist eine installierbare Web-App (Manifest, Symbole).
+2. **Repo privat halten:** Alle Antworten stehen im Quellcode. Ist das Repo öffentlich, kann sie jeder nachlesen.
 3. **Rechtliches:** Für eine öffentliche Seite in Deutschland `impressum.html` und `datenschutz.html`
    mit echten Angaben ausfüllen und am besten prüfen lassen.
 

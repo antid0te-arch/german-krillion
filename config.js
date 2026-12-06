@@ -1,9 +1,5 @@
-// Einstellungen für die öffentliche Webseite (index.html).
-// Für die öffentliche Rangliste: Supabase-Projekt anlegen, supabase/setup.sql ausführen
-// und hier die Projekt-URL und den "anon public" Schlüssel eintragen (der darf öffentlich sein).
-// Leer lassen = Rangliste nur auf dem eigenen Gerät.
+// Einstellungen für die öffentliche Webseite.
+// Fragen, Antworten und Rangliste kommen vom eigenen Spiel-Server (/api, siehe worker/hub.js).
 window.VOLLGAS_CONFIG = {
-  supabaseUrl: "https://hepxmkotnuebfmkzpqxu.supabase.co",
-  supabaseKey: "sb_publishable_edTDHRVsL8Q3o4zqz2PIkg_tc1TAee2",   // öffentlicher Schlüssel (darf im Code stehen)
   publicUrl: "https://brummo.de"   // Adresse im Teilen-Text
 };
