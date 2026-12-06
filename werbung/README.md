@@ -1,4 +1,4 @@
-# Vollgas-Werbung (TikTok, 9:16)
+# Brummo-Werbung (TikTok, 9:16)
 
 Stil: übertriebene Spielzeug-Werbung aus den 90ern. Schreiender Ansager, Schnitt alle ein bis zwei Sekunden,
 Blitze, Wackeln, Schriften, die reinknallen, und ein Videokassetten-Look. Keine fremden Marken, Szenen oder Jingles.
@@ -10,7 +10,7 @@ python3 build.py                  # Spiel bauen (index.html)
 node werbung/capture.js           # Spielszenen Bild für Bild aufnehmen (werbung/clips/)
 python3 werbung/compose.py werbung/video_raw.mp4   # Schnitt + Effekte, schreibt auch timeline.json
 python3 werbung/audio.py          # Musik + Soundeffekte (audio.wav, music.wav, fx.wav)
-ffmpeg -i werbung/video_raw.mp4 -i werbung/audio.wav -map 0:v -map 1:a -c:v libx264 -crf 23 -c:a aac -b:a 192k -shortest werbung/vollgas-werbung.mp4
+ffmpeg -i werbung/video_raw.mp4 -i werbung/audio.wav -map 0:v -map 1:a -c:v libx264 -crf 23 -c:a aac -b:a 192k -shortest werbung/brummo-werbung.mp4
 ```
 
 Die Aufnahme läuft mit kontrollierter Zeit (`page.clock` + angehaltene CSS-Animationen). Damit ist jedes Bild scharf und ruckelfrei.
