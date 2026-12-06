@@ -38,6 +38,12 @@ page = ('<!doctype html>\n<html lang="de">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n<meta name="apple-mobile-web-app-title" content="Brummo">\n'
         '<meta property="og:title" content="Brummo – das Quiz für seltene Antworten">\n'
         '<meta property="og:description" content="Je seltener deine richtige Antwort, desto mehr Gas gibst du.">\n'
+        '<link rel="canonical" href="https://brummo.de/">\n<meta property="og:url" content="https://brummo.de/">\n<meta property="og:type" content="website">\n'
+        '<meta property="og:image" content="https://brummo.de/icons/icon-512.png">\n<meta property="og:locale" content="de_DE">\n'
+        '<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Brummo","url":"https://brummo.de/",'
+        '"applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":["de","en"],"isAccessibleForFree":true,'
+        '"description":"Tägliches Quiz für seltene Antworten: Je seltener deine richtige Antwort, desto mehr Gas gibst du.",'
+        '"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>\n'
         + "__CSP__\n" + LOCAL_FONTS + "\n<style>\n" + style + "</style>\n</head>\n<body>\n" + body + "\n"
         + scripts('<script src="config.js"></script>\n') + "</body>\n</html>\n")
 # Content-Security-Policy: nur eigene Skripte (die beiden eingebetteten per Prüfsumme), Daten nur zur eigenen Seite und zu Supabase
@@ -87,7 +93,7 @@ web = (page.split('<meta http-equiv="Content-Security-Policy"')[0]
 if not LEGAL_READY:   # Links auf Impressum/Datenschutz ausblenden, solange die Seiten fehlen
     web = web.replace('<div class="legal" id="legal" hidden>', '<div class="legal" id="legal" hidden data-off="1">')
 (D / "index.html").write_text(web, encoding="utf8")
-for f in ["config.js", "manifest.webmanifest", "icon.svg"] + (["impressum.html", "datenschutz.html"] if LEGAL_READY else []):
+for f in ["config.js", "manifest.webmanifest", "icon.svg", "robots.txt", "sitemap.xml"] + (["impressum.html", "datenschutz.html"] if LEGAL_READY else []):
     shutil.copy(R / f, D / f)
 for d in ["icons", "fonts"]:
     shutil.copytree(R / d, D / d)
