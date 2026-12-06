@@ -73,11 +73,11 @@ const byP = q => q.answers.filter(a => !a.wiki).sort((a, b) => a.p - b.p);
     await c.close(); }
   // 4) Ergebnis mit hochzählenden km
   if (!only || only === "result") { const {c, p} = await setup(b, D0); await startDe(p);
-    for (let i = 0; i < 7; i++) { const s = byP(await curQ(p)); const a = s[Math.min(s.length - 1, [0, 3, 1, 6, 2, 0, 4][i])].name;
+    for (let i = 0; i < 7; i++) { const s = byP(await curQ(p)); const [lo, hi] = TIER[["legend", "legend", "legend", "legend", "legend", "epic", "legend"][i]]; const a = (s.find(x => x.p >= lo && x.p < hi) || s[0]).name; // 6 x 110 + 88 = 748 km
       await p.fill("#answerInput", a); await viaApi(p, "answer", () => p.press("#answerInput", "Enter"));
       await warm(p, 500); if (await p.isVisible("#cut")) await p.click("#cut"); await warm(p, 1500);
       if (i < 6) { await viaApi(p, "play", () => p.click("#nextBtn")); await warm(p, 1200); if (await p.isVisible("#cut")) { await p.click("#cut"); await warm(p, 800); } } }
-    console.log("result km", await p.evaluate(() => window.__q.S.results.reduce((a, r) => a + (r.pts || 0), 0)));
+    console.log("result km", await p.evaluate(() => window.__q.S.results.map(r => r.pts)));
     const r = rec("result"); await r(p, 3); await p.click("#nextBtn"); await r(p, 110); await c.close(); }
   // 5) Garage mit freigeschalteten Autos
   if (!only || only === "garage") { const hist = {"2026-11-20": {km: 9900}};
