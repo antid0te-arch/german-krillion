@@ -1,15 +1,16 @@
-# Vollgas-Werbung: Schnitt, Effekte und Texte. Schreibt Rohvideo nach ffmpeg.
+# Brummo-Werbung: Schnitt, Effekte und Texte. Schreibt Rohvideo nach ffmpeg.
 import os, sys, math, random, subprocess, json
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 D = os.path.dirname(os.path.abspath(__file__))
 CL = D + "/clips/"
-FONT = D + "/fonts/Baloo2.ttf"
+FONT = D + "/../fonts/bagel-fat-one-latin-400-normal.woff2"
+FONT2 = D + "/../fonts/overpass-latin-800-normal.woff2"
 FPS, W, H = 30, 1080, 1920
-INK = (20, 38, 56); GOLD = (242, 190, 96); RED = (214, 83, 64); CARD = (247, 235, 212)
-WHITE = (255, 255, 255); NAVY = (36, 62, 80)
-GREEN = (64, 178, 96); BLUE = (64, 136, 232); VIOLET = (156, 92, 226)
+INK = (29, 35, 48); GOLD = (245, 194, 47); RED = (224, 83, 61); CARD = (251, 244, 226)
+WHITE = (255, 251, 241); NAVY = (31, 90, 166)
+GREEN = (47, 174, 91); BLUE = (47, 125, 225); VIOLET = (139, 79, 216)
 random.seed(7); np.random.seed(7)
 
 # ---------- Bausteine ----------
@@ -26,14 +27,14 @@ def load(name, i):
         _imgc[k] = Image.open(CL + name + "/" + _files[name][i]).convert("RGB")
     return _imgc[k]
 
-def font(size):
-    f = ImageFont.truetype(FONT, size); f.set_variation_by_name("ExtraBold"); return f
+def font(size, small=False):
+    return ImageFont.truetype(FONT2 if small else FONT, size)
 
 _spr = {}
-def sprite(text, size, fill, stroke=INK, rot=-4, ex=None):
-    key = (text, size, fill, stroke, rot, ex)
+def sprite(text, size, fill, stroke=INK, rot=-4, ex=None, small=False):
+    key = (text, size, fill, stroke, rot, ex, small)
     if key in _spr: return _spr[key]
-    f = font(size); sw = max(5, size // 9); ex = max(4, size // 11) if ex is None else ex
+    f = font(size, small or size < 70); sw = max(5, size // 9); ex = max(4, size // 11) if ex is None else ex
     tmp = ImageDraw.Draw(Image.new("RGBA", (10, 10)))
     bb = tmp.textbbox((0, 0), text, font=f, stroke_width=sw)
     w = bb[2] - bb[0] + ex + 40; h = bb[3] - bb[1] + ex + 40
@@ -122,7 +123,7 @@ def add(name, dur, s0=0, speed=1.0, z0=1, z1=1, cx=W / 2, cy=H / 2, lines=0, cut
     t0 = T; seg(dur, fn, cut_fx); return t0
 
 def endcard(lf):
-    img = rays(lf, (214, 83, 64), (232, 120, 70), speed=.5)
+    img = rays(lf, (224, 83, 61), (245, 150, 60), speed=.5)
     car = load("drive", 120).crop((40, 1500, 470, 1780))
     k = 1.9; car = car.resize((int(car.width * k), int(car.height * k)), Image.BILINEAR)
     m = Image.new("L", car.size, 0); ImageDraw.Draw(m).rounded_rectangle((0, 0, car.width, car.height), 40, fill=255)

@@ -52,9 +52,9 @@ t = add("drive", F(2.15), s0=40, z0=1.6, z1=1.3, cx=300, cy=1500, lines=.8)
 v(21.60, 22.51, 19.68); v(22.60, 23.11, 20.55); v(23.26, 23.88, 21.05)
 txt(t + 2, F(2.1), sprite("JEDEN TAG", 140, WHITE), 540, 560)
 txt(t + 28, F(1.2), sprite("NEUE FRAGEN!", 128, RED, rot=4), 540, 760)
-# 12 Abspann | "Vollgas!" "Das Quiz, bei dem selten gewinnt!" "Link in Bio!" + Kleingedrucktes
+# 12 Abspann | (altes "Vollgas!" aus der Stimme rausgeschnitten) "Das Quiz, bei dem selten gewinnt!" "Link in Bio!" + Kleingedrucktes
 t = T; seg(F(6.15), endcard); sfx.append(("screech", t))
-v(24.12, 25.15, 21.88, 1.0); v(25.34, 27.44, 22.95); v(27.58, 28.43, 24.95, 1.05); v(28.73, 31.21, 25.80, 1.4)
+v(25.34, 27.44, 22.95); v(27.58, 28.43, 24.95, 1.05); v(28.73, 31.21, 25.80, 1.4)
 txt(t + 4, F(6.0), sprite("BRUMMO", 250, GOLD, rot=-6, ex=26), 540, 520)
 txt(F(22.95), F(4.9), sprite("Das Quiz, bei dem SELTEN gewinnt.", 58, WHITE, rot=-3, ex=6), 540, 760, boom=False, sound="pop")
 txt(F(24.95), F(2.9), sprite("LINK IN BIO", 96, CARD, rot=3), 540, 920, sound="slam")
